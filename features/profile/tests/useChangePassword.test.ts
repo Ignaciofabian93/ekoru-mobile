@@ -14,8 +14,24 @@ jest.mock("@/i18n", () => ({
 
 // Mock expo-router
 const mockBack = jest.fn();
+const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack }),
+  useRouter: () => ({ back: mockBack, replace: mockReplace }),
+}));
+
+// Sign-in again after the change (USR-17)
+const mockLogin = jest.fn();
+jest.mock("@/api/auth/login", () => ({
+  Login: (...args: unknown[]) => mockLogin(...args),
+}));
+
+const mockSetSession = jest.fn();
+const mockLogout = jest.fn();
+const mockSeller = { id: "seller-1", email: "ana@example.com" };
+jest.mock("@/store/useAuthStore", () => ({
+  __esModule: true,
+  default: (selector: (s: unknown) => unknown) =>
+    selector({ seller: mockSeller, setSession: mockSetSession, logout: mockLogout }),
 }));
 
 // Mock toast helpers
@@ -50,6 +66,7 @@ describe("useChangePassword", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUpdatePassword.mockResolvedValue({});
+    mockLogin.mockResolvedValue({ token: "new-access", refreshToken: "new-refresh" });
   });
 
   // ── Initial state ──────────────────────────────────────────────────────────
@@ -158,5 +175,44 @@ describe("useChangePassword", () => {
       variables: { currentPassword: "old123", newPassword: "new456", language: "ES" },
     });
     expect(mockShowError).not.toHaveBeenCalled();
+  });
+
+  // ── Staying signed in after the change (USR-17) ────────────────────────────
+
+  const submitValid = async () => {
+    const { result } = renderHook(() => useChangePassword());
+    act(() => {
+      result.current.setCurrentPassword("old12345");
+      result.current.setNewPassword("new45678");
+      result.current.setConfirmPassword("new45678");
+    });
+    await act(async () => { await result.current.handleSubmit(); });
+    return result;
+  };
+
+  it("signs in again with the new password and keeps this device signed in", async () => {
+    await submitValid();
+    expect(mockLogin).toHaveBeenCalledWith({ email: "ana@example.com", password: "new45678" });
+    expect(mockSetSession).toHaveBeenCalledWith("new-access", mockSeller, "new-refresh");
+    expect(mockShowSuccess).toHaveBeenCalled();
+    expect(mockBack).toHaveBeenCalled();
+    expect(mockLogout).not.toHaveBeenCalled();
+  });
+
+  it("sends the person to sign in when signing in again fails", async () => {
+    mockLogin.mockRejectedValue(new Error("network"));
+    await submitValid();
+    expect(mockSetSession).not.toHaveBeenCalled();
+    expect(mockLogout).toHaveBeenCalled();
+    expect(mockReplace).toHaveBeenCalledWith("/(auth)");
+  });
+
+  it("shows the error and stays put when the change is refused", async () => {
+    mockUpdatePassword.mockRejectedValue(new Error("wrong current password"));
+    const result = await submitValid();
+    expect(mockShowError).toHaveBeenCalledWith({ title: "errorTitle", message: "errorMessage" });
+    expect(mockLogin).not.toHaveBeenCalled();
+    expect(mockLogout).not.toHaveBeenCalled();
+    expect(result.current.newPassword).toBe("new45678");
   });
 });

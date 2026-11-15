@@ -1,8 +1,10 @@
+import { Login } from "@/api/auth/login";
 import { UPDATE_PASSWORD } from "@/graphql/auth/profile";
 import useUserSettings from "@/hooks/useUserSettings";
 import { showError, showSuccess } from "@/lib/toast";
+import useAuthStore from "@/store/useAuthStore";
 import { useMutation } from "@apollo/client/react";
-import { useRouter } from "expo-router";
+import { type Href, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../ui/changePassword/i18n";
@@ -11,30 +13,15 @@ export default function useChangePassword() {
   const router = useRouter();
   const { t } = useTranslation(NAMESPACE);
   const { storedLanguage } = useUserSettings();
+  const seller = useAuthStore((s) => s.seller);
+  const setSession = useAuthStore((s) => s.setSession);
+  const logout = useAuthStore((s) => s.logout);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const [updatePassword, { loading }] = useMutation(UPDATE_PASSWORD, {
-    onCompleted: () => {
-      showSuccess({
-        title: t("savedTitle"),
-        message: t("successMessage"),
-      });
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      router.back();
-    },
-    onError: (e) => {
-      console.error("[Error while updating password]: ", e);
-      showError({
-        title: t("errorTitle"),
-        message: t("errorMessage"),
-      });
-    },
-  });
+  const [updatePassword, { loading }] = useMutation(UPDATE_PASSWORD);
 
   const handleSubmit = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
@@ -46,9 +33,48 @@ export default function useChangePassword() {
       return;
     }
 
-    await updatePassword({
-      variables: { currentPassword, newPassword, language: storedLanguage?.toUpperCase() ?? "ES" },
+    try {
+      await updatePassword({
+        variables: {
+          currentPassword,
+          newPassword,
+          language: storedLanguage?.toUpperCase() ?? "ES",
+        },
+      });
+    } catch (e) {
+      console.error("[Error while updating password]: ", e);
+      showError({
+        title: t("errorTitle"),
+        message: t("errorMessage"),
+      });
+      return;
+    }
+
+    // A changed password signs every session out, this one included, so
+    // anyone else who was in is out (USR-17). Sign in again with the new
+    // password to keep this device in, as the web does.
+    const renewed = seller?.email
+      ? await Login({ email: seller.email, password: newPassword }).catch(() => null)
+      : null;
+
+    showSuccess({
+      title: t("savedTitle"),
+      message: t("successMessage"),
     });
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+
+    if (seller && renewed?.token) {
+      await setSession(renewed.token, seller, renewed.refreshToken);
+      router.back();
+      return;
+    }
+
+    // Without a new session this one ends within minutes: ask for the new
+    // password now instead of failing on the next tap.
+    await logout();
+    router.replace("/(auth)" as Href);
   };
 
   return {

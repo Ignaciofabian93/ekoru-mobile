@@ -9,7 +9,7 @@ import { setContext } from "@apollo/client/link/context";
 import { onError } from "@apollo/client/link/error";
 import { Observable } from "rxjs";
 
-import { RefreshToken } from "@/api/auth/login";
+import { RefreshToken } from "@/api/auth/refresh";
 import { GRAPHQL_URL } from "@/config/endpoints";
 import useAuthStore from "@/store/useAuthStore";
 
@@ -24,17 +24,11 @@ const authLink = setContext((_, { headers }) => {
   };
 });
 
-// On UNAUTHENTICATED errors or HTTP 401, silently refresh the access token
-// and retry the failed operation. If the refresh itself fails, log the user out.
-let isRefreshing = false;
-let pendingRequests: Array<() => void> = [];
-
-const resolvePendingRequests = () => {
-  pendingRequests.forEach((resolve) => resolve());
-  pendingRequests = [];
-};
-
-const errorLink = onError(({ error, operation, forward }) => {
+// On UNAUTHENTICATED errors or HTTP 401, renew the session once and retry the
+// failed operation once. Operations that fail together share one renewal
+// (`RefreshToken`, GW-8), as does the REST client. If the renewal fails, log
+// the user out.
+export const errorLink = onError(({ error, operation, forward }) => {
   const isUnauthenticated =
     (CombinedGraphQLErrors.is(error) &&
       error.errors.some(
@@ -48,56 +42,32 @@ const errorLink = onError(({ error, operation, forward }) => {
       "statusCode" in error &&
       (error as { statusCode: unknown }).statusCode === 401);
 
-  if (!isUnauthenticated) return;
-
-  if (isRefreshing) {
-    // Queue subsequent operations until the refresh resolves
-    return new Observable((observer) => {
-      pendingRequests.push(() => {
-        forward(operation).subscribe({
-          next: observer.next.bind(observer),
-          error: observer.error.bind(observer),
-          complete: observer.complete.bind(observer),
-        });
-      });
-    });
-  }
-
-  isRefreshing = true;
+  // A retry that is refused again isn't renewed again: that would loop.
+  if (!isUnauthenticated || operation.getContext().refreshAttempted) return;
 
   return new Observable((observer) => {
-    RefreshToken()
-      .then((data) => {
-        if (!data?.token) {
-          useAuthStore.getState().logout();
-          observer.complete();
-          return;
-        }
-
-        // Persist the new token and update the operation header
-        useAuthStore.getState().updateToken(data.token);
-        operation.setContext(
-          ({ headers = {} }: { headers: Record<string, string> }) => ({
-            headers: { ...headers, Authorization: `Bearer ${data.token}` },
-          }),
-        );
-
-        resolvePendingRequests();
-
-        forward(operation).subscribe({
-          next: observer.next.bind(observer),
-          error: observer.error.bind(observer),
-          complete: observer.complete.bind(observer),
-        });
-      })
-      .catch(() => {
-        pendingRequests = [];
-        useAuthStore.getState().logout();
+    let retry: { unsubscribe: () => void } | undefined;
+    void RefreshToken().then((renewed) => {
+      if (!renewed) {
+        void useAuthStore.getState().logout();
         observer.complete();
-      })
-      .finally(() => {
-        isRefreshing = false;
+        return;
+      }
+
+      // RefreshToken saved the new tokens; authLink reads them on the retry.
+      operation.setContext(
+        ({ headers = {} }: { headers: Record<string, string> }) => ({
+          refreshAttempted: true,
+          headers: { ...headers, Authorization: `Bearer ${renewed.token}` },
+        }),
+      );
+      retry = forward(operation).subscribe({
+        next: observer.next.bind(observer),
+        error: observer.error.bind(observer),
+        complete: observer.complete.bind(observer),
       });
+    });
+    return () => retry?.unsubscribe();
   });
 });
 

@@ -16,7 +16,8 @@ interface AuthState {
 
   // Actions
   setSession: (token: string, seller: Seller, refreshToken?: string) => Promise<void>;
-  updateToken: (token: string) => Promise<void>;
+  /** After a renewal: the new access token and, when given, the rotated refresh token. */
+  updateToken: (token: string, refreshToken?: string) => Promise<void>;
   refreshSeller: (seller: Seller) => Promise<void>;
   updateProfileImage: (imageUrl: string) => Promise<void>;
   updateCoverImage: (imageUrl: string) => Promise<void>;
@@ -49,9 +50,12 @@ const useAuthStore = create<AuthState>()((set) => ({
     set({ token, seller, ...(refreshToken ? { refreshToken } : {}) });
   },
 
-  updateToken: async (token: string) => {
+  updateToken: async (token: string, refreshToken?: string) => {
     await SecureStore.setItemAsync(TOKEN_KEY, token);
-    set({ token });
+    if (refreshToken) {
+      await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
+    }
+    set({ token, ...(refreshToken ? { refreshToken } : {}) });
   },
 
   refreshSeller: async (seller: Seller) => {

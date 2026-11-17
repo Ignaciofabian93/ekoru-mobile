@@ -41,9 +41,11 @@ type MutationOptions = {
 };
 const mockMutationFn = jest.fn();
 jest.mock("@apollo/client/react", () => ({
+  // The terms version in force (LEG-1), sent with the sign-up.
+  useQuery: () => ({ data: { currentTerms: { version: 4 } } }),
   useMutation: (_query: unknown, options?: MutationOptions) => {
-    const fn = jest.fn().mockImplementation(async () => {
-      const result = await mockMutationFn();
+    const fn = jest.fn().mockImplementation(async (call: unknown) => {
+      const result = await mockMutationFn(call);
       if (result instanceof Error) {
         options?.onError?.(result);
       } else {
@@ -393,6 +395,23 @@ describe("useRegister", () => {
     });
     expect(mockNavigate).toHaveBeenCalledWith("/(auth)");
     expect(result.current.loading).toBe(false);
+  });
+
+  it("sends the terms version in force with the sign-up (LEG-1)", async () => {
+    const { result } = renderHook(() => useRegister());
+
+    act(() => {
+      result.current.setTermsAccepted(true);
+      fillPersonFields(result.current);
+    });
+
+    await act(async () => { await result.current.handleRegister(); });
+
+    expect(mockMutationFn).toHaveBeenCalledWith({
+      variables: expect.objectContaining({
+        input: expect.objectContaining({ acceptedTermsVersion: 4 }),
+      }),
+    });
   });
 
   it("lastName is optional — PERSON registers successfully without it", async () => {

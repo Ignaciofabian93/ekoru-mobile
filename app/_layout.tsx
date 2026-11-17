@@ -25,6 +25,7 @@ import NavigationTracker from "@/features/tracking/ui/NavigationTracker";
 import client from "@/lib/apollo";
 import { logger } from "@/lib/logger";
 import useAuthStore from "@/store/useAuthStore";
+import TermsGate from "@/features/legal/ui/TermsGate";
 import useLocationStore from "@/store/useLocationStore";
 import * as Sentry from "@sentry/react-native";
 import Toast from "react-native-toast-message";
@@ -128,6 +129,8 @@ function RootLayoutNav() {
           <Stack.Screen name="seller" options={{ headerShown: false }} />
         </Stack>
         <Drawer />
+        {/* Asks a signed-in account to accept new terms (LEG-1). */}
+        <TermsGate />
         <StatusBar style="auto" />
         {/* Remembers the previous screen, for where an item view came from. */}
         <NavigationTracker />

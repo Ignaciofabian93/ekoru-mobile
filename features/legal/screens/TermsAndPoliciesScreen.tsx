@@ -1,14 +1,51 @@
+import { useQuery } from "@apollo/client/react";
 import React from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
+import MainButton from "@/components/Primitives/Button/MainButton";
 import { colors } from "@/design/tokens";
+import { CURRENT_TERMS, type TermsDocument } from "@/graphql/legal/terms";
 import "../i18n";
 
+/**
+ * The Terms and Policies in force, from the API (LEG-1). The panel edits and
+ * publishes them, so the app no longer carries its own copy (which had fallen
+ * behind the web). Blocks are plain text; nothing is rendered as markup.
+ */
 export default function TermsAndPoliciesScreen() {
-  const { t } = useTranslation("legal");
+  const { t, i18n } = useTranslation("legal");
   const { bottom } = useSafeAreaInsets();
+  const language = (i18n.language || "es").slice(0, 2);
+
+  const { data, loading, refetch } = useQuery<{ currentTerms: TermsDocument | null }>(
+    CURRENT_TERMS,
+    { variables: { language: language.toUpperCase() }, fetchPolicy: "cache-and-network" },
+  );
+  const terms = data?.currentTerms ?? null;
+
+  if (loading && !terms) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (!terms) {
+    return (
+      <View style={[styles.container, styles.center, { gap: 16 }]}>
+        <Text style={styles.body}>{t("unavailable")}</Text>
+        <MainButton text={t("retry")} variant="outline" onPress={() => void refetch()} />
+      </View>
+    );
+  }
+
+  const since = new Intl.DateTimeFormat(language, {
+    dateStyle: "long",
+    timeZone: "America/Santiago",
+  }).format(new Date(terms.publishedAt));
 
   return (
     <ScrollView
@@ -16,103 +53,78 @@ export default function TermsAndPoliciesScreen() {
       contentContainerStyle={[styles.content, { paddingBottom: bottom + 32 }]}
       showsVerticalScrollIndicator={false}
     >
-      {/* ── 1. Introduction ─────────────────────────────────────── */}
-      <Section title={t("s1Title")} body={t("s1Body")} />
-
-      {/* ── 2. Definitions (has bullet list) ────────────────────── */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t("s2Title")}</Text>
-        <Text style={styles.body}>{t("s2Intro")}</Text>
-        {(["s2Platform", "s2User", "s2Content", "s2Services", "s2Data"] as const).map(
-          (key) => (
-            <View key={key} style={styles.bulletRow}>
+      <Text style={styles.docTitle}>{terms.title}</Text>
+      <Text style={styles.meta}>{t("version", { version: terms.version, date: since })}</Text>
+      {terms.blocks.map((block, i) => {
+        if (block.kind === "HEADING") {
+          return (
+            <Text key={i} style={styles.sectionTitle} accessibilityRole="header">
+              {block.text}
+            </Text>
+          );
+        }
+        if (block.kind === "SUBHEADING") {
+          return (
+            <Text key={i} style={styles.subsectionTitle}>
+              {block.text}
+            </Text>
+          );
+        }
+        if (block.kind === "LIST_ITEM") {
+          return (
+            <View key={i} style={styles.bulletRow}>
               <Text style={styles.bullet}>•</Text>
-              <Text style={styles.bulletText}>{t(key)}</Text>
+              <Text style={styles.bulletText}>{block.text}</Text>
             </View>
-          ),
-        )}
-        <Text style={[styles.body, { marginTop: 8 }]}>{t("s2Footer")}</Text>
-      </View>
-
-      {/* ── 3. Platform Use ─────────────────────────────────────── */}
-      <Section title={t("s3Title")} body={t("s3Body")} />
-
-      {/* ── 4. User Content ─────────────────────────────────────── */}
-      <Section title={t("s4Title")} body={t("s4Body")} />
-
-      {/* ── 5. Data Use (has subsections) ───────────────────────── */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>{t("s5Title")}</Text>
-        <Text style={styles.body}>{t("s5Intro")}</Text>
-        <Subsection title={t("s51Title")} body={t("s51Body")} />
-        <Subsection title={t("s52Title")} body={t("s52Body")} />
-        <Subsection title={t("s53Title")} body={t("s53Body")} />
-        <Subsection title={t("s54Title")} body={t("s54Body")} />
-        <Subsection title={t("s55Title")} body={t("s55Body")} />
-      </View>
-
-      {/* ── 6–12. Remaining sections ────────────────────────────── */}
-      <Section title={t("s6Title")} body={t("s6Body")} />
-      <Section title={t("s7Title")} body={t("s7Body")} />
-      <Section title={t("s8Title")} body={t("s8Body")} />
-      <Section title={t("s9Title")} body={t("s9Body")} />
-      <Section title={t("s10Title")} body={t("s10Body")} />
-      <Section title={t("s11Title")} body={t("s11Body")} />
-      <Section title={t("s12Title")} body={t("s12Body")} />
+          );
+        }
+        return (
+          <Text key={i} style={styles.body}>
+            {block.text}
+          </Text>
+        );
+      })}
     </ScrollView>
   );
 }
-
-// ─── Internal helpers ─────────────────────────────────────────────────────────
-
-function Section({ title, body }: { title: string; body: string }) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <Text style={styles.body}>{body}</Text>
-    </View>
-  );
-}
-
-function Subsection({ title, body }: { title: string; body: string }) {
-  return (
-    <View style={styles.subsection}>
-      <Text style={styles.subsectionTitle}>{title}</Text>
-      <Text style={styles.body}>{body}</Text>
-    </View>
-  );
-}
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#fff",
   },
+  center: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+  },
   content: {
     paddingHorizontal: 24,
     paddingTop: 20,
-    gap: 4,
-  },
-  section: {
-    marginBottom: 24,
     gap: 8,
+  },
+  docTitle: {
+    fontSize: 18,
+    fontFamily: "Cabin_700Bold",
+    color: "#2c2c2c",
+  },
+  meta: {
+    fontSize: 12,
+    fontFamily: "Cabin_400Regular",
+    color: "#6b6b6b",
+    marginBottom: 8,
   },
   sectionTitle: {
     fontSize: 15,
     fontFamily: "Cabin_700Bold",
     color: colors.primary,
-    marginBottom: 4,
-  },
-  subsection: {
-    marginTop: 12,
-    gap: 6,
+    marginTop: 16,
   },
   subsectionTitle: {
     fontSize: 14,
     fontFamily: "Cabin_600SemiBold",
     color: "#2c2c2c",
+    marginTop: 8,
   },
   body: {
     fontSize: 14,

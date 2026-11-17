@@ -1,10 +1,11 @@
 import { REGISTER_BUSINESS, REGISTER_PERSON } from "@/graphql/auth/register";
+import { CURRENT_TERMS_VERSION } from "@/graphql/legal/terms";
 import useAppRouter from "@/hooks/useAppRouter";
 import useUserSettings from "@/hooks/useUserSettings";
 import { showError, showSuccess } from "@/lib/toast";
 import type { BusinessType, SellerType } from "@/types/enums";
 import { sanitizeEmail, sanitizeInput, sanitizeOnSubmit } from "@/utils/inputSanitize";
-import { useMutation } from "@apollo/client/react";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import "../i18n";
@@ -32,6 +33,14 @@ export default function useRegister() {
   // Set once a business application is sent: the account waits for EKORU's
   // review, so the form shows where we'll write instead of the login screen.
   const [applicationSentTo, setApplicationSentTo] = useState<string | null>(null);
+
+  // The version the checkbox accepts (LEG-1), recorded with the account. The
+  // API refuses one that is no longer in force.
+  const { data: termsData } = useQuery<{ currentTerms: { version: number } | null }>(
+    CURRENT_TERMS_VERSION,
+    { fetchPolicy: "network-only" },
+  );
+  const acceptedTermsVersion = termsData?.currentTerms?.version ?? undefined;
 
   const onCompleted = () => {
     showSuccess({
@@ -131,6 +140,7 @@ export default function useRegister() {
             lastName: sanitizeOnSubmit(lastName),
             email,
             password,
+            acceptedTermsVersion,
           },
           language: storedLanguage?.toUpperCase() || "ES",
         },
@@ -147,6 +157,7 @@ export default function useRegister() {
             applicationMessage: applicationMessage.trim(),
             email,
             password,
+            acceptedTermsVersion,
           },
           language: storedLanguage?.toUpperCase() || "ES",
         },

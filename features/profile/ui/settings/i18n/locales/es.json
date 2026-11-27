@@ -20,7 +20,17 @@
   },
   "security": {
     "title": "Seguridad",
-    "twoFactorAuth": "Autenticación en dos pasos",
-    "twoFaNotAvailable": "La autenticación biométrica no está disponible en este dispositivo."
+    "twoFactorAuth": "Verificación en dos pasos",
+    "twoFactorDescription": "Al iniciar sesión te pediremos un código que enviamos a tu correo.",
+    "biometric": "Usar huella o rostro en este teléfono",
+    "biometricDescription": "En este teléfono confirmarás con tu huella o tu rostro en vez del código.",
+    "biometricUnavailable": "Este teléfono no tiene huella ni rostro configurados, así que usarás el código del correo.",
+    "biometricPrompt": "Confirma que eres tú",
+    "twoFactorOn": "Verificación activada",
+    "twoFactorOnMessage": "La próxima vez que inicies sesión te pediremos un código de tu correo.",
+    "twoFactorOff": "Verificación desactivada",
+    "twoFactorOffMessage": "Ya no te pediremos un código al iniciar sesión.",
+    "saveFailed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    "biometricFailed": "No pudimos configurar tu huella o rostro. Inténtalo de nuevo."
   }
 }

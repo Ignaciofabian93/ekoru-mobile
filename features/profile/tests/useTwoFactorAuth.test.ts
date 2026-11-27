@@ -12,12 +12,6 @@ jest.mock("@/i18n", () => ({
   },
 }));
 
-// Mock expo-router
-const mockBack = jest.fn();
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack }),
-}));
-
 // Mock toast helpers
 const mockShowError = jest.fn();
 const mockShowSuccess = jest.fn();
@@ -32,136 +26,154 @@ jest.mock("@apollo/client/react", () => ({
   useMutation: () => [mockUpdateSellerPreferences, { loading: false }],
 }));
 
-// Mock biometric hook
-const mockAuthenticate = jest.fn();
-jest.mock("@/hooks/useBiometricAuth", () => ({
-  __esModule: true,
-  default: () => ({
-    isAvailable: true,
-    supportedTypes: ["fingerprint"],
-    authenticate: mockAuthenticate,
-  }),
+// The gateway's trusted-phone calls
+const mockEnroll = jest.fn();
+const mockRemove = jest.fn();
+jest.mock("@/api/auth/twoFactor", () => ({
+  enrollTrustedDevice: (...args: unknown[]) => mockEnroll(...args),
+  removeTrustedDevice: (...args: unknown[]) => mockRemove(...args),
+}));
+
+// This phone's keychain
+const mockGetDeviceId = jest.fn();
+const mockSaveDevice = jest.fn();
+const mockForgetDevice = jest.fn();
+let mockBiometricsAvailable = true;
+jest.mock("@/lib/trustedDevice", () => ({
+  canUseBiometrics: () => mockBiometricsAvailable,
+  getTrustedDeviceId: () => mockGetDeviceId(),
+  saveTrustedDevice: (...args: unknown[]) => mockSaveDevice(...args),
+  forgetTrustedDevice: () => mockForgetDevice(),
 }));
 
 // Mock auth store
-const mockSetBiometricEnabled = jest.fn();
-let mockBiometricEnabled = false;
+const mockRefreshSeller = jest.fn();
+let mockTwoFactorOn = false;
 jest.mock("@/store/useAuthStore", () => ({
   __esModule: true,
   default: jest.fn((selector?: (s: unknown) => unknown) => {
     const state = {
-      seller: { id: "seller-1" },
-      biometricEnabled: mockBiometricEnabled,
-      setBiometricEnabled: mockSetBiometricEnabled,
+      seller: { id: "seller-1", preferences: { enableTwoFactorAuth: mockTwoFactorOn } },
+      refreshSeller: mockRefreshSeller,
     };
     return selector ? selector(state) : state;
   }),
 }));
 
-import { act, renderHook } from "@testing-library/react-native";
+import { act, renderHook, waitFor } from "@testing-library/react-native";
 import useTwoFactorAuth from "../hooks/useTwoFactorAuth";
 
-describe("useTwoFactorAuth", () => {
+describe("useTwoFactorAuth (WEB-20)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockBiometricEnabled = false;
+    mockTwoFactorOn = false;
+    mockBiometricsAvailable = true;
+    mockGetDeviceId.mockResolvedValue(null);
     mockUpdateSellerPreferences.mockResolvedValue({});
-    mockAuthenticate.mockResolvedValue(true);
+    mockForgetDevice.mockResolvedValue(undefined);
+    mockSaveDevice.mockResolvedValue(undefined);
+    mockRefreshSeller.mockResolvedValue(undefined);
+    mockEnroll.mockResolvedValue({ deviceId: "device-1", deviceSecret: "secret-1" });
+    mockRemove.mockResolvedValue({ success: true });
   });
 
-  // ── Initial state ──────────────────────────────────────────────────────────
-
-  it("initialises isEnabled from the auth store biometricEnabled value", () => {
+  it("starts from the account setting and this phone's trust", async () => {
+    mockTwoFactorOn = true;
+    mockGetDeviceId.mockResolvedValue("device-1");
     const { result } = renderHook(() => useTwoFactorAuth());
-    expect(result.current.isEnabled).toBe(false);
+
+    expect(result.current.enabled).toBe(true);
+    await waitFor(() => expect(result.current.biometric).toBe(true));
+    expect(result.current.biometricsAvailable).toBe(true);
   });
 
-  it("exposes isAvailable from the biometric hook", () => {
+  it("saves only the setting the API declares", async () => {
     const { result } = renderHook(() => useTwoFactorAuth());
-    expect(result.current.isAvailable).toBe(true);
-  });
 
-  it("exposes supportedTypes from the biometric hook", () => {
-    const { result } = renderHook(() => useTwoFactorAuth());
-    expect(result.current.supportedTypes).toEqual(["fingerprint"]);
-  });
+    await act(async () => { await result.current.toggleTwoFactor(true); });
 
-  // ── Enabling 2FA ──────────────────────────────────────────────────────────
-
-  it("prompts biometrics when enabling 2FA", async () => {
-    const { result } = renderHook(() => useTwoFactorAuth());
-    await act(async () => { await result.current.toggle(); });
-    expect(mockAuthenticate).toHaveBeenCalledWith("security.twoFaEnableTitle");
-  });
-
-  it("calls mutation with twoFactorAuth: true when enabling succeeds", async () => {
-    const { result } = renderHook(() => useTwoFactorAuth());
-    await act(async () => { await result.current.toggle(); });
     expect(mockUpdateSellerPreferences).toHaveBeenCalledWith({
-      variables: {
-        input: { sellerId: "seller-1", twoFactorAuth: true },
-      },
+      variables: { input: { enableTwoFactorAuth: true } },
     });
-  });
-
-  it("sets isEnabled to true after successful enable", async () => {
-    const { result } = renderHook(() => useTwoFactorAuth());
-    await act(async () => { await result.current.toggle(); });
-    expect(result.current.isEnabled).toBe(true);
-  });
-
-  it("calls setBiometricEnabled(true) after enabling", async () => {
-    const { result } = renderHook(() => useTwoFactorAuth());
-    await act(async () => { await result.current.toggle(); });
-    expect(mockSetBiometricEnabled).toHaveBeenCalledWith(true);
-  });
-
-  it("shows success toast after enabling", async () => {
-    const { result } = renderHook(() => useTwoFactorAuth());
-    await act(async () => { await result.current.toggle(); });
+    expect(result.current.enabled).toBe(true);
+    expect(mockRefreshSeller).toHaveBeenCalledWith({
+      id: "seller-1",
+      preferences: { enableTwoFactorAuth: true },
+    });
     expect(mockShowSuccess).toHaveBeenCalledWith({
-      title: "security.twoFaActivated",
-      message: "security.twoFaActivatedMessage",
+      title: "security.twoFactorOn",
+      message: "security.twoFactorOnMessage",
     });
   });
 
-  // ── Biometric prompt failure ───────────────────────────────────────────────
-
-  it("does not enable 2FA when biometric prompt is rejected", async () => {
-    mockAuthenticate.mockResolvedValue(false);
+  it("forgets this phone when the setting is turned off", async () => {
+    mockTwoFactorOn = true;
+    mockGetDeviceId.mockResolvedValue("device-1");
     const { result } = renderHook(() => useTwoFactorAuth());
-    await act(async () => { await result.current.toggle(); });
-    expect(mockUpdateSellerPreferences).not.toHaveBeenCalled();
-    expect(result.current.isEnabled).toBe(false);
+    await waitFor(() => expect(result.current.biometric).toBe(true));
+
+    await act(async () => { await result.current.toggleTwoFactor(false); });
+
+    expect(mockForgetDevice).toHaveBeenCalled();
+    expect(result.current.biometric).toBe(false);
+    expect(result.current.enabled).toBe(false);
   });
 
-  // ── Disabling 2FA ─────────────────────────────────────────────────────────
-
-  it("does NOT prompt biometrics when disabling 2FA", async () => {
-    mockBiometricEnabled = true;
+  it("puts the switch back when the save fails", async () => {
+    mockUpdateSellerPreferences.mockRejectedValue(new Error("network"));
     const { result } = renderHook(() => useTwoFactorAuth());
-    await act(async () => { await result.current.toggle(); });
-    expect(mockAuthenticate).not.toHaveBeenCalled();
-  });
 
-  it("calls mutation with twoFactorAuth: false when disabling", async () => {
-    mockBiometricEnabled = true;
-    const { result } = renderHook(() => useTwoFactorAuth());
-    await act(async () => { await result.current.toggle(); });
-    expect(mockUpdateSellerPreferences).toHaveBeenCalledWith({
-      variables: {
-        input: { sellerId: "seller-1", twoFactorAuth: false },
-      },
+    await act(async () => { await result.current.toggleTwoFactor(true); });
+
+    expect(result.current.enabled).toBe(false);
+    expect(mockShowError).toHaveBeenCalledWith({
+      title: "security.title",
+      message: "security.saveFailed",
     });
   });
 
-  it("shows deactivated toast after disabling", async () => {
-    mockBiometricEnabled = true;
+  it("trusts this phone and keeps the secret behind biometrics", async () => {
+    mockTwoFactorOn = true;
     const { result } = renderHook(() => useTwoFactorAuth());
-    await act(async () => { await result.current.toggle(); });
-    expect(mockShowSuccess).toHaveBeenCalledWith({
-      title: "security.twoFaDeactivated",
-      message: "security.twoFaDeactivatedMessage",
+
+    await act(async () => { await result.current.toggleBiometric(true); });
+
+    expect(mockEnroll).toHaveBeenCalled();
+    expect(mockSaveDevice).toHaveBeenCalledWith({
+      deviceId: "device-1",
+      deviceSecret: "secret-1",
+      prompt: "security.biometricPrompt",
     });
+    expect(result.current.biometric).toBe(true);
+  });
+
+  it("removes the enrollment when the biometric prompt is cancelled", async () => {
+    mockTwoFactorOn = true;
+    mockSaveDevice.mockRejectedValue(new Error("cancelled"));
+    const { result } = renderHook(() => useTwoFactorAuth());
+
+    await act(async () => { await result.current.toggleBiometric(true); });
+
+    expect(mockRemove).toHaveBeenCalledWith("device-1");
+    expect(result.current.biometric).toBe(false);
+    expect(mockShowError).toHaveBeenCalledWith({
+      title: "security.title",
+      message: "security.biometricFailed",
+    });
+  });
+
+  it("stops trusting this phone, even when the server can't be reached", async () => {
+    mockTwoFactorOn = true;
+    mockGetDeviceId.mockResolvedValue("device-1");
+    mockRemove.mockRejectedValue(new Error("offline"));
+    const { result } = renderHook(() => useTwoFactorAuth());
+    await waitFor(() => expect(result.current.biometric).toBe(true));
+
+    await act(async () => { await result.current.toggleBiometric(false); });
+
+    expect(mockRemove).toHaveBeenCalledWith("device-1");
+    expect(mockForgetDevice).toHaveBeenCalled();
+    expect(result.current.biometric).toBe(false);
+    expect(mockShowError).not.toHaveBeenCalled();
   });
 });

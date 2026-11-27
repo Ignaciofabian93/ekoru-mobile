@@ -55,7 +55,6 @@ jest.mock("@/hooks/useUserSettings", () => ({
     storedLanguage: null,
     storedCurrency: null,
     storedPushNotifications: null,
-    storedTwoFactorAuth: null,
   })),
 }));
 

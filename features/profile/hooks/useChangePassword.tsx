@@ -52,10 +52,13 @@ export default function useChangePassword() {
 
     // A changed password signs every session out, this one included, so
     // anyone else who was in is out (USR-17). Sign in again with the new
-    // password to keep this device in, as the web does.
-    const renewed = seller?.email
+    // password to keep this device in, as the web does. The open session
+    // skips two-step verification (WEB-20); a challenge anyway counts as not
+    // signed in.
+    const answer = seller?.email
       ? await Login({ email: seller.email, password: newPassword }).catch(() => null)
       : null;
+    const renewed = answer && !answer.twoFactorRequired ? answer : null;
 
     showSuccess({
       title: t("savedTitle"),

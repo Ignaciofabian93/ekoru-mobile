@@ -71,5 +71,17 @@
   "applicationMessageCount": "{{count}} / mín. {{min}}",
   "applicationMessageTooShort": "Cuéntanos un poco más sobre tu negocio (mínimo {{min}} caracteres)",
   "applicationSentTitle": "¡Recibimos tu solicitud!",
-  "applicationSentBody": "Revisaremos la información de tu negocio y te escribiremos a {{email}} cuando tu cuenta esté aprobada. Hasta entonces no podrás iniciar sesión."
+  "applicationSentBody": "Revisaremos la información de tu negocio y te escribiremos a {{email}} cuando tu cuenta esté aprobada. Hasta entonces no podrás iniciar sesión.",
+  "twoFactor": {
+    "title": "Verificación en dos pasos",
+    "intro": "Te enviamos un código de 6 dígitos a tu correo.",
+    "expiry": "Caduca en 10 minutos.",
+    "codeLabel": "Código de verificación",
+    "codeRequired": "Ingresa los 6 dígitos del código.",
+    "verify": "Verificar",
+    "back": "Volver",
+    "resend": "Enviar otro código",
+    "resendIn": "Enviar otro código en {{seconds}} s",
+    "biometricPrompt": "Confirma que eres tú para entrar a EKORU"
+  }
 }

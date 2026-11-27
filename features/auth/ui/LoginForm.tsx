@@ -7,11 +7,43 @@ import { ArrowRight, Lock, Mail } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import useLogin from "../hooks/useLogin";
+import LoginCodeForm from "./LoginCodeForm";
 
 export default function LoginForm() {
-  const { handleFieldChange, handleLogin, email, password, loading } = useLogin();
+  const {
+    handleFieldChange,
+    handleLogin,
+    email,
+    password,
+    loading,
+    step,
+    code,
+    setCode,
+    notice,
+    resendIn,
+    resending,
+    handleVerifyCode,
+    handleResend,
+    backToPassword,
+  } = useLogin();
   const { navigate } = useAppRouter();
   const { t } = useTranslation("auth");
+
+  if (step === "code") {
+    return (
+      <LoginCodeForm
+        code={code}
+        onCodeChange={setCode}
+        onSubmit={handleVerifyCode}
+        onResend={handleResend}
+        onBack={backToPassword}
+        notice={notice}
+        loading={loading}
+        resending={resending}
+        resendIn={resendIn}
+      />
+    );
+  }
 
   return (
     <View style={styles.container}>

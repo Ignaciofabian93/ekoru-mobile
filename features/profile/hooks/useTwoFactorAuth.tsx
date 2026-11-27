@@ -1,79 +1,126 @@
+import { enrollTrustedDevice, removeTrustedDevice } from "@/api/auth/twoFactor";
 import { UPDATE_SELLER_PREFERENCES } from "@/graphql/auth/profile";
 import { showError, showSuccess } from "@/lib/toast";
-import useBiometricAuth from "@/hooks/useBiometricAuth";
+import {
+  canUseBiometrics,
+  forgetTrustedDevice,
+  getTrustedDeviceId,
+  saveTrustedDevice,
+} from "@/lib/trustedDevice";
 import useAuthStore from "@/store/useAuthStore";
 import { useMutation } from "@apollo/client/react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NAMESPACE } from "../i18n";
+import { Platform } from "react-native";
+import { NAMESPACE } from "../ui/settings/i18n";
 
+/**
+ * Two-step verification in Settings (WEB-20).
+ *
+ * The main switch is the account's `SellerPreferences.enableTwoFactorAuth`,
+ * the same one the web shows: every sign-in then asks for an emailed code.
+ * The second switch trusts this phone, so its sign-ins use the fingerprint or
+ * face instead of the code. It only exists while the first is on; turning
+ * that off makes the server forget every trusted phone.
+ */
 export default function useTwoFactorAuth() {
   const { t } = useTranslation(NAMESPACE);
-  const { seller } = useAuthStore();
-  const biometricEnabled = useAuthStore((s) => s.biometricEnabled);
-  const setBiometricEnabled = useAuthStore((s) => s.setBiometricEnabled);
-  const { isAvailable, supportedTypes, authenticate } = useBiometricAuth();
+  const seller = useAuthStore((s) => s.seller);
+  const refreshSeller = useAuthStore((s) => s.refreshSeller);
 
-  // Mirror store state locally so the toggle reflects persisted value on mount
-  const [isEnabled, setIsEnabled] = useState(biometricEnabled);
+  const [enabled, setEnabled] = useState<boolean>(
+    seller?.preferences?.enableTwoFactorAuth ?? false,
+  );
+  const [biometric, setBiometric] = useState(false);
+  const [busy, setBusy] = useState<"twoFactor" | "biometric" | null>(null);
+  const [biometricsAvailable] = useState(canUseBiometrics);
 
   useEffect(() => {
-    setIsEnabled(biometricEnabled);
-  }, [biometricEnabled]);
+    let active = true;
+    void getTrustedDeviceId().then((id) => {
+      if (active) setBiometric(Boolean(id));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const [updateSellerPreferences, { loading }] = useMutation(
-    UPDATE_SELLER_PREFERENCES,
-    {
-      onError: () => {
-        showError({
-          title: t("settings.errorTitle"),
-          message: t("security.twoFaError"),
-        });
-      },
-    },
-  );
+  const [updatePreferences] = useMutation(UPDATE_SELLER_PREFERENCES, {
+    fetchPolicy: "no-cache",
+  });
 
-  /**
-   * Toggle 2FA on or off.
-   * Enabling requires a successful biometric prompt first so the user confirms
-   * the device supports it before we persist the preference.
-   */
-  const toggle = async () => {
-    const next = !isEnabled;
-
-    if (next) {
-      // Ask user to authenticate before enabling
-      const success = await authenticate(t("security.twoFaEnableTitle"));
-      if (!success) return;
-    }
-
+  const toggleTwoFactor = async (next: boolean) => {
+    setBusy("twoFactor");
+    // Optimistic; put back below if the save fails.
+    setEnabled(next);
     try {
-      await updateSellerPreferences({
-        variables: {
-          input: {
-            sellerId: seller?.id ?? "",
-            twoFactorAuth: next,
-          },
-        },
+      await updatePreferences({
+        variables: { input: { enableTwoFactorAuth: next } },
       });
-
-      await setBiometricEnabled(next);
-      setIsEnabled(next);
-
+      if (!next) {
+        // The server forgot this phone along with the setting.
+        await forgetTrustedDevice();
+        setBiometric(false);
+      }
+      if (seller?.preferences) {
+        await refreshSeller({
+          ...seller,
+          preferences: { ...seller.preferences, enableTwoFactorAuth: next },
+        });
+      }
       showSuccess({
-        title: next ? t("security.twoFaActivated") : t("security.twoFaDeactivated"),
-        message: next ? t("security.twoFaActivatedMessage") : t("security.twoFaDeactivatedMessage"),
+        title: next ? t("security.twoFactorOn") : t("security.twoFactorOff"),
+        message: next ? t("security.twoFactorOnMessage") : t("security.twoFactorOffMessage"),
       });
     } catch {
-      // error already handled by onError above
+      setEnabled(!next);
+      showError({ title: t("security.title"), message: t("security.saveFailed") });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const toggleBiometric = async (next: boolean) => {
+    setBusy("biometric");
+    try {
+      if (next) {
+        const { deviceId, deviceSecret } = await enrollTrustedDevice({
+          name: Platform.OS === "ios" ? "iOS" : "Android",
+        });
+        try {
+          // Writing it behind biometrics is what asks for the finger or face.
+          await saveTrustedDevice({
+            deviceId,
+            deviceSecret,
+            prompt: t("security.biometricPrompt"),
+          });
+        } catch (err) {
+          // Cancelled: the server shouldn't trust a phone that holds nothing.
+          await removeTrustedDevice(deviceId).catch(() => undefined);
+          throw err;
+        }
+        setBiometric(true);
+      } else {
+        const deviceId = await getTrustedDeviceId();
+        // Forget it here even when the server can't be reached; a stale row
+        // there unlocks nothing without the secret this removes.
+        if (deviceId) await removeTrustedDevice(deviceId).catch(() => undefined);
+        await forgetTrustedDevice();
+        setBiometric(false);
+      }
+    } catch {
+      showError({ title: t("security.title"), message: t("security.biometricFailed") });
+    } finally {
+      setBusy(null);
     }
   };
 
   return {
-    isEnabled,
-    isAvailable,
-    supportedTypes,
-    loading,
-    toggle,
+    enabled,
+    biometric,
+    biometricsAvailable,
+    busy,
+    toggleTwoFactor,
+    toggleBiometric,
   };
 }

@@ -71,5 +71,17 @@
   "applicationMessageCount": "{{count}} / min. {{min}}",
   "applicationMessageTooShort": "Tell us a bit more about your business (at least {{min}} characters)",
   "applicationSentTitle": "We received your application!",
-  "applicationSentBody": "We'll review your business details and email you at {{email}} once your account is approved. Until then you won't be able to sign in."
+  "applicationSentBody": "We'll review your business details and email you at {{email}} once your account is approved. Until then you won't be able to sign in.",
+  "twoFactor": {
+    "title": "Two-step verification",
+    "intro": "We emailed you a 6-digit code.",
+    "expiry": "It expires in 10 minutes.",
+    "codeLabel": "Verification code",
+    "codeRequired": "Enter the 6 digits of the code.",
+    "verify": "Verify",
+    "back": "Back",
+    "resend": "Send another code",
+    "resendIn": "Send another code in {{seconds}} s",
+    "biometricPrompt": "Confirm it's you to sign in to EKORU"
+  }
 }

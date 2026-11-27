@@ -20,7 +20,17 @@
   },
   "security": {
     "title": "Sécurité",
-    "twoFactorAuth": "Authentification à deux facteurs",
-    "twoFaNotAvailable": "L'authentification biométrique n'est pas disponible sur cet appareil."
+    "twoFactorAuth": "Validation en deux étapes",
+    "twoFactorDescription": "À la connexion, nous vous demandons un code envoyé par courriel.",
+    "biometric": "Utiliser l'empreinte ou le visage sur ce téléphone",
+    "biometricDescription": "Sur ce téléphone, vous confirmez avec votre empreinte ou votre visage au lieu du code.",
+    "biometricUnavailable": "Aucune empreinte ni aucun visage n'est configuré sur ce téléphone : vous utiliserez le code reçu par courriel.",
+    "biometricPrompt": "Confirmez votre identité",
+    "twoFactorOn": "Validation activée",
+    "twoFactorOnMessage": "À votre prochaine connexion, nous vous demanderons un code reçu par courriel.",
+    "twoFactorOff": "Validation désactivée",
+    "twoFactorOffMessage": "Nous ne vous demanderons plus de code à la connexion.",
+    "saveFailed": "Impossible d'enregistrer la modification. Réessayez.",
+    "biometricFailed": "Impossible de configurer votre empreinte ou votre visage. Réessayez."
   }
 }

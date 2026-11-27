@@ -20,7 +20,17 @@
   },
   "security": {
     "title": "Security",
-    "twoFactorAuth": "Two-Factor Auth",
-    "twoFaNotAvailable": "Biometric authentication is not available on this device."
+    "twoFactorAuth": "Two-step verification",
+    "twoFactorDescription": "When you sign in, we ask for a code we email you.",
+    "biometric": "Use fingerprint or face on this phone",
+    "biometricDescription": "On this phone you confirm with your fingerprint or face instead of the code.",
+    "biometricUnavailable": "This phone has no fingerprint or face set up, so you will use the emailed code.",
+    "biometricPrompt": "Confirm it's you",
+    "twoFactorOn": "Verification on",
+    "twoFactorOnMessage": "Next time you sign in, we will ask for a code from your email.",
+    "twoFactorOff": "Verification off",
+    "twoFactorOffMessage": "We will no longer ask for a code when you sign in.",
+    "saveFailed": "We could not save the change. Try again.",
+    "biometricFailed": "We could not set up your fingerprint or face. Try again."
   }
 }

@@ -25,3 +25,6 @@ export const sanitizeEmail = (email: string): string => {
  * entered mid-word don't get stripped while the user is still composing.
  */
 export const sanitizeOnSubmit = (input: string): string => input.trim().replace(/\s+/g, " ");
+
+/** A sign-in code (WEB-20): digits only, at most six. Pasted codes often carry spaces or dashes. */
+export const sanitizeCode = (input: string): string => input.replace(/\D/g, "").slice(0, 6);

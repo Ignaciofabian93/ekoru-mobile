@@ -127,15 +127,16 @@ Manages seller notification and locale preferences.
 
 ### `useTwoFactorAuth`
 
-Controls the dedicated 2FA toggle screen.
+Drives the Security section of Settings (WEB-20).
 
 | Return value | Description |
 |---|---|
-| `isEnabled` | Whether 2FA (biometric gate) is currently active |
-| `isAvailable` | Whether the device has usable biometric hardware |
-| `supportedTypes` | `("fingerprint" \| "face" \| "iris")[]` |
-| `loading` | True while `UPDATE_SELLER_PREFERENCES` is in-flight |
-| `toggle()` | If enabling, prompts biometrics first; then updates the server preference and the local auth store |
+| `enabled` | The account's `SellerPreferences.enableTwoFactorAuth` |
+| `biometric` | Whether this phone is trusted for biometric sign-in |
+| `biometricsAvailable` | Whether the phone can keep a secret behind biometrics |
+| `busy` | `"twoFactor"`, `"biometric"` or `null` while a switch saves |
+| `toggleTwoFactor(next)` | Saves the preference; turning it off also forgets this phone (the server forgets all of them) |
+| `toggleBiometric(next)` | Trusts this phone (`POST /session/devices`, secret kept behind biometrics) or removes it |
 
 ---
 
@@ -200,20 +201,18 @@ mutation UpdateSellerPreferences($input: UpdateSellerPreferencesInput!) {
 
 ## Two-Factor Authentication (2FA)
 
-Ekoru uses the device's **biometric hardware** (Face ID, fingerprint, iris) as a second authentication factor. There is no TOTP or SMS step.
+Two-step verification is an account setting (`SellerPreferences.enableTwoFactorAuth`, WEB-20), the same one the web shows, and the gateway enforces it at sign-in.
 
-**Enable flow:**
-1. User taps "Enable 2FA" on `TwoFactorAuthScreen`.
-2. `useTwoFactorAuth.toggle` triggers `LocalAuthentication.authenticateAsync` — the OS biometric prompt appears.
-3. On success, `UPDATE_SELLER_PREFERENCES` sets `twoFactorAuth: true` on the server.
-4. `useAuthStore.setBiometricEnabled(true)` persists the flag to `expo-secure-store`.
-5. On next app launch, `hydrate()` sees `biometricEnabled = true` and sets `requiresBiometric = true`, which triggers the biometric gate in `app/_layout.tsx`.
+**Sign-in** (`features/auth/hooks/useLogin.tsx`):
+1. `Login` sends `twoFactor: true` (this build can show the step) and the trusted-phone id, if any.
+2. With the setting on, the gateway answers with a challenge instead of tokens.
+3. If the challenge offers `BIOMETRIC`, the app reads the phone's secret from the keychain, which shows the fingerprint or face prompt, and sends it to `/session/auth/verify`.
+4. Otherwise, or if the prompt is cancelled or the phone was removed, the app asks for an emailed code (`/session/auth/resend` when none was sent) and shows `LoginCodeForm`.
+5. Wrong codes count toward the account's 8-attempt lock; after 5 on one challenge the person signs in again.
 
-**Disable flow:**
-1. User taps "Disable 2FA" — no biometric prompt is required to turn it off.
-2. Server preference and local store are updated to `false`.
+**Trusting a phone** (Settings → Security, only while the setting is on): `POST /session/devices` returns an id and a secret once; `lib/trustedDevice.ts` keeps the secret behind biometrics (`requireAuthentication`). The OS invalidates it when biometrics change, and the app then falls back to the code. Turning the setting off makes ekoru-users forget every trusted phone.
 
-If the device has no enrolled biometrics, the button is disabled and an explanatory message is shown.
+A store build without this code sends no `twoFactor` flag, so the gateway refuses an account with the setting on and says to update the app.
 
 ---
 

@@ -37,7 +37,12 @@
     "plugins": [
       "expo-router",
       "expo-localization",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Allow EKORU to use Face ID to confirm it's you when you sign in."
+        }
+      ],
       [
         "expo-location",
         {

@@ -2,12 +2,12 @@ import { colors, fontFamily, fontSize } from "@/design/tokens";
 import { Check } from "lucide-react-native";
 import React from "react";
 import {
-  Pressable,
   StyleSheet,
   Text,
   View,
   type ViewProps,
 } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

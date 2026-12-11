@@ -7,7 +7,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { borderRadius, colors, fontFamily, fontSize } from "@/design/tokens";
+import { colors, fontFamily, fontSize } from "@/design/tokens";
 import { NAMESPACE } from "./i18n";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ function AccordionSection({
           onPress={() => onNavigate(section.baseRoute)}
         >
           <View style={styles.iconWrap}>
-            <Icon size={18} strokeWidth={1.5} color={colors.primary} />
+            <Icon size={20} strokeWidth={1.75} color={colors.foregroundSecondary} />
           </View>
           <Text style={styles.menuLabel}>{t(section.tKey)}</Text>
         </Pressable>
@@ -191,7 +191,7 @@ function AccordionSection({
           style={styles.chevronBtn}
         >
           <View style={{ transform: [{ rotate: isOpen ? "180deg" : "0deg" }] }}>
-            <ChevronDown size={16} color={colors.foregroundTertiary} strokeWidth={2} />
+            <ChevronDown size={16} color={colors.primary} strokeWidth={2} />
           </View>
         </Pressable>
       </View>
@@ -229,11 +229,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderStrong,
   },
+  // Bare icons, as in the web drawer — a column of tinted tiles reads as a
+  // column of badges all asking for attention.
   iconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: borderRadius.sm,
-    backgroundColor: `${colors.primary}18`,
+    width: 24,
     alignItems: "center",
     justifyContent: "center",
   },

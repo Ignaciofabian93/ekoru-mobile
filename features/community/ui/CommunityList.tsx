@@ -1,7 +1,8 @@
 import { Text } from "@/components/Primitives/Text/Text";
 import { colors } from "@/design/tokens";
 import { ChevronRight, Users } from "lucide-react-native";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 export interface CommunityListItem {
   id: number;

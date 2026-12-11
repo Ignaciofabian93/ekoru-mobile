@@ -1,207 +1,154 @@
-import { borderRadius, colors, fontFamily, fontSize } from "@/design/tokens";
+import { Text } from "@/components/Primitives/Text/Text";
+import { adBanner, borderRadius, colors, shadows, type AdBannerVariant } from "@/design/tokens";
 import { LinearGradient } from "expo-linear-gradient";
+import { ArrowRight } from "lucide-react-native";
 import React from "react";
-import { StyleSheet, Text, View, type ViewProps } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
-// ─── Variant types (mirrors the web API) ─────────────────────────────────────
+export type { AdBannerVariant };
 
-type Variant = "primary" | "secondary" | "outlined" | "ghost";
-
-// ─── Props ────────────────────────────────────────────────────────────────────
-
-export interface AdBannerProps extends Omit<ViewProps, "style"> {
-  icon?: React.ComponentType<{
-    size?: number;
-    color?: string;
-    strokeWidth?: number;
-  }>;
+export interface AdBannerProps {
+  icon?: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
   title?: string;
   description?: string;
-  cta: React.ReactNode;
-  variant?: Variant;
-  /** Kept for API compatibility — no longer triggers animation */
-  animated?: boolean;
+  ctaText: string;
+  onPress: () => void;
+  /** Section colour: green = marketplace, sky = stores, charcoal = services, … */
+  variant?: AdBannerVariant;
+  style?: StyleProp<ViewStyle>;
 }
 
-// ─── Maps ─────────────────────────────────────────────────────────────────────
+/**
+ * A promotional band pointing at a site section — the web app's `AdBanner` as
+ * it renders on a phone: an eco gradient card with decorative circles, a
+ * centred icon tile, title and copy, and a full-width white pill CTA whose
+ * accent follows the variant.
+ */
+export default function AdBanner({
+  icon: Icon,
+  title,
+  description,
+  ctaText,
+  onPress,
+  variant = "green",
+  style,
+}: AdBannerProps) {
+  const tone = adBanner[variant];
 
-const GRADIENT_COLORS: Record<
-  "primary" | "secondary",
-  readonly [string, string, string]
-> = {
-  primary: [colors.primaryDark, colors.primary, colors.primaryDark],
-  secondary: [colors.secondaryDark, colors.secondary, colors.secondaryDark],
-};
+  return (
+    <View style={[styles.shadow, style]}>
+      <LinearGradient
+        colors={tone.gradient}
+        start={{ x: 0, y: tone.diagonal ? 0 : 0.5 }}
+        end={{ x: 1, y: tone.diagonal ? 1 : 0.5 }}
+        style={styles.banner}
+      >
+        <View style={[styles.decor, styles.decorTop]} />
+        <View style={[styles.decor, styles.decorBottom]} />
 
-// Icon container background for each variant
-const ICON_BG: Record<Variant, string> = {
-  primary: "rgba(255,255,255,0.15)",
-  secondary: "rgba(255,255,255,0.15)",
-  outlined: colors.background,
-  ghost: colors.background,
-};
-
-// Icon color for each variant
-const ICON_COLOR: Record<Variant, string> = {
-  primary: colors.onPrimary,
-  secondary: colors.onPrimary,
-  outlined: colors.primary,
-  ghost: colors.primary,
-};
-
-// Title / description color for each variant
-const TEXT_COLOR: Record<Variant, string> = {
-  primary: colors.onPrimary,
-  secondary: colors.onPrimary,
-  outlined: colors.foreground,
-  ghost: colors.foreground,
-};
-
-const TEXT_MUTED: Record<Variant, string> = {
-  primary: "rgba(255,255,255,0.75)",
-  secondary: "rgba(255,255,255,0.75)",
-  outlined: colors.foregroundSecondary,
-  ghost: colors.foregroundSecondary,
-};
-
-// ─── Component ────────────────────────────────────────────────────────────────
-
-const AdBanner = React.forwardRef<View, AdBannerProps>(
-  (
-    {
-      icon: Icon,
-      title,
-      description,
-      cta,
-      variant = "primary",
-      animated: _animated,
-      ...props
-    },
-    ref,
-  ) => {
-    const isGradient = variant === "primary" || variant === "secondary";
-
-    const content = (
-      <View style={styles.inner}>
-        {/* Left: icon + text */}
-        <View style={styles.left}>
+        <View style={styles.content}>
           {Icon && (
-            <View
-              style={[styles.iconBadge, { backgroundColor: ICON_BG[variant] }]}
-            >
-              <Icon size={36} color={ICON_COLOR[variant]} strokeWidth={1.75} />
+            <View style={styles.iconTile}>
+              <Icon size={30} color={colors.white} strokeWidth={1.75} />
             </View>
           )}
-          {title && (
-            <Text
-              style={[styles.title, { color: TEXT_COLOR[variant] }]}
-              numberOfLines={2}
-            >
-              {title}
-            </Text>
-          )}
-          {description && (
-            <Text
-              style={[styles.description, { color: TEXT_MUTED[variant] }]}
-              numberOfLines={3}
-            >
-              {description}
-            </Text>
-          )}
-        </View>
 
-        {/* Right: CTA */}
-        <View style={styles.cta}>{cta}</View>
-      </View>
-    );
+          <View style={styles.body}>
+            {title ? (
+              <Text size="base" weight="bold" color="white" align="center">
+                {title}
+              </Text>
+            ) : null}
+            {description ? (
+              <Text size="sm" color="white" align="center" style={styles.description}>
+                {description}
+              </Text>
+            ) : null}
+          </View>
 
-    const containerStyle = [
-      styles.banner,
-      variant === "outlined" && styles.outlined,
-      variant === "ghost" && styles.ghost,
-    ];
-
-    if (isGradient) {
-      return (
-        <View ref={ref} {...props}>
-          <LinearGradient
-            colors={GRADIENT_COLORS[variant as "primary" | "secondary"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={containerStyle}
+          <Pressable
+            onPress={onPress}
+            accessibilityRole="link"
+            style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
           >
-            {content}
-          </LinearGradient>
+            <Text size="sm" weight="bold" style={{ color: tone.accent }}>
+              {ctaText}
+            </Text>
+            <ArrowRight size={16} strokeWidth={2.5} color={tone.accent} />
+          </Pressable>
         </View>
-      );
-    }
-
-    return (
-      <View ref={ref} style={containerStyle} {...props}>
-        {content}
-      </View>
-    );
-  },
-);
-
-AdBanner.displayName = "AdBanner";
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
+      </LinearGradient>
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
+  shadow: {
+    borderRadius: borderRadius["2xl"],
+    backgroundColor: colors.surface,
+    ...shadows.sm,
+  },
   banner: {
-    width: "100%",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: "transparent",
+    borderRadius: borderRadius["2xl"],
     overflow: "hidden",
-  },
-  outlined: {
-    backgroundColor: colors.background,
-    borderColor: colors.primary,
+    paddingHorizontal: 20,
+    paddingVertical: 20,
     borderWidth: 1,
-    borderRadius: borderRadius.lg,
+    borderColor: "rgba(0,0,0,0.05)",
   },
-  ghost: {
-    backgroundColor: "rgba(255,255,255,0.5)",
-    borderColor: colors.borderLight,
+  decor: {
+    position: "absolute",
+    borderRadius: borderRadius.full,
+    backgroundColor: "rgba(255,255,255,0.10)",
   },
-  inner: {
-    flexDirection: "row",
+  decorTop: {
+    width: 160,
+    height: 160,
+    top: -56,
+    right: -40,
+  },
+  decorBottom: {
+    width: 144,
+    height: 144,
+    bottom: -64,
+    left: -32,
+  },
+  content: {
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    paddingHorizontal: 4,
-    paddingVertical: 6,
+    gap: 16,
   },
-  left: {
-    flex: 1,
+  iconTile: {
+    width: 56,
+    height: 56,
+    borderRadius: borderRadius.xl,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.25)",
+  },
+  body: {
+    alignSelf: "stretch",
     gap: 4,
   },
-  iconBadge: {
-    width: 64,
-    height: 64,
-    borderRadius: borderRadius.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 4,
-  },
-  title: {
-    fontSize: fontSize.base,
-    fontFamily: fontFamily.bold,
-  },
   description: {
-    fontSize: fontSize.sm,
-    fontFamily: fontFamily.regular,
-    lineHeight: 18,
+    opacity: 0.8,
+    lineHeight: 20,
   },
   cta: {
+    alignSelf: "stretch",
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    flexShrink: 0,
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.white,
+    ...shadows.sm,
+  },
+  ctaPressed: {
+    opacity: 0.85,
   },
 });
-
-export default AdBanner;

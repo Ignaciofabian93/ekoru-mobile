@@ -1,0 +1,157 @@
+{
+  "hero": {
+    "slides": {
+      "marketplace": {
+        "label": "Marketplace",
+        "title": "Consommez durable",
+        "subtitle": "Découvrez des produits d'occasion qui préservent la planète",
+        "cta": "Explorer"
+      },
+      "stores": {
+        "label": "Boutiques Durables",
+        "title": "Commerce local et vérifié",
+        "subtitle": "Achetez auprès d'entreprises durables de votre communauté",
+        "cta": "Trouver des boutiques"
+      },
+      "services": {
+        "label": "Services",
+        "title": "Réparez vos objets",
+        "subtitle": "Prolongez la vie de ce qui vous accompagne au quotidien",
+        "cta": "Trouver des services"
+      },
+      "recycle": {
+        "label": "Recyclage",
+        "title": "Découvrez vos points de recyclage",
+        "subtitle": "Consultez la carte et trouvez les points proches de chez vous",
+        "cta": "Voir la carte"
+      },
+      "community": {
+        "label": "Communauté",
+        "title": "Soyons tous un peu plus durables",
+        "subtitle": "Événements, rencontres, tutoriels et plus encore",
+        "cta": "En savoir plus"
+      },
+      "blog": {
+        "label": "Blog",
+        "title": "Contenus informatifs et expériences",
+        "subtitle": "Entraidons-nous en partageant astuces et conseils",
+        "cta": "Voir les sujets"
+      }
+    }
+  },
+  "nearby": {
+    "title": "Près de chez vous",
+    "subtitle": "Ce qui se trouve à {{radius}} km de {{county}}.",
+    "refresh": "Mettre à jour la position",
+    "radiusLabel": "Distance",
+    "radiusOption": "{{km}} km",
+    "prompt": {
+      "title": "Découvrez ce qui se trouve près de chez vous",
+      "text": "Partagez votre position pour voir les produits, boutiques et services de votre quartier.",
+      "useLocation": "Utiliser ma position"
+    },
+    "rails": {
+      "marketplaceSale": "Occasion à vendre",
+      "marketplaceExchange": "À échanger",
+      "stores": "Boutiques",
+      "storeProducts": "Produits des boutiques",
+      "services": "Services"
+    },
+    "railEmpty": "Rien à {{radius}} km pour l'instant.",
+    "empty": {
+      "title": "Rien à {{radius}} km de {{county}} pour l'instant",
+      "text": "Essayez une distance plus grande pour en voir davantage.",
+      "textAtMax": "Revenez bientôt : de nouveaux produits, boutiques et services arrivent chaque jour.",
+      "widen": "Élargir à {{radius}} km"
+    },
+    "error": "Impossible de charger ce qui se trouve près de chez vous. Réessayez plus tard."
+  },
+  "stats": {
+    "title": "C'est déjà en cours",
+    "subtitle": "Une communauté active qui change notre façon de consommer.",
+    "caption": "Produits, boutiques et services déjà intégrés à l'économie circulaire.",
+    "items": {
+      "activeUsers": "Utilisateurs actifs",
+      "productsListed": "Produits publiés",
+      "ecoStores": "Éco Boutiques",
+      "ecoServices": "Éco Services",
+      "activeInitiatives": "Initiatives actives"
+    }
+  },
+  "stores": {
+    "title": "Éco Boutiques",
+    "subtitle": "Boutiques durables vérifiées",
+    "seeAll": "Voir tout",
+    "noStores": "Aucune boutique disponible",
+    "seeStore": "Voir la boutique",
+    "verified": "Vérifiée"
+  },
+  "storeProducts": {
+    "title": "Produits Durables",
+    "subtitle": "Articles durables et de qualité",
+    "seeAll": "Voir tout",
+    "addToCart": "Ajouter au panier",
+    "outOfStock": "Rupture de stock",
+    "noProducts": "Aucun produit disponible"
+  },
+  "services": {
+    "title": "Éco Services",
+    "subtitle": "Réparation, location et échange",
+    "seeAll": "Voir tout",
+    "noServices": "Aucun service disponible"
+  },
+  "marketplace": {
+    "exchange": {
+      "title": "Prêts à échanger",
+      "subtitle": "Échangez des objets et offrez-leur une seconde vie",
+      "empty": "Aucun objet n'est proposé à l'échange pour le moment."
+    },
+    "forSale": {
+      "title": "Trouvailles d'occasion",
+      "subtitle": "Des objets d'occasion mis en vente près de chez vous",
+      "empty": "Aucun objet d'occasion n'est mis en vente pour le moment."
+    },
+    "seeAll": "Voir tout"
+  },
+  "blog": {
+    "title": "Sur le blog",
+    "subtitle": "Des sujets pour apprendre, partager et vivre plus durablement",
+    "seeAll": "Voir tout",
+    "explore": "Lire les articles",
+    "noTopics": "Aucun sujet disponible",
+    "scrollPrevious": "Défiler vers la gauche",
+    "scrollNext": "Défiler vers la droite"
+  },
+  "adSections": {
+    "marketplace": {
+      "title": "Rejoignez l'économie circulaire",
+      "description": "Achetez, vendez et échangez de manière durable et responsable.",
+      "cta": "Explorer"
+    },
+    "stores": {
+      "title": "Rencontrez les créateurs locaux",
+      "description": "Soutenez les artisans et entrepreneurs de votre communauté.",
+      "cta": "Voir les boutiques"
+    },
+    "services": {
+      "title": "Réparez et réutilisez",
+      "description": "Donnez une seconde vie à vos objets grâce aux services de réparation et de recyclage.",
+      "cta": "Voir les services"
+    },
+    "community": {
+      "title": "Échangez et partagez",
+      "description": "Participez à l'économie collaborative et réduisez le gaspillage.",
+      "cta": "Voir les échanges"
+    },
+    "blog": {
+      "title": "Des idées à partager",
+      "description": "Des guides pratiques et des astuces pour un quotidien plus durable.",
+      "cta": "Lire le blog"
+    },
+    "recycle": {
+      "title": "Où recycler près de chez vous ?",
+      "description": "Trouvez sur la carte les points de recyclage autour de vous et les matériaux acceptés par chacun.",
+      "cta": "Voir la carte du recyclage"
+    }
+  }
+}

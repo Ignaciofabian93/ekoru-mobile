@@ -13,7 +13,7 @@ type ServiceCatalogItem = {
   id: number;
   name: string;
   slug: string;
-  subCategoryItems: ServiceSubCategoryItem[];
+  subCategoryItems?: ServiceSubCategoryItem[] | null;
 };
 
 type L2Item = { label: string; route: string };
@@ -25,7 +25,7 @@ function mapCatalogToAccordion(items: ServiceCatalogItem[]): L1Item[] {
   return items.map((cat) => ({
     label: cat.name,
     route: `/(tabs)/services?cat=${cat.slug}`,
-    children: cat.subCategoryItems.map((sub) => ({
+    children: (cat.subCategoryItems ?? []).map((sub) => ({
       label: sub.name,
       route: `/(tabs)/services?sub=${sub.slug}`,
     })),
@@ -37,7 +37,7 @@ export function useDrawerServices(enabled: boolean) {
   const { i18n } = useTranslation();
   const language = (i18n.language?.toUpperCase() ?? "ES") as "ES" | "EN" | "FR";
 
-  const { data } = useQuery<{ getServicesCatalog: ServiceCatalogItem[] }>(
+  const { data } = useQuery<{ getServiceCatalog: ServiceCatalogItem[] }>(
     GET_SERVICES_CATALOG,
     {
       variables: { language },
@@ -48,11 +48,11 @@ export function useDrawerServices(enabled: boolean) {
 
   const items = useMemo<L1Item[]>(
     () =>
-      data?.getServicesCatalog
-        ? mapCatalogToAccordion(data.getServicesCatalog)
+      data?.getServiceCatalog
+        ? mapCatalogToAccordion(data.getServiceCatalog)
         : [],
-     
-    [data?.getServicesCatalog],
+
+    [data?.getServiceCatalog],
   );
 
   return { items };

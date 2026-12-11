@@ -14,14 +14,14 @@ type CatalogCategory = {
   id: number;
   name: string;
   slug: string;
-  productCategories: CatalogProductCategory[];
+  productCategories?: CatalogProductCategory[] | null;
 };
 
 type CatalogItem = {
   id: number;
   name: string;
   slug: string;
-  categories: CatalogCategory[];
+  categories?: CatalogCategory[] | null;
 };
 
 type L3Item = { label: string; route: string };
@@ -34,10 +34,10 @@ function mapCatalogToAccordion(items: CatalogItem[]): L1Item[] {
   return items.map((dept) => ({
     label: dept.name,
     route: `/(tabs)/marketplace?dept=${dept.slug}`,
-    children: dept.categories.map((cat) => ({
+    children: (dept.categories ?? []).map((cat) => ({
       label: cat.name,
       route: `/(tabs)/marketplace?deptCat=${cat.slug}`,
-      children: cat.productCategories.map((pc) => ({
+      children: (cat.productCategories ?? []).map((pc) => ({
         label: pc.name,
         route: `/(tabs)/marketplace?cat=${pc.slug}`,
       })),

@@ -14,7 +14,7 @@ type StoreCatalogItem = {
   id: number;
   name: string;
   slug: string;
-  subCategoryItems: StoreSubCategoryItem[];
+  subCategoryItems?: StoreSubCategoryItem[] | null;
 };
 
 type L2Item = { label: string; route: string };
@@ -26,7 +26,7 @@ function mapCatalogToAccordion(items: StoreCatalogItem[]): L1Item[] {
   return items.map((cat) => ({
     label: cat.name,
     route: `/(tabs)/stores?cat=${cat.slug}`,
-    children: cat.subCategoryItems.map((sub) => ({
+    children: (cat.subCategoryItems ?? []).map((sub) => ({
       label: sub.name,
       route: `/(tabs)/stores?sub=${sub.slug}`,
     })),

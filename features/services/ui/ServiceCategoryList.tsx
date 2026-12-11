@@ -4,7 +4,8 @@ import { colors } from "@/design/tokens";
 import { router, type Href } from "expo-router";
 import { ChevronRight, Wrench } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { NAMESPACE } from "../i18n";
 import type { ServiceCatalogItem } from "../types";
 

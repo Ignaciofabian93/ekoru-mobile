@@ -1,7 +1,6 @@
-const API_BASE = "http://192.168.0.5:4000";
+import { resolveImageUrl } from "@/features/profile/utils/resolveImage";
 
-export function getImageUrl(path?: string): string | undefined {
-  if (!path) return undefined;
-  if (path.startsWith("http")) return path;
-  return `${API_BASE}${path}`;
+/** @deprecated Use `resolveImageUrl` — kept so existing screens resolve images the same way. */
+export function getImageUrl(path?: string | null): string | undefined {
+  return resolveImageUrl(path);
 }

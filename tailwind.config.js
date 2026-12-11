@@ -51,7 +51,7 @@ module.exports = {
 
         // Backgrounds
         bg: {
-          DEFAULT:   "#fdfffc",    // near-white warm
+          DEFAULT:   "#f5f6f1",    // page background (matches web)
           secondary: "#f9fafb",    // gray-50
           tertiary:  "#f3f4f6",    // gray-100
         },

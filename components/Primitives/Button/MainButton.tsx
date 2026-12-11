@@ -1,4 +1,5 @@
 import { button as buttonSizes, colors, fontFamily, spacing } from "@/design/tokens";
+import { LinearGradient } from "expo-linear-gradient";
 import type { LucideIcon } from "lucide-react-native";
 import React, { useRef } from "react";
 import {
@@ -90,78 +91,64 @@ const SIZE_MAP: Record<
 };
 
 // ─── Variant style map ────────────────────────────────────────────────────────
+// Mirrors the web app's `design/button.ts`: filled variants are left→right
+// gradients with a matching 1px border; `outline` is the cyan-dark outline the
+// web uses for secondary actions; `ghost` is plain text on transparent.
 
 interface VariantStyle {
+  /** Left → right gradient stops; omitted for flat variants. */
+  gradient?: readonly [string, string, ...string[]];
   bg: string;
-  border?: string;
+  border: string;
   textColor: string;
-  spinnerColor: string;
-  iconColor: string;
 }
 
+const PRIMARY: VariantStyle = {
+  gradient: [colors.primaryDark, colors.primary, colors.primaryLight],
+  bg: colors.primary,
+  border: colors.primary,
+  textColor: colors.onPrimary,
+};
+
+const OUTLINE: VariantStyle = {
+  bg: colors.surface,
+  border: colors.secondaryDark,
+  textColor: colors.secondaryDark,
+};
+
 const VARIANT_MAP: Record<Variant, VariantStyle> = {
-  primary: {
-    bg: colors.primary,
-    border: colors.primary,
-    textColor: colors.onPrimary,
-    spinnerColor: colors.onPrimary,
-    iconColor: colors.onPrimary,
-  },
-  filled: {
-    bg: colors.primary,
-    border: colors.primary,
-    textColor: colors.onPrimary,
-    spinnerColor: colors.onPrimary,
-    iconColor: colors.onPrimary,
-  },
+  primary: PRIMARY,
+  filled: PRIMARY,
   secondary: {
-    bg: colors.secondary,
-    border: colors.secondary,
+    gradient: [colors.secondaryDark, "rgba(14,116,144,0.6)"],
+    bg: colors.secondaryDark,
+    border: colors.secondaryDark,
     textColor: colors.onPrimary,
-    spinnerColor: colors.onPrimary,
-    iconColor: colors.onPrimary,
   },
-  secondary_outline: {
-    bg: colors.surface,
-    border: colors.secondary,
-    textColor: colors.secondary,
-    spinnerColor: colors.secondary,
-    iconColor: colors.secondary,
-  },
-  outline: {
-    bg: colors.surface,
-    border: colors.primary,
-    textColor: colors.primary,
-    spinnerColor: colors.primary,
-    iconColor: colors.primary,
-  },
+  outline: OUTLINE,
+  secondary_outline: OUTLINE,
   ghost: {
     bg: "transparent",
     border: "transparent",
-    textColor: colors.primary,
-    spinnerColor: colors.primary,
-    iconColor: colors.primary,
+    textColor: colors.foreground,
   },
   success: {
+    gradient: [colors.success, "rgba(34,197,94,0.6)"],
     bg: colors.success,
     border: colors.success,
     textColor: colors.onPrimary,
-    spinnerColor: colors.onPrimary,
-    iconColor: colors.onPrimary,
   },
   warning: {
+    gradient: [colors.warning, "rgba(234,179,8,0.6)"],
     bg: colors.warning,
     border: colors.warning,
     textColor: colors.onPrimary,
-    spinnerColor: colors.onPrimary,
-    iconColor: colors.onPrimary,
   },
   error: {
-    bg: colors.danger,
-    border: colors.danger,
+    gradient: [colors.dangerDark, "rgba(220,38,38,0.6)"],
+    bg: colors.dangerDark,
+    border: colors.dangerDark,
     textColor: colors.onPrimary,
-    spinnerColor: colors.onPrimary,
-    iconColor: colors.onPrimary,
   },
 };
 
@@ -218,8 +205,6 @@ const MainButton = React.forwardRef<View, MainButtonProps>(
       }).start();
     };
 
-    const hasBorder = variant === "outline" || variant === "secondary_outline" || variant === "ghost";
-
     return (
       <Animated.View ref={ref} style={[animatedStyle, fullWidth && styles.fullWidth]}>
         <Pressable
@@ -234,8 +219,8 @@ const MainButton = React.forwardRef<View, MainButtonProps>(
               paddingHorizontal: s.px,
               borderRadius: s.radius,
               minHeight: s.minHeight,
-              backgroundColor: v.bg,
-              borderWidth: hasBorder ? 2 : 0,
+              backgroundColor: v.gradient ? "transparent" : v.bg,
+              borderWidth: 1,
               borderColor: v.border,
               opacity: isDisabled ? 0.5 : 1,
             },
@@ -243,15 +228,24 @@ const MainButton = React.forwardRef<View, MainButtonProps>(
             customStyle,
           ]}
         >
+          {v.gradient && (
+            <LinearGradient
+              colors={v.gradient}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={StyleSheet.absoluteFill}
+            />
+          )}
+
           {/* Content row — hidden behind spinner while loading */}
           <View style={[styles.content, { gap: s.gap, opacity: loading ? 0 : 1 }]}>
-            {leftIcon && renderIcon(leftIcon, s.iconSize, v.iconColor)}
+            {leftIcon && renderIcon(leftIcon, s.iconSize, v.textColor)}
             <Text style={[styles.text, { fontSize: s.fontSize, color: v.textColor }]}>{label}</Text>
-            {rightIcon && renderIcon(rightIcon, s.iconSize, v.iconColor)}
+            {rightIcon && renderIcon(rightIcon, s.iconSize, v.textColor)}
           </View>
 
           {/* Spinner overlay */}
-          {loading && <ActivityIndicator color={v.spinnerColor} size="small" style={styles.spinner} />}
+          {loading && <ActivityIndicator color={v.textColor} size="small" style={styles.spinner} />}
         </Pressable>
       </Animated.View>
     );
@@ -269,6 +263,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     position: "relative",
     minWidth: 140,
+    overflow: "hidden",
   },
   content: {
     flexDirection: "row",

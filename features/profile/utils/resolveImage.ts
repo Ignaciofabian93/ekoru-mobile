@@ -1,11 +1,14 @@
-// DB stores relative paths (/images/...). Convert to full URL so React Native
+import { IMAGES_PUBLIC_BASE_URL } from "@/config/endpoints";
 
-import { GATEWAY_BASE_URL } from "@/config/endpoints";
-
-// Image can load them. Already-absolute URLs are returned unchanged.
-export function resolveImageUrl(
-  url: string | null | undefined,
-): string | undefined {
+/**
+ * Turns a stored R2 key (e.g. "product/<uuid>/<uuid>.webp") into a full URL on
+ * the public images bucket, as the web app's `resolveImageUrl` does. The DB
+ * stores bare keys; they are not served by the API gateway. Absolute URLs are
+ * returned unchanged, so it is safe on values that are already resolved.
+ */
+export function resolveImageUrl(url: string | null | undefined): string | undefined {
   if (!url) return undefined;
-  return url.startsWith("http") ? url : `${GATEWAY_BASE_URL}${url}`;
+  if (url.startsWith("http")) return url;
+  const key = url.startsWith("/") ? url.slice(1) : url;
+  return `${IMAGES_PUBLIC_BASE_URL}/${key}`;
 }

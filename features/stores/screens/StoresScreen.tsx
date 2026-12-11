@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    backgroundColor: colors.background,
+    backgroundColor: colors.primaryLightBg,
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,

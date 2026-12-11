@@ -4,12 +4,12 @@ import { Lock } from "lucide-react-native";
 import React, { useRef, useState } from "react";
 import {
   Animated,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 export interface CardData {
   number: string;

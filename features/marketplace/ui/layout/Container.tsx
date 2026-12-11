@@ -6,6 +6,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors } from "@/design/tokens";
 
 export function OuterContainer({
   children,
@@ -58,7 +59,7 @@ export function ContentContainer({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  outerContainer: { flex: 1, backgroundColor: "#fff" },
+  outerContainer: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   scroll: { flex: 1 },
 });

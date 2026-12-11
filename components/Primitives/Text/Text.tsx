@@ -5,7 +5,7 @@ import { Platform, Text as RNText, StyleSheet, View, type TextStyle } from "reac
 // ─── Variant types (mirrors the web API) ─────────────────────────────────────
 
 type Variant = "p" | "span" | "label" | "blockquote" | "small" | "code";
-type Size = "xs" | "sm" | "base" | "lg" | "xl";
+type Size = "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
 type Weight = "normal" | "medium" | "semibold" | "bold";
 type TextColor =
   | "default"
@@ -16,7 +16,9 @@ type TextColor =
   | "error"
   | "success"
   | "warning"
-  | "muted";
+  | "muted"
+  | "white"
+  | "red";
 type Align = "left" | "center" | "right" | "justify";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -43,6 +45,9 @@ const SIZE_MAP: Record<Size, number> = {
   base: 15,
   lg: 17,
   xl: 20,
+  "2xl": 24,
+  "3xl": 30,
+  "4xl": 36,
 };
 
 // Maps to the Cabin font family loaded in app/_layout.tsx
@@ -63,6 +68,8 @@ const COLOR_MAP: Record<TextColor, string> = {
   error: colors.danger,
   success: colors.success,
   warning: colors.warning,
+  white: colors.white,
+  red: colors.dangerDark,
 };
 
 // Each variant can override size / weight defaults

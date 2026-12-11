@@ -6,7 +6,8 @@ import { NAMESPACE } from "@/features/services/i18n";
 import ServiceList from "@/features/services/ui/ServiceList";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 export default function ServiceCategory() {
   const { t, i18n } = useTranslation(NAMESPACE);

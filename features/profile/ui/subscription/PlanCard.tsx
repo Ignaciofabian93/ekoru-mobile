@@ -1,7 +1,8 @@
 import { Text } from "@/components/Primitives/Text/Text";
 import { colors, shadows } from "@/design/tokens";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { type Plan } from "../../constants/subscriptions";
 import { NAMESPACE } from "./i18n";
 

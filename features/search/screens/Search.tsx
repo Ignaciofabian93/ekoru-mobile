@@ -4,14 +4,20 @@ import useSearch from "@/features/search/hooks/useSearch";
 import { NAMESPACE } from "@/features/search/i18n";
 import SearchResultCard from "@/features/search/ui/SearchResultCard";
 import { SEARCH_PAGE_SIZE } from "@/features/search/types";
+import { useLocalSearchParams } from "expo-router";
 import { Search as SearchIcon } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, StyleSheet, TextInput, View } from "react-native";
 
 export default function Search() {
   const { t, i18n } = useTranslation(NAMESPACE);
-  const [query, setQuery] = useState("");
+  // The header search bar hands its term over as `?q=` (web `/search?q=`).
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const [query, setQuery] = useState(q ?? "");
+  useEffect(() => {
+    if (q) setQuery(q);
+  }, [q]);
   const { searchId, items, total, loading, page } = useSearch(query, i18n.language);
   const trimmed = query.trim();
 
@@ -25,7 +31,7 @@ export default function Search() {
           placeholderTextColor={colors.foregroundTertiary}
           value={query}
           onChangeText={setQuery}
-          autoFocus
+          autoFocus={!q}
           returnKeyType="search"
         />
       </View>

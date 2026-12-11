@@ -1,87 +1,34 @@
-import AdBanner from "@/components/Patterns/AdBanner/AdBanner";
-import Banner from "@/components/Patterns/Banner/Banner";
-import MainButton from "@/components/Primitives/Button/MainButton";
-import HeroCarousel from "@/components/Patterns/HeroCarousel/HeroCarousel";
-import { colors } from "@/design/tokens";
-import Container from "@/components/Layout/Container";
-import { Tag } from "lucide-react-native";
+import { FEATURES } from "@/constants/features";
+import { colors, spacing } from "@/design/tokens";
+import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import CategoriesSection from "../ui/CategoriesSection";
-import EventsSection from "../ui/EventsSection";
-import ExchangeSection from "../ui/ExchangeSection";
-import GlobalSavingsSection from "../ui/GlobalSavingsSection";
-import ProductsHighlight from "../ui/ProductsHighlight";
-import StatsSection from "../ui/StatsSection";
-import StoresHighlight from "../ui/StoresHighlight";
-import UsedProductsSection from "../ui/UsedProductsSection";
+import AdBannerSection from "../ui/AdBannerSection";
+import BusinessHighlight from "../ui/BusinessHighlight";
+import HomeHero from "../ui/HomeHero";
+import MarketplaceHighlight from "../ui/MarketplaceHighlight";
+import NearbySection from "../ui/NearbySection";
+import StoreProductsHighlight from "../ui/StoreProductsHighlight";
 
-const GAP = { marginTop: 32 } as const;
-
+/**
+ * The home screen — the web app's `MainScreen`, section for section: the hero
+ * carousel, then each site section's promo band followed by its rails.
+ */
 export default function HomeScreen() {
   return (
     <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
-      <HeroCarousel />
-      <Container>
-        {/* ── Social proof ─────────────────────────────────────────── */}
-        <StatsSection />
-
-        {/* ── Main navigation ──────────────────────────────────────── */}
-        <CategoriesSection />
-
-        {/* B2B: after seeing categories, store owners are primed */}
-        <View style={GAP}>
-          <Banner
-            title="Join us as allied store"
-            description="Be part of the sustainable network"
-            animated={false}
-          />
-        </View>
-
-        {/* ── Impact & discovery ───────────────────────────────────── */}
-        <GlobalSavingsSection />
-        <StoresHighlight />
-
-        {/* Conversion: users just browsed stores → push to shop */}
-        <View style={GAP}>
-          <AdBanner
-            title="Special Offer"
-            description="Get 20% off on all eco-friendly products"
-            animated={false}
-            cta={<MainButton text="Shop Now" onPress={() => {}} variant="success" size="sm" />}
-          />
-        </View>
-
-        {/* ── Products Highlight ──────────────────────────────────── */}
-        <ProductsHighlight />
-        {/* ── Marketplace ──────────────────────────────────────────── */}
-        <UsedProductsSection />
-        {/* Exchangeable Products */}
-        <ExchangeSection />
-        {/* Supply-side CTA: users just browsed items → flip to seller mindset */}
-        <View style={GAP}>
-          <AdBanner
-            icon={Tag}
-            title="Got items to sell?"
-            description="List in minutes, reach thousands of eco-conscious buyers"
-            variant="outlined"
-            animated={false}
-            cta={<MainButton text="List Now" onPress={() => {}} variant="primary" size="sm" />}
-          />
-        </View>
-
-        {/* ── Community ────────────────────────────────────────────── */}
-        <EventsSection />
-
-        {/* Emotional close: last thing users see — leaves them inspired */}
-        <View style={GAP}>
-          <Banner
-            title="Join 8,200+ members"
-            description="Together we're building a more sustainable world"
-            variant="secondary"
-            animated={false}
-          />
-        </View>
-      </Container>
+      <HomeHero />
+      <View style={styles.body}>
+        <NearbySection />
+        <AdBannerSection domain="marketplace" variant="green" />
+        <MarketplaceHighlight />
+        <AdBannerSection domain="stores" variant="sky" />
+        <BusinessHighlight kind="store" />
+        <StoreProductsHighlight />
+        <AdBannerSection domain="services" variant="charcoal" />
+        <BusinessHighlight kind="provider" />
+        <AdBannerSection domain="recycle" variant="emerald" />
+        {FEATURES.blog.available && <AdBannerSection domain="blog" variant="teal" />}
+      </View>
     </ScrollView>
   );
 }
@@ -90,5 +37,12 @@ const styles = StyleSheet.create({
   scroll: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  body: {
+    // web: Container gap = RHYTHM.SECTION (48px) between sections
+    gap: spacing[12],
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[8],
+    paddingBottom: spacing[10],
   },
 });

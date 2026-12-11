@@ -4,13 +4,13 @@ import React from "react";
 import {
   Dimensions,
   Modal as RNModal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   type ViewStyle,
 } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 // ─── Variant types (mirrors the web API) ─────────────────────────────────────
 

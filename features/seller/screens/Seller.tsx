@@ -1,4 +1,4 @@
-import MarketplaceCard from "@/components/Cards/MarketplaceCard/MarketplaceCard";
+import MarketplaceCard from "@/components/Cards/ProductCards/MarketplaceCard";
 import { Text } from "@/components/Primitives/Text/Text";
 import { Title } from "@/components/Primitives/Title/Title";
 import { colors } from "@/design/tokens";
@@ -180,6 +180,5 @@ const styles = StyleSheet.create({
   },
   cell: {
     width: COLUMN_WIDTH,
-    height: 300,
   },
 });

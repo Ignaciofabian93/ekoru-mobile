@@ -1,7 +1,8 @@
 import { Text } from "@/components/Primitives/Text/Text";
 import { AlertTriangle } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { NAMESPACE } from "./i18n";
 
 interface DownGradePlanProps {

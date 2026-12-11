@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 import { Text } from "@/components/Primitives/Text/Text";
 import { colors } from "@/design/tokens";

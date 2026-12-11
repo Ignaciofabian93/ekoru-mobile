@@ -16,7 +16,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { SlidersHorizontal } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 const wallpaperImage = require("@/assets/images/wallpaper-3.jpg");
 

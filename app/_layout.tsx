@@ -9,7 +9,6 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
 import "../global.css";
@@ -18,14 +17,16 @@ import { ApolloProvider } from "@apollo/client/react";
 
 import Drawer from "@/components/Drawer/Drawer";
 import ErrorScreen from "@/components/Feedback/ErrorScreen/ErrorScreen";
+import StatusBarBackdrop from "@/components/Layout/StatusBarBackdrop";
 import toastConfig from "@/components/Feedback/Toast/toastConfig";
 import { DrawerProvider } from "@/context/DrawerContext";
+import TermsGate from "@/features/legal/ui/TermsGate";
 import { usePushNavigation } from "@/features/notifications/hooks/usePushNavigation";
 import NavigationTracker from "@/features/tracking/ui/NavigationTracker";
 import client from "@/lib/apollo";
 import { logger } from "@/lib/logger";
 import useAuthStore from "@/store/useAuthStore";
-import TermsGate from "@/features/legal/ui/TermsGate";
+import useExploreLocationStore from "@/store/useExploreLocationStore";
 import useLocationStore from "@/store/useLocationStore";
 import * as Sentry from "@sentry/react-native";
 import Toast from "react-native-toast-message";
@@ -85,6 +86,7 @@ export default Sentry.wrap(function RootLayout() {
 
   useEffect(() => {
     useLocationStore.getState().hydrate();
+    useExploreLocationStore.getState().hydrate();
   }, []);
 
   useEffect(() => {
@@ -131,7 +133,8 @@ function RootLayoutNav() {
         <Drawer />
         {/* Asks a signed-in account to accept new terms (LEG-1). */}
         <TermsGate />
-        <StatusBar style="auto" />
+        {/* Dark strip + white icons behind the status bar, above the drawer. */}
+        <StatusBarBackdrop />
         {/* Remembers the previous screen, for where an item view came from. */}
         <NavigationTracker />
       </DrawerProvider>

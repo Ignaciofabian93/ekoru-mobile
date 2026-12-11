@@ -1,7 +1,8 @@
 import { borderRadius, colors, fontFamily, fontSize, input as inputSizes, shadows, spacing } from "@/design/tokens";
 import { Check, ChevronDown, Circle, type LucideIcon } from "lucide-react-native";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Dimensions, FlatList, Modal, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Animated, Dimensions, FlatList, Modal, StyleSheet, TextInput, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { Text } from "@/components/Primitives/Text/Text";
 
 // ─── Types ────────────────────────────────────────────────────────────────────

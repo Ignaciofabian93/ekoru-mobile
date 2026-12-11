@@ -1,103 +1,40 @@
-import { borderRadius, colors, fontFamily, fontSize } from "@/design/tokens";
+import { Text } from "@/components/Primitives/Text/Text";
+import { Title } from "@/components/Primitives/Title/Title";
+import { heroFrameStyle, useHeroSize } from "@/design/hero";
+import {
+  borderRadius,
+  colors,
+  iconSize,
+  iconStroke,
+  letterSpacing,
+  type GradientStops,
+} from "@/design/tokens";
 import { LinearGradient } from "expo-linear-gradient";
-import {
-  ArrowRight,
-  Footprints,
-  Globe,
-  Leaf,
-  Store,
-  type LucideIcon,
-} from "lucide-react-native";
+import { ArrowRight, type LucideIcon } from "lucide-react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Dimensions,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type ViewToken,
-} from "react-native";
+import { FlatList, StyleSheet, View, type ViewToken } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
-const SLIDE_HEIGHT = Math.round(SCREEN_HEIGHT * 0.4);
 const AUTO_PLAY_INTERVAL = 4500;
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
-
-interface SlideData {
+export interface HeroSlide {
   id: string;
   label: string;
   title: string;
   subtitle: string;
-  gradient: readonly [string, string, string];
-  Icon: LucideIcon;
   cta: string;
-}
-
-const SLIDES: SlideData[] = [
-  {
-    id: "1",
-    label: "Marketplace",
-    title: "Shop Sustainably",
-    subtitle: "Discover pre-loved products that care for the planet",
-    gradient: [colors.primaryDark, "#2d6a0f", colors.primary],
-    Icon: Leaf,
-    cta: "Explore Now",
-  },
-  {
-    id: "2",
-    label: "Eco Stores",
-    title: "Local & Verified",
-    subtitle: "Shop from sustainable businesses in your community",
-    gradient: [colors.secondaryDark, "#0c7b95", "#14b8a6"],
-    Icon: Store,
-    cta: "Find Stores",
-  },
-  {
-    id: "3",
-    label: "Impact",
-    title: "Make It Count",
-    subtitle: "Every eco-conscious purchase reduces your footprint",
-    gradient: ["#134e4a", "#065f46", "#059669"],
-    Icon: Globe,
-    cta: "See Impact",
-  },
-  {
-    id: "4",
-    label: "Circular",
-    title: "Close the Loop",
-    subtitle: "Sell, swap & repair — give your items a second life",
-    gradient: [colors.primaryDark, "#1e4d10", colors.secondaryDark],
-    Icon: Footprints,
-    cta: "Join Now",
-  },
-];
-
-// ─── Dot indicator (static) ───────────────────────────────────────────────────
-
-function Dot({ index, currentIndex }: { index: number; currentIndex: number }) {
-  const isActive = index === currentIndex;
-  return (
-    <View
-      style={[
-        styles.dot,
-        { width: isActive ? 20 : 6, opacity: isActive ? 1 : 0.4 },
-      ]}
-    />
-  );
+  gradient: GradientStops;
+  Icon: LucideIcon;
+  onPress: () => void;
 }
 
 // ─── Slide ────────────────────────────────────────────────────────────────────
 
-function SlideItem({ item }: { item: SlideData }) {
+function SlideItem({ item, width, height }: { item: HeroSlide; width: number; height: number }) {
   const { Icon } = item;
 
   return (
-    <View style={styles.slideWrapper}>
-      {/* Real 3-stop diagonal gradient */}
+    <View style={[styles.slide, { width, height }]}>
       <LinearGradient
         colors={item.gradient}
         start={{ x: 0, y: 0 }}
@@ -105,41 +42,49 @@ function SlideItem({ item }: { item: SlideData }) {
         style={StyleSheet.absoluteFill}
       />
 
-      {/* Decorative translucent circles for depth */}
+      {/* Decorative circles */}
       <View style={[styles.circle, styles.circleTR]} />
       <View style={[styles.circle, styles.circleBL]} />
       <View style={[styles.circle, styles.circleMid]} />
 
-      {/* Bottom scrim — ensures text is always readable */}
+      {/* Bottom scrim */}
       <LinearGradient
         colors={["transparent", "rgba(0,0,0,0.52)"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
         style={styles.scrim}
         pointerEvents="none"
       />
 
-      {/* Slide content */}
-      <View style={styles.slideContent}>
-        {/* Top row: icon badge + label pill */}
+      <View style={styles.content}>
         <View style={styles.topRow}>
           <View style={styles.iconBadge}>
-            <Icon size={18} color={colors.onPrimary} strokeWidth={1.5} />
+            <Icon size={iconSize.md} color={colors.onPrimary} strokeWidth={iconStroke.default} />
           </View>
-          <View style={styles.labelPill}>
-            <Text style={styles.labelText}>{item.label}</Text>
-          </View>
+          <Title level="h6" color="white">
+            {item.label}
+          </Title>
         </View>
 
-        {/* Bottom text block — anchored by space-between */}
         <View style={styles.textBlock}>
-          <Text style={styles.slideTitle}>{item.title}</Text>
-          <Text style={styles.slideSubtitle} numberOfLines={2}>
+          <Title
+            level="h2"
+            color="white"
+            style={{ lineHeight: 33, letterSpacing: letterSpacing.tight }}
+          >
+            {item.title}
+          </Title>
+          <Text size="sm" color="white" style={styles.subtitle} numberOfLines={2}>
             {item.subtitle}
           </Text>
-          <Pressable style={styles.ctaBtn} hitSlop={8} onPress={() => {}}>
-            <Text style={styles.ctaText}>{item.cta}</Text>
-            <ArrowRight size={13} color={colors.onPrimary} strokeWidth={2.5} />
+          <Pressable
+            onPress={item.onPress}
+            accessibilityRole="link"
+            hitSlop={8}
+            style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+          >
+            <Text size="sm" weight="semibold" color="white">
+              {item.cta}
+            </Text>
+            <ArrowRight size={iconSize.xs} color={colors.onPrimary} strokeWidth={iconStroke.strong} />
           </Pressable>
         </View>
       </View>
@@ -149,23 +94,27 @@ function SlideItem({ item }: { item: SlideData }) {
 
 // ─── HeroCarousel ─────────────────────────────────────────────────────────────
 
-export default function HeroCarousel() {
-  const flatListRef = useRef<FlatList<SlideData>>(null);
+/**
+ * The home hero — the web app's `HeroCarousel`: one gradient slide per site
+ * section inside the rounded hero frame, auto-advancing, with pill dots.
+ */
+export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
+  const { width, height } = useHeroSize();
+  const listRef = useRef<FlatList<HeroSlide>>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const indexRef = useRef(0);
   const autoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isUserScrolling = useRef(false);
 
   const startAutoPlay = useCallback(() => {
     if (autoPlayRef.current) clearInterval(autoPlayRef.current);
+    if (slides.length < 2) return;
     autoPlayRef.current = setInterval(() => {
       if (isUserScrolling.current) return;
-      const nextIndex = (currentIndex + 1) % SLIDES.length;
-      flatListRef.current?.scrollToOffset({
-        offset: nextIndex * SCREEN_WIDTH,
-        animated: true,
-      });
+      const next = (indexRef.current + 1) % slides.length;
+      listRef.current?.scrollToOffset({ offset: next * width, animated: true });
     }, AUTO_PLAY_INTERVAL);
-  }, [currentIndex]);
+  }, [slides.length, width]);
 
   useEffect(() => {
     startAutoPlay();
@@ -174,34 +123,23 @@ export default function HeroCarousel() {
     };
   }, [startAutoPlay]);
 
-  const onViewableItemsChanged = useRef(
-    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-      if (viewableItems.length > 0 && viewableItems[0].index != null) {
-        setCurrentIndex(viewableItems[0].index);
-      }
-    },
-  ).current;
-
-  const viewabilityConfig = useRef({
-    viewAreaCoveragePercentThreshold: 50,
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    const first = viewableItems[0];
+    if (first?.index != null) {
+      indexRef.current = first.index;
+      setCurrentIndex(first.index);
+    }
   }).current;
 
-  const onScrollBeginDrag = useCallback(() => {
-    isUserScrolling.current = true;
-  }, []);
-
-  const onScrollEndDrag = useCallback(() => {
-    isUserScrolling.current = false;
-    startAutoPlay();
-  }, [startAutoPlay]);
+  const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 50 }).current;
 
   return (
-    <View style={styles.container}>
+    <View style={[heroFrameStyle, { width, height }]}>
       <FlatList
-        ref={flatListRef}
-        data={SLIDES}
+        ref={listRef}
+        data={slides}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <SlideItem item={item} />}
+        renderItem={({ item }) => <SlideItem item={item} width={width} height={height} />}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
@@ -209,20 +147,26 @@ export default function HeroCarousel() {
         scrollEventThrottle={16}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
-        onScrollBeginDrag={onScrollBeginDrag}
-        onScrollEndDrag={onScrollEndDrag}
+        onScrollBeginDrag={() => {
+          isUserScrolling.current = true;
+        }}
+        onScrollEndDrag={() => {
+          isUserScrolling.current = false;
+          startAutoPlay();
+        }}
         decelerationRate="fast"
-        getItemLayout={(_, index) => ({
-          length: SCREEN_WIDTH,
-          offset: SCREEN_WIDTH * index,
-          index,
-        })}
+        getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
       />
 
-      {/* Pill dots — bottom-right for modern look */}
-      <View style={styles.dotsContainer} pointerEvents="none">
-        {SLIDES.map((_, index) => (
-          <Dot key={index} index={index} currentIndex={currentIndex} />
+      <View style={styles.dots} pointerEvents="none">
+        {slides.map((slide, index) => (
+          <View
+            key={slide.id}
+            style={[
+              styles.dot,
+              index === currentIndex ? styles.dotActive : styles.dotIdle,
+            ]}
+          />
         ))}
       </View>
     </View>
@@ -232,18 +176,9 @@ export default function HeroCarousel() {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container: {
-    height: SLIDE_HEIGHT,
-  },
-
-  // ── Slide ─────────────────────────────────────────────────────────────────
-  slideWrapper: {
-    width: SCREEN_WIDTH,
-    height: SLIDE_HEIGHT,
+  slide: {
     overflow: "hidden",
   },
-
-  // ── Decorative circles ────────────────────────────────────────────────────
   circle: {
     position: "absolute",
     borderRadius: borderRadius.full,
@@ -266,10 +201,8 @@ const styles = StyleSheet.create({
     height: 100,
     top: "28%",
     right: "22%",
-    opacity: 0.5,
+    backgroundColor: "rgba(255,255,255,0.035)",
   },
-
-  // ── Scrim ─────────────────────────────────────────────────────────────────
   scrim: {
     position: "absolute",
     left: 0,
@@ -277,16 +210,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     height: "65%",
   },
-
-  // ── Content ───────────────────────────────────────────────────────────────
-  slideContent: {
+  content: {
     flex: 1,
     padding: 20,
     paddingBottom: 46,
     justifyContent: "space-between",
   },
-
-  // Top row
   topRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -302,61 +231,30 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.25)",
   },
-  labelPill: {
-    backgroundColor: "rgba(255,255,255,0.18)",
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: borderRadius["2xl"],
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.3)",
-  },
-  labelText: {
-    fontSize: fontSize.xs,
-    fontFamily: fontFamily.semibold,
-    color: colors.onPrimary,
-    letterSpacing: 0.3,
-  },
-
-  // Text block
   textBlock: {
     gap: 6,
   },
-  slideTitle: {
-    fontSize: fontSize["3xl"],
-    fontFamily: fontFamily.bold,
-    color: colors.onPrimary,
-    letterSpacing: -0.5,
-    lineHeight: 34,
+  subtitle: {
+    opacity: 0.8,
+    lineHeight: 19,
   },
-  slideSubtitle: {
-    fontSize: fontSize.sm,
-    fontFamily: fontFamily.regular,
-    color: "rgba(255,255,255,0.82)",
-    lineHeight: 20,
-  },
-
-  // CTA
-  ctaBtn: {
+  cta: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
     alignSelf: "flex-start",
-    backgroundColor: "rgba(255,255,255,0.18)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.35)",
+    marginTop: 2,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: borderRadius["2xl"],
-    marginTop: 2,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.35)",
+    backgroundColor: "rgba(255,255,255,0.18)",
   },
-  ctaText: {
-    fontSize: fontSize.sm,
-    fontFamily: fontFamily.semibold,
-    color: colors.onPrimary,
+  ctaPressed: {
+    backgroundColor: "rgba(255,255,255,0.28)",
   },
-
-  // ── Dots ──────────────────────────────────────────────────────────────────
-  dotsContainer: {
+  dots: {
     position: "absolute",
     bottom: 16,
     right: 20,
@@ -368,5 +266,13 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     backgroundColor: colors.onPrimary,
+  },
+  dotActive: {
+    width: 20,
+    opacity: 1,
+  },
+  dotIdle: {
+    width: 6,
+    opacity: 0.4,
   },
 });

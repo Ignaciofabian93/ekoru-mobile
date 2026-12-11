@@ -1,3 +1,4 @@
+import type { StoreProductMaterialComposition } from "@/types/product";
 import type { EnvironmentalImpact } from "@/features/marketplace/types";
 import type { Seller } from "@/types/user";
 
@@ -30,8 +31,10 @@ export interface StoreListProduct {
   averageRating?: number;
   reviewsNumber?: number;
   stock?: number;
+  isLowStock?: boolean;
   sellerId?: string;
   isLiked?: boolean;
+  materials?: StoreProductMaterialComposition[] | null;
   isActive?: boolean;
   description?: string | null;
   environmentalImpact?: EnvironmentalImpact | null;

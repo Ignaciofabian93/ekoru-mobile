@@ -5,7 +5,8 @@ import type { Seller } from "@/types/user";
 import { router } from "expo-router";
 import { MapPinOff } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 /** Search only finds listings whose seller set a full location. */
 export function hasCompleteLocation(seller: Seller | null | undefined): boolean {

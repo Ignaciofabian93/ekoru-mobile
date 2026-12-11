@@ -1,8 +1,7 @@
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import React, { useEffect } from "react";
-import { Dimensions, Pressable, StyleSheet } from "react-native";
+import { Dimensions, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -11,13 +10,14 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { borderRadius, colors, fontSize } from "@/design/tokens";
+import { borderRadius, colors, fontFamily, fontSize } from "@/design/tokens";
 import { useIsAuthenticated } from "@/store/useAuthStore";
 
 // Tabs that immediately redirect guests to auth (no landing screen shown)
 const PROTECTED_TABS = ["publish", "notifications"];
 
-const INDICATOR_WIDTH = 54;
+// The active tab sits on the same cyan wash as the header's active section pill.
+const INDICATOR_WIDTH = 58;
 const INDICATOR_HEIGHT = 50;
 const SPRING_CONFIG = {
   damping: 18,
@@ -47,12 +47,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
   }));
 
   return (
-    <LinearGradient
-      colors={[colors.primaryDark, colors.primary, colors.primaryDark]}
-      start={{ x: 0, y: 0.5 }}
-      end={{ x: 1, y: 0.5 }}
-      style={[styles.container, { paddingBottom: insets.bottom + 12 }]}
-    >
+    <View style={[styles.container, { paddingBottom: insets.bottom + 10 }]}>
       <Animated.View style={[styles.indicator, { left: horizontalPadding }, indicatorStyle]} />
 
       {state.routes.map((route, index) => {
@@ -60,7 +55,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
         const label =
           typeof options.tabBarLabel === "string" ? options.tabBarLabel : (options.title ?? route.name);
         const isFocused = state.index === index;
-        const color = isFocused ? colors.primary : colors.onPrimary;
+        const color = isFocused ? colors.navActiveText : colors.foregroundSecondary;
         const isProtected = PROTECTED_TABS.includes(route.name);
 
         const onPress = () => {
@@ -98,30 +93,41 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
             accessibilityLabel={label}
             style={styles.tabItem}
           >
-            {options.tabBarIcon?.({ focused: isFocused, color, size: 28 })}
-            <Animated.Text style={[styles.label, { color }]} numberOfLines={1}>
+            {options.tabBarIcon?.({ focused: isFocused, color, size: 24 })}
+            <Animated.Text
+              style={[styles.label, { color, fontFamily: isFocused ? fontFamily.bold : fontFamily.medium }]}
+              numberOfLines={1}
+            >
               {label}
             </Animated.Text>
           </Pressable>
         );
       })}
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    paddingTop: 12,
+    paddingTop: 8,
     paddingHorizontal: 8,
+    backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.borderStrong,
+    shadowColor: colors.foreground,
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 8,
   },
   indicator: {
     position: "absolute",
-    top: 10,
+    top: 6,
     width: INDICATOR_WIDTH,
     height: INDICATOR_HEIGHT,
     borderRadius: borderRadius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.navActiveBg,
   },
   tabItem: {
     flex: 1,
@@ -132,7 +138,6 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: fontSize.xs,
-    fontWeight: "700",
-    marginTop: 1,
+    marginTop: 2,
   },
 });

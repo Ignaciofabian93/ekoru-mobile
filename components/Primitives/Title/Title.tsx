@@ -13,7 +13,8 @@ type TitleColor =
   | "tertiary"
   | "error"
   | "success"
-  | "warning";
+  | "warning"
+  | "white";
 type Align = "left" | "center" | "right";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -24,6 +25,8 @@ type RNTextProps = React.ComponentPropsWithRef<typeof Text>;
 
 export interface TitleProps extends Omit<RNTextProps, "style"> {
   level?: Level;
+  /** Visual size, when it should differ from the semantic level (web `size`). */
+  size?: Level;
   weight?: Weight;
   color?: TitleColor;
   align?: Align;
@@ -32,14 +35,14 @@ export interface TitleProps extends Omit<RNTextProps, "style"> {
 
 // ─── Maps ─────────────────────────────────────────────────────────────────────
 
-// Scaled for mobile — mirrors the h1→h6 hierarchy from the web component
+// Same type scale as the web app (design/tokens fontSize): 36 / 30 / 24 / 20 / 17 / 15.
 const LEVEL_MAP: Record<Level, number> = {
   h1: 36,
   h2: 30,
-  h3: 26,
-  h4: 22,
-  h5: 19,
-  h6: 17,
+  h3: 24,
+  h4: 20,
+  h5: 17,
+  h6: 15,
 };
 
 // Cabin doesn't have an 800/900 weight, so extrabold maps to the heaviest available
@@ -59,6 +62,7 @@ const COLOR_MAP: Record<TitleColor, string> = {
   error: colors.danger,
   success: colors.success,
   warning: colors.warning,
+  white: colors.white,
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -67,6 +71,7 @@ const Title = React.forwardRef<React.ComponentRef<typeof Text>, TitleProps>(
   (
     {
       level = "h1",
+      size,
       weight = "bold",
       color = "default",
       align = "left",
@@ -76,13 +81,15 @@ const Title = React.forwardRef<React.ComponentRef<typeof Text>, TitleProps>(
     },
     ref,
   ) => {
+    const fontSize = LEVEL_MAP[size ?? level];
     const computed: TextStyle = {
       fontFamily: WEIGHT_MAP[weight],
-      fontSize: LEVEL_MAP[level],
+      fontSize,
       color: COLOR_MAP[color],
       textAlign: align,
-      letterSpacing: -0.4,
-      lineHeight: LEVEL_MAP[level] * 1.2,
+      // Display sizes tighten slightly, body-sized headings keep normal tracking.
+      letterSpacing: fontSize >= 24 ? -0.3 : 0,
+      lineHeight: Math.round(fontSize * 1.25),
     };
 
     const flatStyle = [computed, ...(Array.isArray(style) ? style : style ? [style] : [])];

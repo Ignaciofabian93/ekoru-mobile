@@ -6,6 +6,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors } from "@/design/tokens";
 
 interface ScreenLayoutProps {
   useKeyboardAvoidingView?: boolean;
@@ -51,6 +52,6 @@ export default function ScreenLayout({
 const styles = StyleSheet.create({
   outerContainer: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: colors.background,
   },
 });

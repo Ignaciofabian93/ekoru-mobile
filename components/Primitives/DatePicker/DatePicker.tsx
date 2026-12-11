@@ -4,7 +4,8 @@ import { borderRadius, colors, fontFamily, fontSize, spacing } from "@/design/to
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { Calendar } from "lucide-react-native";
 import { useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

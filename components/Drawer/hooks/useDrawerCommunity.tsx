@@ -3,17 +3,19 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { GET_COMMUNITY_CATALOG } from "@/graphql/community/queries";
 
+// Mirrors GET_COMMUNITY_CATALOG: the community catalog names its fields
+// `category` / `subcategories` / `subcategory`, unlike the other catalogs.
 type CommunitySubCategoryItem = {
   id: number;
-  name: string;
+  subcategory: string;
   slug: string;
 };
 
 type CommunityCatalogItem = {
   id: number;
-  name: string;
+  category: string;
   slug: string;
-  subCategoryItems: CommunitySubCategoryItem[];
+  subcategories?: CommunitySubCategoryItem[] | null;
 };
 
 type L2Item = { label: string; route: string };
@@ -23,10 +25,10 @@ export type L1Item = { label: string; route: string; children?: L2Item[] };
 //   CommunityCatalogItem > CommunitySubCategoryItem
 function mapCatalogToAccordion(items: CommunityCatalogItem[]): L1Item[] {
   return items.map((cat) => ({
-    label: cat.name,
+    label: cat.category,
     route: `/(tabs)/community?cat=${cat.slug}`,
-    children: cat.subCategoryItems.map((sub) => ({
-      label: sub.name,
+    children: (cat.subcategories ?? []).map((sub) => ({
+      label: sub.subcategory,
       route: `/(tabs)/community?sub=${sub.slug}`,
     })),
   }));

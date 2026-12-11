@@ -152,6 +152,9 @@ export type BusinessProfile = {
   // Operating Hours
   businessHours?: Record<string, unknown>;
 
+  /** Business tag ids (e.g. "zeroWaste"), first one shown on business cards. */
+  tags?: string[];
+
   businessSubscriptionPlan: BusinessSubscriptionPlan;
   createdAt: string;
   updatedAt: string;

@@ -1,35 +1,50 @@
-import { borderRadius, colors, shadows } from "@/design/tokens";
+import { NAMESPACE } from "@/components/Navigation/i18n";
+import { ComingSoonChip } from "@/components/Primitives/Chip/ComingSoonChip";
+import { Text } from "@/components/Primitives/Text/Text";
+import { FEATURES, type FeatureKey } from "@/constants/features";
+import { borderRadius, colors } from "@/design/tokens";
 import { useRouter, useSegments } from "expo-router";
 import {
   Newspaper,
   Package,
   ScanBarcode,
   Store,
-  Users,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react-native";
 import React, { useEffect, useRef } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Text } from "@/components/Primitives/Text/Text";
+import { useTranslation } from "react-i18next";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
+
+type SectionKey = "marketplace" | "stores" | "services" | "community" | "blog";
 
 type Item = {
-  label: string;
+  key: SectionKey;
   segment: string;
   icon: LucideIcon;
+  /** The switch the section sits behind; shown inert while it is off. */
+  feature?: FeatureKey;
 };
 
+// Same order and icons as the web app's `Navigation/Subheader.tsx`.
 const ITEMS: Item[] = [
-  { label: "Marketplace", segment: "(marketplace)", icon: Package },
-  { label: "Stores", segment: "(stores)", icon: Store },
-  { label: "Services", segment: "(services)", icon: ScanBarcode },
-  { label: "Community", segment: "(community)", icon: Users },
-  { label: "Blog", segment: "(blog)", icon: Newspaper },
+  { key: "marketplace", segment: "(marketplace)", icon: Package },
+  { key: "stores", segment: "(stores)", icon: Store },
+  { key: "services", segment: "(services)", icon: ScanBarcode },
+  { key: "community", segment: "(community)", icon: UsersRound, feature: "community" },
+  { key: "blog", segment: "(blog)", icon: Newspaper, feature: "blog" },
 ];
 
+/**
+ * The row of site sections under the header — the web subheader's pills:
+ * white at rest, a cyan wash with cyan-dark text for the section you're in.
+ */
 export default function SubHeader() {
   const router = useRouter();
   const segments = useSegments();
   const activeSegment = segments[0] as string | undefined;
+  const { t } = useTranslation(NAMESPACE);
 
   const scrollViewRef = useRef<ScrollView>(null);
   const scrollViewWidth = useRef(0);
@@ -44,9 +59,7 @@ export default function SubHeader() {
 
   // Handles navigation between already-mounted sections
   useEffect(() => {
-    const activeIndex = ITEMS.findIndex(
-      (item) => item.segment === activeSegment,
-    );
+    const activeIndex = ITEMS.findIndex((item) => item.segment === activeSegment);
     if (activeIndex !== -1) scrollToIndex(activeIndex);
   }, [activeSegment]);
 
@@ -65,8 +78,38 @@ export default function SubHeader() {
       >
         {ITEMS.map((item, index) => {
           const isActive = activeSegment === item.segment;
+          const available = !item.feature || FEATURES[item.feature].available;
           const Icon = item.icon;
-          const isLast = index === ITEMS.length - 1;
+          const label = t(`sections.${item.key}`);
+          const tone = isActive ? colors.navActiveText : colors.foregroundSecondary;
+
+          const content = (
+            <View style={styles.itemInner}>
+              <Icon size={16} color={tone} strokeWidth={2} />
+              <Text
+                size="sm"
+                weight={isActive ? "semibold" : "normal"}
+                style={{ color: tone }}
+                numberOfLines={1}
+              >
+                {label}
+              </Text>
+            </View>
+          );
+
+          // A switched-off section keeps its place in the row but leads nowhere.
+          if (!available) {
+            return (
+              <View
+                key={item.segment}
+                accessibilityState={{ disabled: true }}
+                style={[styles.item, styles.itemDisabled]}
+              >
+                {content}
+                <ComingSoonChip label={t("soon")} />
+              </View>
+            );
+          }
 
           return (
             <Pressable
@@ -79,37 +122,16 @@ export default function SubHeader() {
                 // Handles fresh mount: useEffect already fired but layouts weren't ready yet
                 if (isActive) scrollToIndex(index);
               }}
-              onPress={() =>
-                router.push(
-                  `/${item.segment}` as Parameters<typeof router.push>[0],
-                )
-              }
+              onPress={() => router.push(`/${item.segment}` as Parameters<typeof router.push>[0])}
+              accessibilityRole="link"
+              accessibilityState={{ selected: isActive }}
               style={({ pressed }) => [
                 styles.item,
                 isActive && styles.itemActive,
                 pressed && !isActive && styles.itemPressed,
-                isLast && styles.itemLast,
               ]}
             >
-              <View style={styles.itemInner}>
-                <View style={styles.itemIcon}>
-                  <Icon
-                    size={16}
-                    color={
-                      isActive ? colors.primary : colors.foregroundSecondary
-                    }
-                    strokeWidth={2}
-                  />
-                </View>
-                <Text
-                  size="sm"
-                  weight={isActive ? "semibold" : "normal"}
-                  style={isActive ? styles.labelActive : styles.labelInactive}
-                  numberOfLines={1}
-                >
-                  {item.label}
-                </Text>
-              </View>
+              {content}
             </Pressable>
           );
         })}
@@ -122,42 +144,34 @@ const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: colors.surface,
     paddingVertical: 8,
-    ...shadows.sm,
   },
   scrollContent: {
     paddingHorizontal: 12,
     alignItems: "center",
     flexDirection: "row",
-    gap: 12,
+    gap: 6,
   },
   item: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: borderRadius["2xl"],
-    marginRight: 6,
-    backgroundColor: colors.backgroundSecondary,
+    backgroundColor: colors.surface,
   },
   itemActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.navActiveBg,
   },
   itemPressed: {
-    opacity: 0.7,
+    backgroundColor: colors.backgroundTertiary,
   },
-  itemLast: {
-    marginRight: 0,
+  itemDisabled: {
+    opacity: 0.6,
   },
   itemInner: {
     flexDirection: "row",
     alignItems: "center",
-    marginHorizontal: 8,
-  },
-  itemIcon: {
-    marginRight: 5,
-  },
-  labelInactive: {
-    color: colors.foregroundSecondary,
-  },
-  labelActive: {
-    color: colors.primary,
+    gap: 5,
   },
 });

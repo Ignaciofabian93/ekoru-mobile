@@ -6,7 +6,11 @@ import { TRACK_ITEM_VIEW, TRACK_SEARCH_CLICK } from "@/graphql/search/mutations"
  * where, and which search results get tapped. Nothing identifies the user (no
  * user, session or device id), so this needs no consent under Ley 21.719. A
  * failed call is ignored: tracking never gets in the way of the screen.
+ *
+ * `anonymous` keeps it so on the wire: these calls go without the install and
+ * session ids every other request carries (lib/clientContext).
  */
+const ANONYMOUS = { anonymous: true };
 
 export type TrackedItemType = "PRODUCT" | "STORE_PRODUCT" | "SERVICE";
 
@@ -17,7 +21,9 @@ export function trackItemView(input: {
   itemId: number;
   source: ViewSource;
 }): void {
-  client.mutate({ mutation: TRACK_ITEM_VIEW, variables: { input } }).catch(() => undefined);
+  client
+    .mutate({ mutation: TRACK_ITEM_VIEW, variables: { input }, context: ANONYMOUS })
+    .catch(() => undefined);
 }
 
 export function trackSearchClick(input: {
@@ -26,5 +32,7 @@ export function trackSearchClick(input: {
   itemId: number;
   position: number;
 }): void {
-  client.mutate({ mutation: TRACK_SEARCH_CLICK, variables: { input } }).catch(() => undefined);
+  client
+    .mutate({ mutation: TRACK_SEARCH_CLICK, variables: { input }, context: ANONYMOUS })
+    .catch(() => undefined);
 }

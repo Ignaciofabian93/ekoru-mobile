@@ -1,4 +1,5 @@
 import { REST_URL } from "@/config/endpoints";
+import { clientContextHeaders } from "@/lib/clientContext";
 import useAuthStore from "@/store/useAuthStore";
 
 export type RenewedSession = { token: string; refreshToken?: string; success: boolean };
@@ -40,7 +41,7 @@ async function renew(): Promise<RenewedSession | null> {
 
     const response = await fetch(`${REST_URL}/refresh`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { ...clientContextHeaders(), "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken }),
     });
     if (!response.ok) return null;

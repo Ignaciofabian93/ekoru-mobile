@@ -5,13 +5,24 @@ import {
   InMemoryCache,
 } from "@apollo/client";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
-import { setContext } from "@apollo/client/link/context";
+import { SetContextLink, setContext } from "@apollo/client/link/context";
 import { onError } from "@apollo/client/link/error";
 import { Observable } from "rxjs";
 
 import { RefreshToken } from "@/api/auth/refresh";
 import { GRAPHQL_URL } from "@/config/endpoints";
+import { clientContextHeaders } from "@/lib/clientContext";
 import useAuthStore from "@/store/useAuthStore";
+
+// Who is asking (lib/clientContext), on every operation. An operation run with
+// `context: { anonymous: true }` goes without the install and session ids.
+// Headers the operation sets itself win.
+const clientContextLink = new SetContextLink((prevContext) => ({
+  headers: {
+    ...clientContextHeaders({ anonymous: prevContext.anonymous === true }),
+    ...prevContext.headers,
+  },
+}));
 
 // Attaches the stored JWT to every GraphQL request as an Authorization header.
 const authLink = setContext((_, { headers }) => {
@@ -74,7 +85,7 @@ export const errorLink = onError(({ error, operation, forward }) => {
 const httpLink = new HttpLink({ uri: GRAPHQL_URL });
 
 const client = new ApolloClient({
-  link: ApolloLink.from([errorLink, authLink, httpLink]),
+  link: ApolloLink.from([errorLink, clientContextLink, authLink, httpLink]),
   cache: new InMemoryCache(),
 });
 

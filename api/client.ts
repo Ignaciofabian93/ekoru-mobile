@@ -2,6 +2,7 @@ import axios, { type InternalAxiosRequestConfig } from "axios";
 
 import { RefreshToken } from "@/api/auth/refresh";
 import { GATEWAY_BASE_URL } from "@/config/endpoints";
+import { clientContextHeaders } from "@/lib/clientContext";
 import useAuthStore from "@/store/useAuthStore";
 
 // Extend InternalAxiosRequestConfig so TypeScript accepts the _retry flag.
@@ -13,9 +14,11 @@ declare module "axios" {
 
 const api = axios.create({ baseURL: GATEWAY_BASE_URL });
 
-// Attach the stored access token to every request. Token is already in Zustand
-// memory so no async SecureStore read is needed.
+// Attach who is asking (lib/clientContext) and the stored access token to every
+// request. Token is already in Zustand memory so no async SecureStore read is
+// needed. A header the call sets itself is kept (`false`: don't overwrite).
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  config.headers.set(clientContextHeaders(), false);
   const token = useAuthStore.getState().token;
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;

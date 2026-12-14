@@ -1,4 +1,7 @@
 jest.mock("@/config/endpoints", () => ({ REST_URL: "https://api.test/session" }));
+jest.mock("@/lib/clientContext", () => ({
+  clientContextHeaders: () => ({ "X-Ekoru-Session-Id": "session-1" }),
+}));
 
 const mockUpdateToken = jest.fn();
 let mockStoredRefresh: string | null = "old-refresh";
@@ -36,7 +39,7 @@ describe("RefreshToken (GW-8)", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith("https://api.test/session/refresh", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "X-Ekoru-Session-Id": "session-1", "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken: "old-refresh" }),
     });
     expect(results.map((r) => r?.token)).toEqual(["new-access", "new-access", "new-access"]);

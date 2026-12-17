@@ -1,4 +1,4 @@
-import { Screen, VerticalView } from "@/components/Layout";
+import { MainLayout, VerticalScroll } from "@/components/Layout";
 import { FEATURES } from "@/constants/features";
 import React from "react";
 import AdBannerSection from "../ui/AdBannerSection";
@@ -10,9 +10,9 @@ import StoreProductsHighlight from "../ui/StoreProductsHighlight";
 
 export default function HomeScreen() {
   return (
-    <Screen>
+    <MainLayout>
       <HomeHero />
-      <VerticalView>
+      <VerticalScroll>
         <NearbySection />
         <AdBannerSection domain="marketplace" variant="green" />
         <MarketplaceHighlight />
@@ -23,7 +23,7 @@ export default function HomeScreen() {
         <BusinessHighlight kind="provider" />
         <AdBannerSection domain="recycle" variant="emerald" />
         {FEATURES.blog.available && <AdBannerSection domain="blog" variant="teal" />}
-      </VerticalView>
-    </Screen>
+      </VerticalScroll>
+    </MainLayout>
   );
 }

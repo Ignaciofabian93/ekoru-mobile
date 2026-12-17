@@ -5,6 +5,7 @@ import BusinessCard, {
 import CardSkeleton from "@/components/Cards/ProductCards/CardSkeleton";
 import MarketplaceCard from "@/components/Cards/ProductCards/MarketplaceCard";
 import StoreProductCard from "@/components/Cards/ProductCards/StoreProductCard";
+import { ScreenSection, SectionContent, SectionHeader } from "@/components/Layout";
 import { NAMESPACE as NAVIGATION_NAMESPACE } from "@/components/Navigation/i18n";
 import { CardRail } from "@/components/Patterns/CardRail/CardRail";
 import { RadiusPicker } from "@/components/Patterns/RadiusPicker/RadiusPicker";
@@ -20,7 +21,7 @@ import { router } from "expo-router";
 import { LocateFixed, MapPin } from "lucide-react-native";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text as RNText, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
   useHomeBusinesses,
   useHomeStoreProducts,
@@ -58,51 +59,53 @@ export default function NearbySection() {
   };
 
   return (
-    <View style={styles.section} accessibilityLabel={t("nearby.title")}>
-      <View style={styles.header}>
+    <ScreenSection accessibilityLabel={t("nearby.accessibilityLabel")}>
+      <SectionHeader>
         <Title level="h2" size="h4" weight="semibold">
           {t("nearby.title")}
         </Title>
         <Text size="base" color="secondary">
           {t("nearby.subtitle", { radius: String(radius), county: location.county })}{" "}
-          <RNText
+          <Text
             onPress={() => void refresh()}
             accessibilityRole="button"
             accessibilityState={{ busy: locating }}
             style={styles.link}
           >
             {locating ? tNav("location.locating") : t("nearby.refresh")}
-          </RNText>
+          </Text>
         </Text>
         {refreshError ? (
           <Text size="sm" weight="semibold" color="primaryDark" accessibilityLiveRegion="polite">
             {refreshError}
           </Text>
         ) : null}
-        <RadiusPicker
-          options={EXPLORE_RADIUS_OPTIONS_KM}
-          value={radius}
-          onChange={setRadius}
-          label={t("nearby.radiusLabel")}
-          formatOption={(km) => t("nearby.radiusOption", { km: String(km) })}
-        />
-      </View>
+      </SectionHeader>
+      <RadiusPicker
+        options={EXPLORE_RADIUS_OPTIONS_KM}
+        value={radius}
+        onChange={setRadius}
+        label={t("nearby.radiusLabel")}
+        formatOption={(km) => t("nearby.radiusOption", { km: String(km) })}
+      />
 
-      {nearby.error ? (
-        <Text size="sm" color="secondary">
-          {t("nearby.error")}
-        </Text>
-      ) : (
-        <NearbyResults
-          countyIds={nearby.countyIds}
-          radius={radius}
-          county={location.county}
-          language={i18n.language}
-          widerRadius={widerRadius}
-          onWiden={widerRadius ? () => setRadius(widerRadius) : undefined}
-        />
-      )}
-    </View>
+      <SectionContent>
+        {nearby.error ? (
+          <Text size="sm" color="secondary">
+            {t("nearby.error")}
+          </Text>
+        ) : (
+          <NearbyResults
+            countyIds={nearby.countyIds}
+            radius={radius}
+            county={location.county}
+            language={i18n.language}
+            widerRadius={widerRadius}
+            onWiden={widerRadius ? () => setRadius(widerRadius) : undefined}
+          />
+        )}
+      </SectionContent>
+    </ScreenSection>
   );
 }
 

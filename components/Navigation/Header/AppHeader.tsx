@@ -1,9 +1,8 @@
 import { NAMESPACE } from "@/components/Navigation/i18n";
-import SubHeader from "@/components/Navigation/SubHeader/SubHeader";
 import { NotificationBanner } from "@/components/Patterns/NotificationBanner/NotificationBanner";
 import SearchBar from "@/components/Patterns/SearchBar/SearchBar";
 import { Pressable } from "@/components/Primitives/Pressable/Pressable";
-import { borderRadius, colors, spacing } from "@/design/tokens";
+import { colors, spacing } from "@/design/tokens";
 import clsx from "clsx";
 import { useSegments } from "expo-router";
 import { ArrowLeft, FlaskConical } from "lucide-react-native";
@@ -37,37 +36,31 @@ export default function AppHeader({ onBack, onLogoPress }: AppHeaderProps) {
       <NotificationBanner message={t("banner.beta")} icon={FlaskConical} variant="info" />
 
       <View className={clsx("w-full px-4", "flex items-center justify-between", "py-3 gap-3")}>
-        <View className="flex-row items-center justify-center w-full relative">
-          <View className="flex-row items-center gap-2">
-            {onBack && (
+        <View className="flex-row items-center justify-center w-full relative mb-2">
+          {onBack && (
+            <View className="absolute -top-1 -left-2">
               <Pressable
                 onPress={onBack}
-                hitSlop={8}
+                hitSlop={4}
                 accessibilityRole="button"
                 accessibilityLabel={t("a11y.back")}
-                style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
+                className="w-11 h-11 items-center justify-center"
               >
-                <ArrowLeft size={20} color={colors.foreground} strokeWidth={2} />
+                <ArrowLeft size={24} strokeWidth={2.4} color={colors.foreground} />
               </Pressable>
-            )}
-            {onLogoPress ? (
-              <Pressable
-                onPress={onLogoPress}
-                accessibilityRole="link"
-                accessibilityLabel={t("a11y.homeLink")}
-              >
-                {logo}
-              </Pressable>
-            ) : (
-              logo
-            )}
-          </View>
+            </View>
+          )}
+          {onLogoPress ? (
+            <Pressable onPress={onLogoPress} accessibilityRole="link" accessibilityLabel={t("a11y.homeLink")}>
+              {logo}
+            </Pressable>
+          ) : (
+            logo
+          )}
           <HeaderRight />
         </View>
         {showSearch && <SearchBar />}
       </View>
-
-      <SubHeader />
     </View>
   );
 }
@@ -75,7 +68,6 @@ export default function AppHeader({ onBack, onLogoPress }: AppHeaderProps) {
 const styles = StyleSheet.create({
   header: {
     backgroundColor: colors.surface,
-    // web: shadow-md shadow-gray-800/40
     shadowColor: colors.foreground,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
@@ -100,17 +92,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[2],
-  },
-  back: {
-    width: 34,
-    height: 34,
-    borderRadius: borderRadius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: -spacing[1],
-  },
-  backPressed: {
-    backgroundColor: colors.backgroundTertiary,
   },
   logo: {
     width: 116,

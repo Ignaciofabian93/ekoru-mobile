@@ -14,44 +14,59 @@ This document explains how internationalization (i18n) works in the EKORU mobile
 
 ---
 
+## Supported Locales
+
+The app is translated per country, not just per language, with the same locales
+as the web app: `es-CL` and `es-AR` share Spanish but differ in vocabulary
+(comuna/localidad, carro/carrito, tú/vos), and `en-US`/`en-CA` differ in
+spelling.
+
+| Locale | Language |
+|---|---|
+| `es-CL` | Spanish, Chile (default and fallback) |
+| `es-AR` | Spanish, Argentina |
+| `en-US` | English, United States |
+| `en-CA` | English, Canada |
+| `fr-CA` | French, Canada |
+| `pt-BR` | Portuguese, Brazil |
+
+The list is `SUPPORTED_LANGUAGES` in `constants/settings.ts`.
+
+- **Choosing a locale** (`lib/locale.ts`, with the rules in `i18n/locale.ts`,
+  which mirror the web's): the locale stored in MMKV wins, then the phone's
+  languages. The phone's region only picks the variant, so `es` in Argentina is
+  `es-AR`, and an unshipped one such as `es-MX` is `es-CL`. A bare language
+  stored by an older version (`es`) is upgraded the same way.
+- **The API speaks languages, not locales.** Pass `apiLanguage(i18n.language)`
+  (`"es-AR"` → `"ES"`) to GraphQL `language` arguments, never
+  `i18n.language.toUpperCase()`.
+- **Formatting** uses the locale directly: `Intl.DateTimeFormat(i18n.language, …)`.
+- **Amounts are in CLP in every locale**, so a label that names the currency
+  says CLP whatever the language.
+
+---
+
 ## Root i18n Setup
 
 **File:** `i18n/index.ts`
 
-The root i18n instance is initialized once at app startup:
-
-```typescript
-import i18n from "i18next";
-import { initReactI18next } from "react-i18next";
-import { getLocales } from "expo-localization";
-
-const deviceLanguage = getLocales()[0]?.languageCode ?? "en";
-
-i18n.use(initReactI18next).init({
-  resources: {
-    en: { translation: en },
-    es: { translation: es },
-    fr: { translation: fr },
-  },
-  lng: deviceLanguage,
-  fallbackLng: "es",
-  interpolation: { escapeValue: false },
-});
-```
-
-- Device language is detected via `expo-localization` on first load
-- Supported languages: **English** (`en`), **Spanish** (`es`), **French** (`fr`)
-- Fallback language is **Spanish** when a key or language is missing
-- `escapeValue: false` — React handles XSS escaping, so i18next doesn't need to
+The root i18n instance is initialized once at app startup with the root
+translations, in the locale resolved by `lib/locale.ts`. It also exports
+`registerTranslations`, which each feature uses to add its own.
 
 ### Root Locale Files
 
 ```
 i18n/
+├── index.ts
+├── locale.ts        ← locale rules and apiLanguage()
 └── locales/
-    ├── en.json
-    ├── es.json
-    └── fr.json
+    ├── es-CL.json
+    ├── es-AR.json
+    ├── en-US.json
+    ├── en-CA.json
+    ├── fr-CA.json
+    └── pt-BR.json
 ```
 
 The root namespace covers app-wide UI strings:
@@ -75,28 +90,37 @@ features/
 └── profile/
     └── i18n/
         ├── index.ts       ← registers the namespace
-        └── locales/
-            ├── en.json
-            ├── es.json
-            └── fr.json
+        └── locales/       ← one JSON per supported locale
 ```
 
 **File:** `features/profile/i18n/index.ts`
 
 ```typescript
-import i18n from "@/i18n";
-import en from "./locales/en.json";
-import es from "./locales/es.json";
-import fr from "./locales/fr.json";
+import { registerTranslations } from "@/i18n";
+import enCA from "./locales/en-CA.json";
+import enUS from "./locales/en-US.json";
+import esAR from "./locales/es-AR.json";
+import esCL from "./locales/es-CL.json";
+import frCA from "./locales/fr-CA.json";
+import ptBR from "./locales/pt-BR.json";
 
-export const NAMESPACE = "profile";
+const NAMESPACE = "profile";
 
-i18n.addResourceBundle("en", NAMESPACE, en);
-i18n.addResourceBundle("es", NAMESPACE, es);
-i18n.addResourceBundle("fr", NAMESPACE, fr);
+registerTranslations(NAMESPACE, {
+  "es-CL": esCL,
+  "es-AR": esAR,
+  "en-US": enUS,
+  "en-CA": enCA,
+  "fr-CA": frCA,
+  "pt-BR": ptBR,
+});
+
+export { NAMESPACE };
 ```
 
-The feature imports the root i18n instance and registers its own bundle under a named namespace. This is called once when the feature module loads.
+The call runs once, when the feature module loads. Leaving a locale out fails
+the type-check, and `i18n/locales.test.ts` fails when a file is missing or its
+keys or `{{placeholders}}` differ from `es-CL`.
 
 ### Using translations inside a feature screen
 
@@ -120,21 +144,9 @@ t("item", { count: order.itemCount })
 
 ---
 
-## Supported Languages
-
-| Code | Language |
-|---|---|
-| `en` | English |
-| `es` | Spanish (default fallback) |
-| `fr` | French |
-
-Locale files in the `auth` feature use region-specific codes (`en-US`, `es-CL`, `fr-CA`), while the profile and root namespaces use base codes (`en`, `es`, `fr`).
-
----
-
 ## Language Switching at Runtime
 
-**File:** `features/profile/ui/LanguagesSection.tsx`
+**File:** `features/profile/ui/settings/LanguagesSection.tsx`
 
 The user can change language in Settings → Language:
 
@@ -142,23 +154,13 @@ The user can change language in Settings → Language:
 // Changes UI language immediately
 i18n.changeLanguage(lang.code);
 
-// Persists the preference to the API
-await updateSellerPreferences({ preferredLanguage: lang.code });
+// Kept on the phone for the next launch
+storageSet(LANGUAGE_STORAGE_KEY, lang.code);
 ```
 
 The change takes effect instantly across all components using `useTranslation`. No app restart is required.
 
-Available options come from:
-
-**File:** `config/languages.ts`
-
-```typescript
-export const LANGUAGES_SUPPORTED = [
-  { code: "en", label: "English" },
-  { code: "es", label: "Español" },
-  { code: "fr", label: "Français" },
-];
-```
+The options are `LANGUAGES_AVAILABLE` in `constants/settings.ts`.
 
 ---
 
@@ -214,34 +216,22 @@ Plus placeholders for each field: `firstName_placeholder`, etc.
 
 ---
 
-## Adding a New Language
+## Adding a New Locale
 
-1. Add locale JSON files in each namespace directory:
-   - `i18n/locales/<code>.json`
-   - `features/<feature>/i18n/locales/<code>.json`
+1. Add it to `SUPPORTED_LANGUAGES` and `LOCALE_NAMES` in `constants/settings.ts`
+   (and to `DEFAULT_LOCALE_BY_LANGUAGE`, plus `API_LANGUAGE` in `i18n/locale.ts`,
+   if it is a new language).
+2. Add a `<locale>.json` to every `locales/` folder, and an entry to every
+   `i18n/index.ts`.
 
-2. Register the new language in `i18n/index.ts`:
-   ```typescript
-   import newLang from "./locales/<code>.json";
-   resources: { ..., <code>: { translation: newLang } }
-   ```
-
-3. Register in each feature's `i18n/index.ts`:
-   ```typescript
-   import newLang from "./locales/<code>.json";
-   i18n.addResourceBundle("<code>", NAMESPACE, newLang);
-   ```
-
-4. Add the language option to `config/languages.ts`:
-   ```typescript
-   { code: "<code>", label: "Language Name" }
-   ```
+The type-check and `i18n/locales.test.ts` list anything missed. Add it to the
+web app too, so both ship the same locales.
 
 ---
 
 ## Adding a New Feature with Translations
 
-1. Create `features/<name>/i18n/locales/en.json` (and `es.json`, `fr.json`)
+1. Create `features/<name>/i18n/locales/<locale>.json`, one per supported locale
 2. Create `features/<name>/i18n/index.ts` following the profile pattern
 3. Import the i18n side-effect at the top of each screen: `import "@/features/<name>/i18n";`
 4. Use `useTranslation(NAMESPACE)` in components

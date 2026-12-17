@@ -4,7 +4,7 @@ import type { Seller } from "@/types/user";
 export type { ProductCondition, SellerType, Seller };
 
 /** GraphQL `Language` enum value. */
-export type Language = "ES" | "EN" | "FR";
+export type { ApiLanguage as Language } from "@/i18n/locale";
 
 // ─── Environmental impact ─────────────────────────────────────────────
 // Mirrors the marketplace `EnvironmentalImpactFields` GraphQL fragment.

@@ -44,7 +44,7 @@ What is *allowed* to differ (and must, on RN):
 | `graphql/<domain>/{queries,fragments,mutations}.ts` | source of truth | **Copy verbatim.** Same gateway → identical operations. Mobile's current graphql is a stale partial fork; bring it to parity. |
 | `features/<name>/types.ts` | source of truth | **Copy.** Re-point `@/types/*` imports (mobile has the same `types/` layer). |
 | `features/<name>/hooks/use*.ts` | source of truth | **Copy the data logic**, swap deps: navigation, toast, i18n, session (see §4). Same query, same returned shape. |
-| `features/<name>/i18n/locales/*.json` | source of truth | **Copy the content** (same keys/copy). File names normalize to `en/es/fr.json`. |
+| `features/<name>/i18n/locales/*.json` | source of truth | **Copy the content** (same keys/copy), one file per locale with the same names as the web (`es-CL.json`, `es-AR.json`, …). |
 | `store/`, `utils/`, `types/`, `constants/` | shared logic | Already largely present in mobile; sync any diverged/missing pieces. |
 | `features/<name>/screens/*.tsx` | reference for structure & copy keys | **Rebuild** as RN client components (§4). |
 | `features/<name>/ui/*.tsx` | reference for structure & copy keys | **Rebuild** with RN primitives + StyleSheet (§4, §6). |
@@ -57,7 +57,7 @@ What is *allowed* to differ (and must, on RN):
 | Concern | Web (Next.js RSC) | Mobile (Expo RN) |
 | --- | --- | --- |
 | Screen component | `async function X({ lang })`, `await getXDictionary(lang)`, `<DictionaryProvider>` | plain client component; `useTranslation(NAMESPACE)`; `import "../i18n"` for its bundle |
-| i18n system | bespoke async loaders + `NestedKeyOf` + `DictionaryProvider` | **i18next / react-i18next** (`addResourceBundle` + `useTranslation`) |
+| i18n system | bespoke async loaders + `NestedKeyOf` + `DictionaryProvider` | **i18next / react-i18next** (`registerTranslations` + `useTranslation`) |
 | Current language | `[lang]` route param | `i18n.language` (`useTranslation().i18n.language`) / `appLanguage` |
 | Markup primitives | `div`, `span`, `p`, `img`, `a`, `button` | `View`, `Text`, `Image`, `Pressable`, `ScrollView`, `FlatList` |
 | Styling | Tailwind `className` | `StyleSheet.create` + `@/design/tokens` (see §6) |
@@ -133,7 +133,7 @@ not present. Pull every color, spacing, radius, font, and shadow from
 | `features/<name>/` and subfolders | lowercase / kebab-case |
 | `features/**/screens/*.tsx`, `features/**/ui/*.tsx` | PascalCase; **no `Screen` suffix** (`Login.tsx`, not `LoginScreen.tsx`) |
 | `features/**/hooks/*` | camelCase `use*`, `.ts` (only `.tsx` if it renders JSX) |
-| `features/**/i18n/locales/*.json` | `en.json`, `es.json`, `fr.json` — **no region suffixes** (`es-CL`, etc.) |
+| `features/**/i18n/locales/*.json` | one per supported locale, named after its BCP 47 tag: `es-CL.json`, `es-AR.json`, `en-US.json`, `en-CA.json`, `fr-CA.json`, `pt-BR.json` |
 | `features/**/types.ts` | single file (add `types/` folder only if it grows large) |
 | `ui/` | **flat** — no `ui/header/`, `ui/layout/`, `ui/skeletons/` nesting (match web) |
 | `components/<Group>/<Name>/` | **Grouped** like web: `Primitives/`, `Patterns/`, `Layout/`, `Overlays/`, `Feedback/`, `Navigation/`, `Cards/`, `Drawer/`. PascalCase group + component (e.g., `components/Primitives/Text/Text.tsx`) |
@@ -149,8 +149,8 @@ never fixtures.
    enrich thin ones). Additive and safe — do first.
 2. **types**: copy `features/<name>/types.ts` from web; re-point `@/types/*`.
 3. **hooks**: port each `use*` hook; swap nav/toast/i18n/session deps only.
-4. **i18n**: normalize locale filenames to `en/es/fr.json`; sync keys/copy with web;
-   `i18n/index.ts` registers the bundle via `addResourceBundle`.
+4. **i18n**: one file per locale, named as on the web (`es-CL.json`, …); sync keys/copy with web;
+   `i18n/index.ts` registers the bundle via `registerTranslations`.
 5. **screens + ui**: rebuild with RN primitives + StyleSheet + tokens; flatten `ui/`;
    delete dummy data.
 6. **routes**: wire/verify expo-router files render the screens.

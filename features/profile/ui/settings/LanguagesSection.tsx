@@ -1,7 +1,6 @@
 import { Text } from "@/components/Primitives/Text/Text";
 import { Title } from "@/components/Primitives/Title/Title";
-import { LANGUAGES_SUPPORTED } from "@/config/languages";
-import { LANGUAGE_STORAGE_KEY } from "@/constants/settings";
+import { LANGUAGES_AVAILABLE, LANGUAGE_STORAGE_KEY } from "@/constants/settings";
 import { colors } from "@/design/tokens";
 import useUserSettings from "@/hooks/useUserSettings";
 import { storageSet } from "@/lib/storage";
@@ -19,16 +18,16 @@ export default function LanguagesSection() {
         {t("language")}
       </Title>
       <View style={styles.card}>
-        {LANGUAGES_SUPPORTED.map((lang, index) => (
+        {LANGUAGES_AVAILABLE.map((lang, index) => (
           <Pressable
             key={lang.code}
-            style={[styles.row, index < LANGUAGES_SUPPORTED.length - 1 && styles.rowBorder]}
+            style={[styles.row, index < LANGUAGES_AVAILABLE.length - 1 && styles.rowBorder]}
             onPress={() => {
               i18n.changeLanguage(lang.code);
               storageSet(LANGUAGE_STORAGE_KEY, lang.code);
             }}
           >
-            <Text>{lang.label}</Text>
+            <Text>{lang.name}</Text>
             {storedLanguage === lang.code && <Text style={styles.check}>✓</Text>}
           </Pressable>
         ))}

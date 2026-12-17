@@ -1,3 +1,4 @@
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { Text } from "@/components/Primitives/Text/Text";
 import { Title } from "@/components/Primitives/Title/Title";
 import { heroFrameStyle, useHeroSize } from "@/design/hero";
@@ -13,7 +14,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { ArrowRight, type LucideIcon } from "lucide-react-native";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, StyleSheet, View, type ViewToken } from "react-native";
-import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 const AUTO_PLAY_INTERVAL = 4500;
 
@@ -65,11 +65,7 @@ function SlideItem({ item, width, height }: { item: HeroSlide; width: number; he
         </View>
 
         <View style={styles.textBlock}>
-          <Title
-            level="h2"
-            color="white"
-            style={{ lineHeight: 33, letterSpacing: letterSpacing.tight }}
-          >
+          <Title level="h2" color="white" style={{ lineHeight: 33, letterSpacing: letterSpacing.tight }}>
             {item.title}
           </Title>
           <Text size="sm" color="white" style={styles.subtitle} numberOfLines={2}>
@@ -92,12 +88,6 @@ function SlideItem({ item, width, height }: { item: HeroSlide; width: number; he
   );
 }
 
-// ─── HeroCarousel ─────────────────────────────────────────────────────────────
-
-/**
- * The home hero — the web app's `HeroCarousel`: one gradient slide per site
- * section inside the rounded hero frame, auto-advancing, with pill dots.
- */
 export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const { width, height } = useHeroSize();
   const listRef = useRef<FlatList<HeroSlide>>(null);
@@ -162,10 +152,7 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
         {slides.map((slide, index) => (
           <View
             key={slide.id}
-            style={[
-              styles.dot,
-              index === currentIndex ? styles.dotActive : styles.dotIdle,
-            ]}
+            style={[styles.dot, index === currentIndex ? styles.dotActive : styles.dotIdle]}
           />
         ))}
       </View>

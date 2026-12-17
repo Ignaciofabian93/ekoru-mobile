@@ -1,4 +1,5 @@
-export type Language = "ES" | "EN" | "FR";
+/** GraphQL `Language` enum value. */
+export type { ApiLanguage as Language } from "@/i18n/locale";
 
 export type BlogCatalogCategory = {
   id: number;

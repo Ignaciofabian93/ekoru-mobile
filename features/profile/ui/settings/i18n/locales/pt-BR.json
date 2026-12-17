@@ -1,0 +1,36 @@
+{
+  "header": {
+    "title": "Configurações",
+    "subtitle": "Personalize sua experiência e gerencie suas preferências."
+  },
+  "about": {
+    "title": "Sobre",
+    "version": "Versão",
+    "termsOfService": "Termos e Políticas"
+  },
+  "currency": "Moeda",
+  "language": "Idioma",
+  "notifications": {
+    "title": "Notificações",
+    "push": "Notificações push",
+    "email": "Notificações por e-mail",
+    "permissionDenied": "Permissão negada. Ative-a nas configurações do sistema.",
+    "saveFailed": "Não conseguimos salvar a alteração. Tente novamente.",
+    "hint": "Controlam o que a Ekoru envia para você. As notificações dentro do app sempre aparecem."
+  },
+  "security": {
+    "title": "Segurança",
+    "twoFactorAuth": "Verificação em duas etapas",
+    "twoFactorDescription": "Ao entrar, pediremos um código que enviamos ao seu e-mail.",
+    "biometric": "Usar impressão digital ou rosto neste celular",
+    "biometricDescription": "Neste celular, você confirma com sua impressão digital ou seu rosto em vez do código.",
+    "biometricUnavailable": "Este celular não tem impressão digital nem rosto configurados, então você usará o código do e-mail.",
+    "biometricPrompt": "Confirme que é você",
+    "twoFactorOn": "Verificação ativada",
+    "twoFactorOnMessage": "Na próxima vez que você entrar, pediremos um código do seu e-mail.",
+    "twoFactorOff": "Verificação desativada",
+    "twoFactorOffMessage": "Não pediremos mais um código quando você entrar.",
+    "saveFailed": "Não conseguimos salvar a alteração. Tente novamente.",
+    "biometricFailed": "Não conseguimos configurar sua impressão digital ou seu rosto. Tente novamente."
+  }
+}

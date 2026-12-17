@@ -1,6 +1,7 @@
 import { useQuery } from "@apollo/client/react";
 
 import { GET_PRODUCT_CATEGORY_PRODUCTS_BY_SLUG } from "@/graphql/marketplace/queries";
+import { apiLanguage } from "@/i18n/locale";
 
 import type { MarketplaceProduct, PageInfo, ProductCategory } from "../types";
 import useProductFilters from "./useProductFilters";
@@ -24,7 +25,7 @@ export default function useProductsByProductCategory({
   }>(GET_PRODUCT_CATEGORY_PRODUCTS_BY_SLUG, {
     variables: {
       slug,
-      language: language.toUpperCase(),
+      language: apiLanguage(language),
       page: fp.page,
       pageSize: fp.pageSize,
       filter: fp.filterInput,

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import MainButton from "@/components/Primitives/Button/MainButton";
 import { colors } from "@/design/tokens";
 import { CURRENT_TERMS, type TermsDocument } from "@/graphql/legal/terms";
+import { apiLanguage } from "@/i18n/locale";
 import "../i18n";
 
 /**
@@ -17,11 +18,10 @@ import "../i18n";
 export default function TermsAndPoliciesScreen() {
   const { t, i18n } = useTranslation("legal");
   const { bottom } = useSafeAreaInsets();
-  const language = (i18n.language || "es").slice(0, 2);
 
   const { data, loading, refetch } = useQuery<{ currentTerms: TermsDocument | null }>(
     CURRENT_TERMS,
-    { variables: { language: language.toUpperCase() }, fetchPolicy: "cache-and-network" },
+    { variables: { language: apiLanguage(i18n.language) }, fetchPolicy: "cache-and-network" },
   );
   const terms = data?.currentTerms ?? null;
 
@@ -42,7 +42,7 @@ export default function TermsAndPoliciesScreen() {
     );
   }
 
-  const since = new Intl.DateTimeFormat(language, {
+  const since = new Intl.DateTimeFormat(i18n.language, {
     dateStyle: "long",
     timeZone: "America/Santiago",
   }).format(new Date(terms.publishedAt));

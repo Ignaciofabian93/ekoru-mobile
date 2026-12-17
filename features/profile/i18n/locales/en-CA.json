@@ -1,0 +1,367 @@
+{
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "currency": "Currency",
+    "detectedCurrency": "Detected Currency",
+    "saveSettings": "Save Settings",
+    "savedTitle": "Settings Saved",
+    "savedMessage": "Your preferences have been updated.",
+    "errorTitle": "Could not save settings",
+    "about": "About",
+    "version": "Version",
+    "termsOfService": "Terms and Policies",
+    "privacyPolicy": "Privacy Policy",
+    "logOut": "Log Out"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "push": "Push Notifications",
+    "email": "Email Notifications",
+    "orderUpdates": "Order Updates",
+    "communityUpdates": "Community Updates",
+    "securityAlerts": "Security Alerts",
+    "weeklySummary": "Weekly Summary"
+  },
+  "security": {
+    "title": "Security",
+    "twoFactorAuth": "Two-Factor Auth",
+    "twoFaTitle": "Two-Factor Authentication",
+    "twoFaSubtitle": "Add an extra layer of security to your account.",
+    "twoFaEnableTitle": "Enable 2FA",
+    "twoFaEnabled": "Two-factor authentication is enabled.",
+    "twoFaDisabled": "Two-factor authentication is disabled.",
+    "twoFaUsesBiometric": "Ekoru uses your device biometrics (Face ID / fingerprint) as the second factor.",
+    "twoFaNotAvailable": "Biometric authentication is not available on this device.",
+    "twoFaEnable": "Enable 2FA",
+    "twoFaDisable": "Disable 2FA",
+    "twoFaActivated": "2FA Activated",
+    "twoFaActivatedMessage": "Two-factor authentication is now enabled.",
+    "twoFaDeactivated": "2FA Disabled",
+    "twoFaDeactivatedMessage": "Two-factor authentication has been turned off.",
+    "twoFaError": "Could not update 2FA settings. Please try again."
+  },
+  "password": {
+    "changePassword": "Change Password",
+    "hint": "Choose a strong password that you haven't used before.",
+    "current": "Current Password",
+    "new": "New Password",
+    "confirm": "Confirm New Password",
+    "currentPlaceholder": "Enter current password",
+    "newPlaceholder": "Enter new password",
+    "confirmPlaceholder": "Confirm new password",
+    "update": "Update Password",
+    "successMessage": "Password updated successfully.",
+    "errorMessage": "Could not update password. Please check your current password and try again.",
+    "error_fillFields": "Please fill in all fields",
+    "error_passwordMismatch": "New passwords do not match",
+    "confirmPasswordError": "Passwords do not match"
+  },
+  "account": {
+    "title": "Account",
+    "editProfile": "Edit Profile",
+    "details": "Details",
+    "phone": "Phone",
+    "address": "Address",
+    "county": "Municipality",
+    "city": "City",
+    "region": "Province",
+    "country": "Country",
+    "sellerType_PERSON": "Personal Account",
+    "sellerType_STARTUP": "Startup",
+    "sellerType_COMPANY": "Company"
+  },
+  "photo": {
+    "change": "Change Photo",
+    "chooseFromLibrary": "Choose from Library",
+    "takePhoto": "Take Photo",
+    "cancel": "Cancel",
+    "uploadError": "Could not upload image. Please try again.",
+    "permissionDenied": "Permission Denied",
+    "galleryPermission": "Please allow access to your photo library in Settings.",
+    "cameraPermission": "Please allow camera access in Settings."
+  },
+  "editProfile": {
+    "title": "Edit Profile",
+    "personalInformation": "Personal Information",
+    "firstName": "First Name",
+    "lastName": "Last Name(s)",
+    "displayName": "Display Name",
+    "bio": "Bio",
+    "firstNamePlaceholder": "Your first name",
+    "lastNamePlaceholder": "Your last name(s)",
+    "displayNamePlaceholder": "How others will see you",
+    "bioPlaceholder": "Tell us about yourself",
+    "businessInformation": "Business Information",
+    "businessName": "Business Name",
+    "description": "Description",
+    "legalBusinessName": "Legal Business Name",
+    "taxId": "Tax ID",
+    "businessNamePlaceholder": "Your business name",
+    "descriptionPlaceholder": "Describe your business",
+    "legalNamePlaceholder": "Official registered name",
+    "taxIdPlaceholder": "e.g. 123456789",
+    "contact": "Contact",
+    "website": "Website",
+    "saveChanges": "Save Changes",
+    "saving": "Saving…"
+  },
+  "subscription": {
+    "title": "Subscription",
+    "plan_FREEMIUM": "Freemium",
+    "plan_BASIC": "Basic",
+    "plan_ADVANCED": "Advanced",
+    "plan_STARTUP": "Startup",
+    "plan_EXPERT": "Expert"
+  },
+  "orders": {
+    "title": "My purchases",
+    "noOrders": "No orders yet",
+    "noOrdersSubtitle": "Your purchase history will appear here.",
+    "total": "Total",
+    "item_one": "item",
+    "item_other": "items",
+    "status_Delivered": "Delivered",
+    "status_Shipped": "Shipped",
+    "status_Processing": "Processing",
+    "status_Cancelled": "Cancelled"
+  },
+  "favorites": {
+    "title": "Favourites",
+    "noFavorites": "No favourites yet",
+    "noFavoritesSubtitle": "Save products and stores you love and they will appear here.",
+    "browseMarketplace": "Browse Marketplace"
+  },
+  "impact": {
+    "title": "Environmental Impact",
+    "yourGreenImpact": "Your Green Impact",
+    "subtitle_other": "{{name}}, here's the positive change you've made by choosing Ekoru.",
+    "memberSince": "since {{date}}",
+    "ecoActions": "{{count}} eco-actions",
+    "co2Total": "{{value}} kg CO₂ saved",
+    "ecoLevel": "Eco Champion · Level {{level}}",
+    "yourTotalImpact": "Your total impact",
+    "carbonSaved": "Carbon saved",
+    "waterSaved": "Water saved",
+    "wasteDiverted": "Waste diverted",
+    "co2Unit": "kg CO₂",
+    "waterUnit": "litres",
+    "wasteUnit": "kg",
+    "co2Sub": "= {{trees}} trees/year",
+    "waterSub": "= {{days}} days drinking water",
+    "wasteSub": "from landfill",
+    "impactByActivity": "Impact by activity",
+    "tapToCompare": "Tap to compare metrics",
+    "metricCO2": "CO₂",
+    "metricWater": "Water",
+    "metricWaste": "Waste",
+    "activity_purchases": "Purchases",
+    "activity_selling": "Selling",
+    "activity_exchanges": "Exchanges",
+    "transactions_one": "{{count}} transaction",
+    "transactions_other": "{{count}} transactions",
+    "co2Trend": "CO₂ trend",
+    "kgSavedPerMonth": "Kg saved per month",
+    "lastSixMonths": "Last 6 months",
+    "trendVsLastMonth": "+{{pct}}% vs last month",
+    "sustainableMaterials": "Sustainable materials",
+    "acrossYourProducts": "Across all your products",
+    "realWorldEquivalents": "Real-world equivalents",
+    "equivTrees": "Trees worth of CO₂",
+    "equivWaterDays": "Days of drinking water",
+    "equivWasteKg": "Kg of waste diverted",
+    "co2Saved": "CO₂ Saved",
+    "itemsRecycled": "Items Recycled",
+    "equivalentTrees": "Equivalent Trees",
+    "realWorldEquivalences": "Real-world equivalences",
+    "co2EquivalenceText": "≈ {{km}} km not driven",
+    "waterEquivalenceText": "≈ {{showers}} showers saved",
+    "co2EquivalenceLabel": "CO₂ Savings",
+    "waterEquivalenceLabel": "Water Savings",
+    "howCalculated": "How is this calculated?",
+    "calculationExplanation": "We estimate your environmental impact based on the products you've exchanged, recycled, or bought second-hand through Ekoru, compared to buying new items."
+  },
+  "community": {
+    "joinCommunity": "Join the Ekoru community",
+    "subtitle": "Free to join. Earn points, track your impact, and buy or sell eco-friendly goods.",
+    "perk_points_title": "EKORU points & rewards",
+    "perk_points_desc": "Earn points on every purchase and redeem them for discounts.",
+    "perk_impact_title": "Environmental impact",
+    "perk_impact_desc": "Track the CO₂ you've saved and the trees planted through Ekoru.",
+    "perk_badge_title": "Buy, sell & exchange",
+    "perk_badge_desc": "List items for sale, buy second-hand goods, or swap with other members.",
+    "perk_deals_title": "Eco stores & services",
+    "perk_deals_desc": "Discover certified eco-friendly stores and sustainable services near you.",
+    "perk_trees_title": "Blog & community",
+    "perk_trees_desc": "Read inspiring stories, tips, and connect with a like-minded eco community.",
+    "createAccount": "Create free account",
+    "signIn": "Sign in to my account"
+  },
+  "payouts": {
+    "title": "Payouts",
+    "businessOnly": "Payouts are for business accounts. Sales between people are paid in cash when you meet.",
+    "status": {
+      "connected": "Mercado Pago connected",
+      "reconnect": "Mercado Pago needs reconnecting",
+      "disconnected": "Mercado Pago not connected"
+    },
+    "account": "Account no. {{id}}",
+    "explain": {
+      "connected": "Buyers can pay you now. The money goes straight to your Mercado Pago account.",
+      "reconnect": "The authorization expired or was revoked. Until you renew it, nobody can pay you on EKORU.",
+      "disconnected": "Connect your Mercado Pago account to start selling. It's free."
+    },
+    "commission": "EKORU's commission: {{percent}} of each sale, deducted by Mercado Pago when the buyer pays.",
+    "connectOnWeb": "Connect on the web",
+    "manageOnWeb": "Manage on the web",
+    "webNote": "The connection happens on EKORU's website. If asked, sign in with the same account."
+  },
+  "bookings": {
+    "title": "My bookings",
+    "error": "The booking could not be updated",
+    "tabs": {
+      "made": "My bookings",
+      "received": "Received"
+    },
+    "empty": {
+      "made": "You haven't booked any services yet.",
+      "received": "You haven't received any bookings yet."
+    },
+    "unknownService": "Service",
+    "paidOnSite": "paid on site",
+    "client": "Client",
+    "notes": "Notes",
+    "cancelReason": "Cancellation reason",
+    "status": {
+      "PENDING": "Pending",
+      "CONFIRMED": "Confirmed",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "NO_SHOW": "No-show",
+      "CANCELLED": "Cancelled"
+    },
+    "actions": {
+      "CONFIRMED": "Confirm",
+      "IN_PROGRESS": "Start",
+      "COMPLETED": "Complete",
+      "NO_SHOW": "No-show",
+      "CANCEL": "Cancel"
+    },
+    "dialog": {
+      "back": "Back",
+      "yes": "Yes",
+      "cancelTitle": "Cancel the booking?",
+      "cancelMessage": "The other side will be notified.",
+      "clientReason": "Cancelled by the client",
+      "providerReason": "Cancelled by the provider",
+      "COMPLETEDTitle": "Mark as completed?",
+      "COMPLETEDMessage": "The client will receive their eco-points.",
+      "NO_SHOWTitle": "The client didn't show up?",
+      "NO_SHOWMessage": "The booking will be closed as a no-show."
+    },
+    "servicesProvided": "Services provided"
+  },
+  "quotes": {
+    "title": "My quotes",
+    "received": "Quotes received",
+    "error": "The quote couldn't be updated",
+    "tabs": {
+      "sent": "Requested",
+      "received": "To answer"
+    },
+    "empty": {
+      "sent": "Ask a provider for a price and it will appear here.",
+      "received": "Requests for your services will show up here."
+    },
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "DECLINED": "Declined",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    },
+    "paid": "Paid",
+    "paidOn": "Paid on {{date}}",
+    "quotedPrice": "Quoted price",
+    "providerNotes": "Provider notes",
+    "clientNotes": "Client notes",
+    "declineReason": "Reason",
+    "awaitingProvider": "Waiting for the provider to send a price.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "pay": "Pay {{amount}}",
+    "payHint": "You pay with Mercado Pago. The provider is notified once the payment is confirmed.",
+    "respond": {
+      "price": "Price (CLP)",
+      "duration": "Duration (minutes)",
+      "notes": "Terms and notes",
+      "notesPlaceholder": "What the price includes, availability, conditions…",
+      "submit": "Send quote"
+    }
+  },
+  "sales": {
+    "title": "My sales",
+    "moveError": "The shipment couldn't be updated",
+    "order": "Order #{{id}}",
+    "receivedOn": "Received on {{date}}",
+    "stage": {
+      "PENDING_PAYMENT": "Awaiting payment",
+      "PREPARING": "To ship",
+      "SHIPPED": "Shipped",
+      "DELIVERED": "Delivered",
+      "RETURNED": "Returned",
+      "CANCELED": "Cancelled"
+    },
+    "method": {
+      "DELIVERED_TO_HOME": "Home delivery",
+      "IN_HOUSE_PICKUP": "Store pickup",
+      "IN_MID_POINT_PICKUP": "Meeting-point pickup",
+      "CARRIER": "Courier"
+    },
+    "tracking": "Tracking",
+    "unavailableItem": "Item no longer available",
+    "viewDetails": "View buyer and address",
+    "hideDetails": "Hide details",
+    "details": {
+      "email": "Email",
+      "phone": "Phone",
+      "recipient": "Recipient",
+      "address": "Address",
+      "reference": "Reference"
+    },
+    "actions": {
+      "ship": "Mark as shipped",
+      "deliver": "Mark as delivered"
+    },
+    "ship": {
+      "description": "The buyer will be notified. If you sent it by courier, add the company and tracking number.",
+      "trackingLabel": "Tracking (optional)",
+      "trackingPlaceholder": "e.g. Canada Post 1234567890123456",
+      "confirm": "Confirm shipment"
+    },
+    "deliver": {
+      "title": "Was the order delivered?",
+      "description": "Only confirm once the buyer has it. This closes the sale and notifies them.",
+      "confirm": "Yes, it was delivered"
+    },
+    "cancel": "Cancel",
+    "stats": {
+      "revenue": "Sales this month",
+      "paidOrders": "Payments received",
+      "toShip": "To ship"
+    },
+    "filter": {
+      "toShip": "To ship",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "pending": "Awaiting payment",
+      "canceled": "Cancelled",
+      "all": "All"
+    },
+    "empty": "When someone buys one of your products, the order will show up here.",
+    "emptyFiltered": "No sales in this state.",
+    "error": "We couldn't load your sales. Pull down to try again.",
+    "showMore": "Show more"
+  }
+}

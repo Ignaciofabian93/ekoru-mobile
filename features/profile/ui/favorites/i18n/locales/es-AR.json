@@ -1,0 +1,11 @@
+{
+  "header": {
+    "title": "Favoritos",
+    "subtitle": "Artículos y tiendas que guardaste para más tarde"
+  },
+  "empty": {
+    "title": "Sin favoritos todavía",
+    "subtitle": "Guardá los productos y tiendas que te gusten y aparecerán acá.",
+    "browse": "Explorar el mercado"
+  }
+}

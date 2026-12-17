@@ -1,0 +1,367 @@
+{
+  "settings": {
+    "title": "Configurações",
+    "language": "Idioma",
+    "currency": "Moeda",
+    "detectedCurrency": "Moeda detectada",
+    "saveSettings": "Salvar configurações",
+    "savedTitle": "Configurações salvas",
+    "savedMessage": "Suas preferências foram atualizadas.",
+    "errorTitle": "Não foi possível salvar as configurações",
+    "about": "Sobre",
+    "version": "Versão",
+    "termsOfService": "Termos e Políticas",
+    "privacyPolicy": "Política de privacidade",
+    "logOut": "Sair"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "push": "Notificações push",
+    "email": "Notificações por e-mail",
+    "orderUpdates": "Atualizações de pedidos",
+    "communityUpdates": "Atualizações da comunidade",
+    "securityAlerts": "Alertas de segurança",
+    "weeklySummary": "Resumo semanal"
+  },
+  "security": {
+    "title": "Segurança",
+    "twoFactorAuth": "Autenticação em duas etapas",
+    "twoFaTitle": "Autenticação em duas etapas",
+    "twoFaSubtitle": "Adicione uma camada extra de segurança à sua conta.",
+    "twoFaEnableTitle": "Ativar 2FA",
+    "twoFaEnabled": "A autenticação em duas etapas está ativada.",
+    "twoFaDisabled": "A autenticação em duas etapas está desativada.",
+    "twoFaUsesBiometric": "A Ekoru usa a biometria do seu dispositivo (Face ID / impressão digital) como segundo fator.",
+    "twoFaNotAvailable": "A autenticação biométrica não está disponível neste dispositivo.",
+    "twoFaEnable": "Ativar 2FA",
+    "twoFaDisable": "Desativar 2FA",
+    "twoFaActivated": "2FA ativada",
+    "twoFaActivatedMessage": "A autenticação em duas etapas agora está ativada.",
+    "twoFaDeactivated": "2FA desativada",
+    "twoFaDeactivatedMessage": "A autenticação em duas etapas foi desativada.",
+    "twoFaError": "Não foi possível atualizar as configurações de 2FA. Tente novamente."
+  },
+  "password": {
+    "changePassword": "Alterar senha",
+    "hint": "Escolha uma senha segura que você não tenha usado antes.",
+    "current": "Senha atual",
+    "new": "Nova senha",
+    "confirm": "Confirmar nova senha",
+    "currentPlaceholder": "Digite sua senha atual",
+    "newPlaceholder": "Digite a nova senha",
+    "confirmPlaceholder": "Confirme a nova senha",
+    "update": "Atualizar senha",
+    "successMessage": "Senha atualizada com sucesso.",
+    "errorMessage": "Não foi possível atualizar a senha. Verifique sua senha atual e tente novamente.",
+    "error_fillFields": "Preencha todos os campos",
+    "error_passwordMismatch": "As novas senhas não coincidem",
+    "confirmPasswordError": "As senhas não coincidem"
+  },
+  "account": {
+    "title": "Conta",
+    "editProfile": "Editar perfil",
+    "details": "Detalhes",
+    "phone": "Telefone",
+    "address": "Endereço",
+    "county": "Bairro",
+    "city": "Cidade",
+    "region": "Estado",
+    "country": "País",
+    "sellerType_PERSON": "Conta pessoal",
+    "sellerType_STARTUP": "Startup",
+    "sellerType_COMPANY": "Empresa"
+  },
+  "photo": {
+    "change": "Trocar foto",
+    "chooseFromLibrary": "Escolher da galeria",
+    "takePhoto": "Tirar foto",
+    "cancel": "Cancelar",
+    "uploadError": "Não foi possível enviar a imagem. Tente novamente.",
+    "permissionDenied": "Permissão negada",
+    "galleryPermission": "Permita o acesso à sua galeria de fotos nas Configurações.",
+    "cameraPermission": "Permita o acesso à câmera nas Configurações."
+  },
+  "editProfile": {
+    "title": "Editar perfil",
+    "personalInformation": "Informações pessoais",
+    "firstName": "Nome",
+    "lastName": "Sobrenome(s)",
+    "displayName": "Nome público",
+    "bio": "Biografia",
+    "firstNamePlaceholder": "Seu nome",
+    "lastNamePlaceholder": "Seu(s) sobrenome(s)",
+    "displayNamePlaceholder": "Como os outros verão você",
+    "bioPlaceholder": "Conte um pouco sobre você",
+    "businessInformation": "Informações da empresa",
+    "businessName": "Nome da empresa",
+    "description": "Descrição",
+    "legalBusinessName": "Razão social",
+    "taxId": "CNPJ",
+    "businessNamePlaceholder": "Nome da sua empresa",
+    "descriptionPlaceholder": "Descreva sua empresa",
+    "legalNamePlaceholder": "Nome oficial registrado",
+    "taxIdPlaceholder": "ex.: 12.345.678/0001-90",
+    "contact": "Contato",
+    "website": "Site",
+    "saveChanges": "Salvar alterações",
+    "saving": "Salvando…"
+  },
+  "subscription": {
+    "title": "Assinatura",
+    "plan_FREEMIUM": "Freemium",
+    "plan_BASIC": "Básico",
+    "plan_ADVANCED": "Avançado",
+    "plan_STARTUP": "Startup",
+    "plan_EXPERT": "Especialista"
+  },
+  "orders": {
+    "title": "Minhas compras",
+    "noOrders": "Ainda sem pedidos",
+    "noOrdersSubtitle": "Seu histórico de compras aparecerá aqui.",
+    "total": "Total",
+    "item_one": "artigo",
+    "item_other": "artigos",
+    "status_Delivered": "Entregue",
+    "status_Shipped": "Enviado",
+    "status_Processing": "Em andamento",
+    "status_Cancelled": "Cancelado"
+  },
+  "favorites": {
+    "title": "Favoritos",
+    "noFavorites": "Ainda sem favoritos",
+    "noFavoritesSubtitle": "Salve os produtos e lojas de que você gosta e eles aparecerão aqui.",
+    "browseMarketplace": "Explorar loja"
+  },
+  "impact": {
+    "title": "Impacto ambiental",
+    "yourGreenImpact": "Seu impacto verde",
+    "subtitle_other": "{{name}}, aqui está a mudança positiva que você gerou ao escolher a Ekoru.",
+    "memberSince": "desde {{date}}",
+    "ecoActions": "{{count}} ações eco",
+    "co2Total": "{{value}} kg de CO₂ economizados",
+    "ecoLevel": "Campeão Eco · Nível {{level}}",
+    "yourTotalImpact": "Seu impacto total",
+    "carbonSaved": "Carbono economizado",
+    "waterSaved": "Água economizada",
+    "wasteDiverted": "Resíduos evitados",
+    "co2Unit": "kg CO₂",
+    "waterUnit": "litros",
+    "wasteUnit": "kg",
+    "co2Sub": "= {{trees}} árvores/ano",
+    "waterSub": "= {{days}} dias de água potável",
+    "wasteSub": "do aterro",
+    "impactByActivity": "Impacto por atividade",
+    "tapToCompare": "Toque para comparar métricas",
+    "metricCO2": "CO₂",
+    "metricWater": "Água",
+    "metricWaste": "Resíduos",
+    "activity_purchases": "Compras",
+    "activity_selling": "Vendas",
+    "activity_exchanges": "Trocas",
+    "transactions_one": "{{count}} transação",
+    "transactions_other": "{{count}} transações",
+    "co2Trend": "Tendência de CO₂",
+    "kgSavedPerMonth": "Kg economizados por mês",
+    "lastSixMonths": "Últimos 6 meses",
+    "trendVsLastMonth": "+{{pct}}% vs. mês anterior",
+    "sustainableMaterials": "Materiais sustentáveis",
+    "acrossYourProducts": "Em todos os seus produtos",
+    "realWorldEquivalents": "Equivalências reais",
+    "equivTrees": "Árvores em CO₂",
+    "equivWaterDays": "Dias de água potável",
+    "equivWasteKg": "Kg de resíduos evitados",
+    "co2Saved": "CO₂ economizado",
+    "itemsRecycled": "Artigos reciclados",
+    "equivalentTrees": "Árvores equivalentes",
+    "realWorldEquivalences": "Equivalências do mundo real",
+    "co2EquivalenceText": "≈ {{km}} km não percorridos",
+    "waterEquivalenceText": "≈ {{showers}} banhos economizados",
+    "co2EquivalenceLabel": "Economia de CO₂",
+    "waterEquivalenceLabel": "Economia de água",
+    "howCalculated": "Como isso é calculado?",
+    "calculationExplanation": "Estimamos seu impacto ambiental com base nos produtos que você trocou, reciclou ou comprou de segunda mão pela Ekoru, em comparação com a compra de itens novos."
+  },
+  "community": {
+    "joinCommunity": "Participe da comunidade Ekoru",
+    "subtitle": "Participar é grátis. Ganhe pontos, acompanhe seu impacto e compre ou venda produtos ecológicos.",
+    "perk_points_title": "Pontos EKORU e recompensas",
+    "perk_points_desc": "Ganhe pontos a cada compra e troque-os por descontos.",
+    "perk_impact_title": "Impacto ambiental",
+    "perk_impact_desc": "Acompanhe o CO₂ que você economizou e as árvores plantadas pela Ekoru.",
+    "perk_badge_title": "Compre, venda e troque",
+    "perk_badge_desc": "Anuncie itens à venda, compre de segunda mão ou troque com outros membros.",
+    "perk_deals_title": "Lojas e serviços eco",
+    "perk_deals_desc": "Descubra lojas e serviços sustentáveis certificados perto de você.",
+    "perk_trees_title": "Blog e comunidade",
+    "perk_trees_desc": "Leia histórias inspiradoras e dicas, e conecte-se com uma comunidade eco que pensa como você.",
+    "createAccount": "Criar conta gratuita",
+    "signIn": "Entrar na minha conta"
+  },
+  "payouts": {
+    "title": "Recebimentos",
+    "businessOnly": "Os recebimentos são para contas de empresa. As vendas entre pessoas são pagas em dinheiro no encontro.",
+    "status": {
+      "connected": "Mercado Pago conectado",
+      "reconnect": "É preciso reconectar o Mercado Pago",
+      "disconnected": "Mercado Pago não conectado"
+    },
+    "account": "Conta nº {{id}}",
+    "explain": {
+      "connected": "Seus compradores já podem pagar você. O dinheiro vai direto para sua conta do Mercado Pago.",
+      "reconnect": "A autorização expirou ou foi revogada. Enquanto você não renová-la, ninguém poderá pagar você na EKORU.",
+      "disconnected": "Conecte sua conta do Mercado Pago para começar a vender. É grátis."
+    },
+    "commission": "Comissão da EKORU: {{percent}} de cada venda, descontada pelo Mercado Pago no pagamento.",
+    "connectOnWeb": "Conectar na web",
+    "manageOnWeb": "Gerenciar na web",
+    "webNote": "A conexão é feita no site da EKORU. Se for solicitado, entre com a mesma conta."
+  },
+  "bookings": {
+    "title": "Meus agendamentos",
+    "error": "Não foi possível atualizar o agendamento",
+    "tabs": {
+      "made": "Meus agendamentos",
+      "received": "Recebidos"
+    },
+    "empty": {
+      "made": "Você ainda não agendou serviços.",
+      "received": "Você ainda não recebeu agendamentos."
+    },
+    "unknownService": "Serviço",
+    "paidOnSite": "pago no local",
+    "client": "Cliente",
+    "notes": "Observações",
+    "cancelReason": "Motivo do cancelamento",
+    "status": {
+      "PENDING": "Pendente",
+      "CONFIRMED": "Confirmado",
+      "IN_PROGRESS": "Em andamento",
+      "COMPLETED": "Concluído",
+      "NO_SHOW": "Não compareceu",
+      "CANCELLED": "Cancelado"
+    },
+    "actions": {
+      "CONFIRMED": "Confirmar",
+      "IN_PROGRESS": "Iniciar",
+      "COMPLETED": "Concluir",
+      "NO_SHOW": "Não compareceu",
+      "CANCEL": "Cancelar"
+    },
+    "dialog": {
+      "back": "Voltar",
+      "yes": "Sim",
+      "cancelTitle": "Cancelar o agendamento?",
+      "cancelMessage": "A outra parte será avisada.",
+      "clientReason": "Cancelado pelo cliente",
+      "providerReason": "Cancelado pelo prestador",
+      "COMPLETEDTitle": "Marcar como concluído?",
+      "COMPLETEDMessage": "O cliente receberá seus eco-pontos.",
+      "NO_SHOWTitle": "O cliente não compareceu?",
+      "NO_SHOWMessage": "O agendamento será encerrado como não comparecimento."
+    },
+    "servicesProvided": "Serviços prestados"
+  },
+  "quotes": {
+    "title": "Meus orçamentos",
+    "received": "Orçamentos recebidos",
+    "error": "Não foi possível atualizar o orçamento",
+    "tabs": {
+      "sent": "Solicitados",
+      "received": "A responder"
+    },
+    "empty": {
+      "sent": "Peça um preço a um prestador e ele aparecerá aqui.",
+      "received": "Os pedidos para os seus serviços aparecerão aqui."
+    },
+    "status": {
+      "PENDING": "Pendente",
+      "ACCEPTED": "Aceito",
+      "DECLINED": "Recusado",
+      "COMPLETED": "Concluído",
+      "CANCELLED": "Cancelado",
+      "EXPIRED": "Expirado"
+    },
+    "paid": "Pago",
+    "paidOn": "Pago em {{date}}",
+    "quotedPrice": "Preço orçado",
+    "providerNotes": "Observações do prestador",
+    "clientNotes": "Observações do cliente",
+    "declineReason": "Motivo",
+    "awaitingProvider": "Aguardando o prestador enviar um preço.",
+    "accept": "Aceitar",
+    "decline": "Recusar",
+    "pay": "Pagar {{amount}}",
+    "payHint": "Você paga com Mercado Pago. O prestador é avisado quando o pagamento é confirmado.",
+    "respond": {
+      "price": "Preço (CLP)",
+      "duration": "Duração (minutos)",
+      "notes": "Condições e observações",
+      "notesPlaceholder": "O que o preço inclui, disponibilidade, condições…",
+      "submit": "Enviar orçamento"
+    }
+  },
+  "sales": {
+    "title": "Minhas vendas",
+    "moveError": "Não foi possível atualizar o envio",
+    "order": "Pedido #{{id}}",
+    "receivedOn": "Recebido em {{date}}",
+    "stage": {
+      "PENDING_PAYMENT": "Pagamento pendente",
+      "PREPARING": "A enviar",
+      "SHIPPED": "Enviado",
+      "DELIVERED": "Entregue",
+      "RETURNED": "Devolvido",
+      "CANCELED": "Cancelado"
+    },
+    "method": {
+      "DELIVERED_TO_HOME": "Entrega em domicílio",
+      "IN_HOUSE_PICKUP": "Retirada na loja",
+      "IN_MID_POINT_PICKUP": "Retirada no ponto de encontro",
+      "CARRIER": "Envio por transportadora"
+    },
+    "tracking": "Rastreamento",
+    "unavailableItem": "Produto não está mais disponível",
+    "viewDetails": "Ver comprador e endereço",
+    "hideDetails": "Ocultar detalhes",
+    "details": {
+      "email": "E-mail",
+      "phone": "Telefone",
+      "recipient": "Recebe",
+      "address": "Endereço",
+      "reference": "Referência"
+    },
+    "actions": {
+      "ship": "Marcar como enviado",
+      "deliver": "Marcar como entregue"
+    },
+    "ship": {
+      "description": "O comprador receberá um aviso. Se você enviou por transportadora, adicione a empresa e o código de rastreamento.",
+      "trackingLabel": "Rastreamento (opcional)",
+      "trackingPlaceholder": "Ex.: Correios AA123456789BR",
+      "confirm": "Confirmar envio"
+    },
+    "deliver": {
+      "title": "O pedido já foi entregue?",
+      "description": "Confirme só quando o comprador estiver com ele. Isso encerra a venda e avisa o comprador.",
+      "confirm": "Sim, foi entregue"
+    },
+    "cancel": "Cancelar",
+    "stats": {
+      "revenue": "Vendas do mês",
+      "paidOrders": "Pagamentos recebidos",
+      "toShip": "A enviar"
+    },
+    "filter": {
+      "toShip": "A enviar",
+      "shipped": "Enviadas",
+      "delivered": "Entregues",
+      "pending": "Pagamento pendente",
+      "canceled": "Canceladas",
+      "all": "Todas"
+    },
+    "empty": "Quando alguém comprar um dos seus produtos, o pedido aparecerá aqui.",
+    "emptyFiltered": "Nenhuma venda neste status.",
+    "error": "Não conseguimos carregar suas vendas. Deslize para baixo para tentar novamente.",
+    "showMore": "Ver mais"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "services": "Services",
+  "headerSubtitle": "Find sustainable services near you.",
+  "searchServices": "Search services...",
+  "browseCategories": "Browse categories",
+  "available": "available",
+  "subcategories": "Subcategories",
+  "featuredServices": "Featured Services",
+  "provider": "Provider",
+  "quotation": "Quotation",
+  "noServices": "No services yet",
+  "offerService": "Offer your eco service",
+  "serviceCategorySubtitle": "Explore services in this category.",
+  "serviceSubcategorySubtitle": "Services available in this subcategory.",
+  "products": "Services",
+  "results": "results",
+  "rows": "Rows",
+  "detail": {
+    "title": "Service",
+    "notFound": "This service is no longer available.",
+    "summary": {
+      "from": "From",
+      "perHour": "per hour",
+      "onQuotation": "By quotation",
+      "onQuotationHint": "The provider sends you a quote based on the job",
+      "noPrice": "Price on request",
+      "noReviews": "No reviews yet",
+      "available": "Available now",
+      "unavailable": "Not available right now",
+      "reviews_one": "{{count}} review",
+      "reviews_other": "{{count}} reviews"
+    },
+    "pricingTypes": {
+      "FIXED": "Fixed price",
+      "QUOTATION": "By quotation",
+      "HOURLY": "Hourly",
+      "PACKAGE": "Package"
+    },
+    "details": {
+      "title": "Service details",
+      "pricingType": "Pricing model",
+      "duration": "Estimated duration",
+      "remote": "Remote service",
+      "radius": "Service radius",
+      "radiusValue": "{{km}} km",
+      "locations": "Service areas",
+      "advanceBooking": "Advance booking",
+      "advanceBookingValue": "{{days}} days",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "actions": {
+      "book": "Book this service",
+      "ownListing": "This is your service — you cannot hire yourself.",
+      "requestQuote": "Request a quote",
+      "quotesUnavailable": "This service is priced by quote, and the provider doesn't take payments on EKORU yet. Meanwhile, message them."
+    },
+    "booking": {
+      "title": "Book this service",
+      "intro": "Choose when you need \"{{service}}\". The provider confirms the booking.",
+      "date": "Preferred date",
+      "timeSlot": "Preferred time (optional)",
+      "timeSlotPlaceholder": "e.g. 10:00 – 12:00",
+      "notes": "Notes for the provider (optional)",
+      "notesPlaceholder": "Anything they should know before arriving",
+      "disclaimer": "Nothing is charged on EKORU: you pay the provider directly, at the place of service.",
+      "submit": "Send booking request",
+      "cancel": "Cancel",
+      "sentTitle": "Booking requested",
+      "sentBody": "The provider will confirm shortly. You can follow it under Profile → Bookings.",
+      "errors": {
+        "missingDate": "Choose a date for the booking",
+        "failed": "We could not send the booking. Try again."
+      },
+      "datePlaceholder": "Choose a date",
+      "confirmDate": "Confirm",
+      "viewBookings": "See my bookings"
+    },
+    "quote": {
+      "title": "Request a quote",
+      "intro": "Describe what you need from «{{service}}» and the provider will reply with a price.",
+      "subject": "Subject",
+      "subjectPlaceholder": "e.g. Move a two-bedroom apartment",
+      "description": "What do you need?",
+      "descriptionPlaceholder": "Describe the job, the place and any deadline",
+      "notes": "Extra notes (optional)",
+      "notesPlaceholder": "Access, parking, preferred contact time…",
+      "disclaimer": "A quote request is not a commitment. You decide once the provider answers.",
+      "submit": "Send request",
+      "cancel": "Cancel",
+      "sentTitle": "Request sent",
+      "sentBody": "You will be notified when the provider replies. Follow it under Profile → My quotes.",
+      "viewQuotes": "View my quotes",
+      "errors": {
+        "incomplete": "Add a subject and describe what you need",
+        "failed": "We could not send the request. Try again."
+      }
+    }
+  }
+}

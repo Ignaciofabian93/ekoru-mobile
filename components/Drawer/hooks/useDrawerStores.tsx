@@ -1,4 +1,5 @@
 import { GET_STORES_CATALOG } from "@/graphql/stores/queries";
+import { apiLanguage } from "@/i18n/locale";
 import { useQuery } from "@apollo/client/react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -38,7 +39,7 @@ function mapCatalogToAccordion(items: StoreCatalogItem[]): L1Item[] {
 // always mounted in the layout tree even when hidden.
 export function useDrawerStores(enabled: boolean) {
   const { i18n } = useTranslation();
-  const language = (i18n.language?.toUpperCase() ?? "ES") as "ES" | "EN" | "FR";
+  const language = apiLanguage(i18n.language);
 
   const { data } = useQuery<{ getStoreCatalog: StoreCatalogItem[] }>(
     GET_STORES_CATALOG,

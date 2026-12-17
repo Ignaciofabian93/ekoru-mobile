@@ -7,6 +7,7 @@ import {
 import { CREATE_MEMBERSHIP_PAYMENT } from "@/graphql/subscription/mutations";
 import { MY_SUBSCRIPTION } from "@/graphql/subscription/queries";
 import useUserSettings from "@/hooks/useUserSettings";
+import { apiLanguage } from "@/i18n/locale";
 import { logger } from "@/lib/logger";
 import { showError, showSuccess } from "@/lib/toast";
 import useAuthStore, { useBusinessProfile, usePersonProfile } from "@/store/useAuthStore";
@@ -46,7 +47,7 @@ export default function useSubscription() {
   const [showDowngradeConfirm, setShowDowngradeConfirm] = useState(false);
   const [paying, setPaying] = useState(false);
 
-  const queryLanguage = storedLanguage?.toUpperCase();
+  const queryLanguage = apiLanguage(storedLanguage);
 
   const { data: personData, loading: personLoading } = useQuery<{
     personMemberships: PersonMembership[];

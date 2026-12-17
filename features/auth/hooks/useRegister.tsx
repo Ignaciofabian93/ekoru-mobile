@@ -2,6 +2,7 @@ import { REGISTER_BUSINESS, REGISTER_PERSON } from "@/graphql/auth/register";
 import { CURRENT_TERMS_VERSION } from "@/graphql/legal/terms";
 import useAppRouter from "@/hooks/useAppRouter";
 import useUserSettings from "@/hooks/useUserSettings";
+import { apiLanguage } from "@/i18n/locale";
 import { showError, showSuccess } from "@/lib/toast";
 import type { BusinessType, SellerType } from "@/types/enums";
 import { sanitizeEmail, sanitizeInput, sanitizeOnSubmit } from "@/utils/inputSanitize";
@@ -142,7 +143,7 @@ export default function useRegister() {
             password,
             acceptedTermsVersion,
           },
-          language: storedLanguage?.toUpperCase() || "ES",
+          language: apiLanguage(storedLanguage),
         },
       });
     } else {
@@ -159,7 +160,7 @@ export default function useRegister() {
             password,
             acceptedTermsVersion,
           },
-          language: storedLanguage?.toUpperCase() || "ES",
+          language: apiLanguage(storedLanguage),
         },
       });
     }

@@ -1,0 +1,16 @@
+{
+  "screenTitle": "Términos, Políticas y Condiciones",
+  "version": "Versión {{version}}, vigente desde el {{date}}",
+  "unavailable": "No pudimos cargar los Términos y Políticas.",
+  "retry": "Reintentar",
+  "gate": {
+    "title": "Actualizamos los Términos y Políticas",
+    "firstTitle": "Aceptá los Términos y Políticas",
+    "body": "Para seguir usando EKORU necesitamos que leas y aceptes la versión {{version}} de los Términos y Políticas.",
+    "summaryLabel": "Qué cambió",
+    "read": "Leer los Términos y Políticas",
+    "accept": "Los leí y los acepto",
+    "signOut": "Cerrar sesión",
+    "errorTitle": "No pudimos registrar tu aceptación"
+  }
+}

@@ -1,4 +1,5 @@
 import { REQUEST_PASSWORD_RESET } from "@/graphql/auth/profile";
+import { apiLanguage } from "@/i18n/locale";
 import { logger } from "@/lib/logger";
 import { showError } from "@/lib/toast";
 import { sanitizeEmail, sanitizeOnSubmit } from "@/utils/inputSanitize";
@@ -35,7 +36,7 @@ export default function useForgotPassword() {
       await requestReset({
         variables: {
           email: address,
-          language: (i18n.language || "es").slice(0, 2).toUpperCase(),
+          language: apiLanguage(i18n.language),
         },
       });
       setSent(true);

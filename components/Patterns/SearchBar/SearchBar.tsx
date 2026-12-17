@@ -69,7 +69,7 @@ export default function SearchBar() {
   );
 }
 
-const HEIGHT = 44;
+const HEIGHT = 40;
 const RADIUS = borderRadius.md;
 
 const styles = StyleSheet.create({
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   submitFill: {
     flex: 1,
-    paddingHorizontal: spacing[5],
+    paddingHorizontal: spacing[4],
     alignItems: "center",
     justifyContent: "center",
     borderTopRightRadius: RADIUS,

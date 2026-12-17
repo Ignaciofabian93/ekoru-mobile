@@ -1,6 +1,7 @@
 import { useQuery } from "@apollo/client/react";
 
 import { GET_STORE_SUB_CATEGORY_PRODUCTS_BY_SLUG } from "@/graphql/stores/queries";
+import { apiLanguage } from "@/i18n/locale";
 
 import type {
   PageInfo,
@@ -28,7 +29,7 @@ export default function useProductsByStoreSubCategory({
   }>(GET_STORE_SUB_CATEGORY_PRODUCTS_BY_SLUG, {
     variables: {
       slug,
-      language: language.toUpperCase(),
+      language: apiLanguage(language),
       page: fp.page,
       pageSize: fp.pageSize,
       filter: fp.filterInput,

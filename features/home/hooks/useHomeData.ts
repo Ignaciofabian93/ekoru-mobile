@@ -14,6 +14,7 @@ import {
 } from "@/graphql/home/queries";
 import { GET_COUNTIES_NEAR } from "@/graphql/location/queries";
 import { GET_STORE_PRODUCTS } from "@/graphql/stores/queries";
+import { apiLanguage } from "@/i18n/locale";
 import type { ExploreLocation } from "@/store/useExploreLocationStore";
 import type { Seller } from "@/types/user";
 
@@ -59,11 +60,6 @@ export function useNearbyMarketplaceProducts(countyIds: number[] | undefined, is
     variables: { pageSize: 12, filter: { countyIds, isExchangeable } },
     skip: !countyIds,
   });
-}
-
-/** GraphQL `Language` enum from the app language ("es" → "ES"). */
-function apiLanguage(language: string): string {
-  return language.slice(0, 2).toUpperCase();
 }
 
 /**

@@ -1,0 +1,39 @@
+{
+  "header": {
+    "title": "Impacto ambiental",
+    "subtitle": "Seu impacto ambiental com base nas suas compras"
+  },
+  "yourTotalImpact": "Seu impacto total",
+  "carbonSaved": "Carbono economizado",
+  "co2Unit": "kg CO₂",
+  "co2Sub": "= {{trees}} árvores/ano",
+  "waterSaved": "Água economizada",
+  "waterUnit": "litros",
+  "waterSub": "= {{days}} dias de água potável",
+  "wasteDiverted": "Resíduos evitados",
+  "wasteUnit": "kg",
+  "wasteSub": "do aterro",
+  "impact": {
+    "metricCO2": "CO₂",
+    "metricWater": "Água",
+    "metricWaste": "Resíduos",
+    "impactByActivity": "Impacto por atividade",
+    "tapToCompare": "Toque para comparar métricas",
+    "activity_purchases": "Compras",
+    "activity_selling": "Vendas",
+    "activity_exchanges": "Trocas",
+    "transactions_other": "{{count}} transações",
+    "co2Trend": "Tendência de CO₂ economizado",
+    "kgSavedPerMonth": "kg economizados / mês",
+    "lastSixMonths": "Últimos 6 meses",
+    "trendVsLastMonth": "+{{pct}}% vs. mês passado",
+    "sustainableMaterials": "Materiais sustentáveis",
+    "acrossYourProducts": "Nos seus produtos",
+    "realWorldEquivalents": "Equivalentes do mundo real",
+    "equivTrees": "árvores plantadas",
+    "equivWaterDays": "dias de água potável",
+    "equivWasteKg": "kg de resíduos evitados",
+    "howCalculated": "Como isso é calculado?",
+    "calculationExplanation": "Seu impacto é estimado com dados de análise de ciclo de vida para cada categoria de produto. Os valores representam a diferença entre comprar novo e comprar de segunda mão ou reciclado."
+  }
+}

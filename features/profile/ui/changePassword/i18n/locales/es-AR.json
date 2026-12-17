@@ -1,0 +1,25 @@
+{
+  "header": {
+    "title": "Cambiar contraseña",
+    "subtitle": "Mantené tu cuenta segura actualizando tu contraseña regularmente."
+  },
+  "hint": "Cultivá una contraseña fuerte — mezclá letras, números y símbolos para máxima seguridad.",
+  "strength_seed": "Semilla pequeña",
+  "strength_sprout": "Brote joven",
+  "strength_sapling": "Árbol pequeño",
+  "strength_tree": "¡Árbol majestuoso!",
+  "current": "Contraseña actual",
+  "new": "Nueva contraseña",
+  "confirm": "Confirmar nueva contraseña",
+  "currentPlaceholder": "Ingresá tu contraseña actual",
+  "newPlaceholder": "Ingresá la nueva contraseña",
+  "confirmPlaceholder": "Confirmá la nueva contraseña",
+  "update": "Actualizar contraseña",
+  "confirmPasswordError": "Las contraseñas no coinciden",
+  "savedTitle": "Configuración guardada",
+  "successMessage": "Contraseña actualizada correctamente.",
+  "errorTitle": "No se pudo guardar la configuración",
+  "errorMessage": "No se pudo actualizar la contraseña. Verificá tu contraseña actual e intentalo de nuevo.",
+  "error_fillFields": "Por favor completá todos los campos",
+  "error_passwordMismatch": "Las contraseñas nuevas no coinciden"
+}

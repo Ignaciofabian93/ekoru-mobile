@@ -8,8 +8,8 @@ jest.mock("@/i18n", () => ({
   __esModule: true,
   default: {
     use: () => ({ init: jest.fn() }),
-    addResourceBundle: jest.fn(),
   },
+  registerTranslations: jest.fn(),
 }));
 
 // Mock toast helpers

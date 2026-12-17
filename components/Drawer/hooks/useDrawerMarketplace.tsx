@@ -1,4 +1,5 @@
 import { GET_MARKETPLACE_CATALOG } from "@/graphql/marketplace/queries";
+import { apiLanguage } from "@/i18n/locale";
 import { useQuery } from "@apollo/client/react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -50,7 +51,7 @@ function mapCatalogToAccordion(items: CatalogItem[]): L1Item[] {
 // always mounted in the layout tree even when hidden.
 export function useDrawerMarketplace(enabled: boolean) {
   const { i18n } = useTranslation();
-  const language = (i18n.language?.toUpperCase() ?? "ES") as "ES" | "EN" | "FR";
+  const language = apiLanguage(i18n.language);
 
   const { data } = useQuery<{ getMarketplaceCatalog: CatalogItem[] }>(GET_MARKETPLACE_CATALOG, {
     variables: { language },

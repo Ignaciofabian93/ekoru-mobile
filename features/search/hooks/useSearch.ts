@@ -2,6 +2,7 @@ import { useQuery } from "@apollo/client/react";
 import { useEffect, useState } from "react";
 
 import { SEARCH } from "@/graphql/search/queries";
+import { apiLanguage } from "@/i18n/locale";
 
 import { SEARCH_PAGE_SIZE, type SearchResponse } from "../types";
 
@@ -39,7 +40,7 @@ export default function useSearch(query: string, language: string) {
   }>(SEARCH, {
     variables: {
       input: { query: trimmed, page, pageSize: SEARCH_PAGE_SIZE },
-      language: language.toUpperCase(),
+      language: apiLanguage(language),
       country: COUNTRY,
     },
     skip: trimmed.length === 0,

@@ -1,6 +1,7 @@
 import { Login } from "@/api/auth/login";
 import { UPDATE_PASSWORD } from "@/graphql/auth/profile";
 import useUserSettings from "@/hooks/useUserSettings";
+import { apiLanguage } from "@/i18n/locale";
 import { showError, showSuccess } from "@/lib/toast";
 import useAuthStore from "@/store/useAuthStore";
 import { useMutation } from "@apollo/client/react";
@@ -38,7 +39,7 @@ export default function useChangePassword() {
         variables: {
           currentPassword,
           newPassword,
-          language: storedLanguage?.toUpperCase() ?? "ES",
+          language: apiLanguage(storedLanguage),
         },
       });
     } catch (e) {

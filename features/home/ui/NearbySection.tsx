@@ -30,11 +30,6 @@ import {
 import { NAMESPACE } from "../i18n";
 import { PRODUCT_CARD_WIDTH } from "./MarketplaceHighlight";
 
-/**
- * "Near you" (web `NearbySection`): marketplace items, stores, store products
- * and service providers from the comunas within the chosen radius of where
- * the user explores. Without a location it asks for the user's position.
- */
 export default function NearbySection() {
   const { t, i18n } = useTranslation(NAMESPACE);
   const { t: tNav } = useTranslation(NAVIGATION_NAMESPACE);
@@ -46,8 +41,6 @@ export default function NearbySection() {
   const nearby = useNearbyCounties(location, radius, i18n.language);
   const [refreshError, setRefreshError] = useState<string | null>(null);
 
-  // Nothing until the stored location is read, so a returning user never sees
-  // the prompt flash before their rails.
   if (!isHydrated) return null;
 
   if (!location) {
@@ -114,13 +107,7 @@ export default function NearbySection() {
 }
 
 /** Asks for the user's position. */
-function NearbyPrompt({
-  status,
-  onDetect,
-}: {
-  status: ComunaDetectionStatus;
-  onDetect: () => void;
-}) {
+function NearbyPrompt({ status, onDetect }: { status: ComunaDetectionStatus; onDetect: () => void }) {
   const { t } = useTranslation(NAMESPACE);
   const { t: tNav } = useTranslation(NAVIGATION_NAMESPACE);
   const message = status === "detected" ? "" : locationStatusMessage(status, tNav);
@@ -332,7 +319,8 @@ const styles = StyleSheet.create({
     gap: spacing[6],
   },
   header: {
-    gap: spacing[2],
+    marginHorizontal: spacing[2],
+    gap: spacing[1],
   },
   link: {
     fontFamily: fontFamily.semibold,

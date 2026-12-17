@@ -5,7 +5,7 @@ jest.mock("@/lib/storage", () => ({
   storageGet: (key: string) => mockStorage.get(key) ?? null,
   storageSet: (key: string, value: unknown) => mockStorage.set(key, value),
 }));
-jest.mock("@/lib/locale", () => ({ appLanguage: "es" }));
+jest.mock("@/lib/locale", () => ({ appLanguage: "es-CL" }));
 jest.mock("@/lib/logger", () => ({ logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn() } }));
 jest.mock("@/config/environment", () => ({ ENVIRONMENT: "staging" }));
 jest.mock("expo-application", () => ({ nativeApplicationVersion: "1.4.0", nativeBuildVersion: "57" }));
@@ -19,15 +19,15 @@ jest.mock("expo-device", () => {
 });
 
 let mockLocales = [
-  { languageTag: "es-MX", languageCode: "es" },
-  { languageTag: "en-US", languageCode: "en" },
+  { languageTag: "es-MX" },
+  { languageTag: "en-US" },
 ];
 jest.mock("expo-localization", () => ({
   getLocales: () => mockLocales,
   getCalendars: () => [{ timeZone: "America/Santiago" }],
 }));
 
-let mockLanguage = "es";
+let mockLanguage = "es-CL";
 jest.mock("i18next", () => ({
   __esModule: true,
   default: {
@@ -85,10 +85,10 @@ function load() {
 beforeEach(() => {
   mockStorage.clear();
   mockLocales = [
-    { languageTag: "es-MX", languageCode: "es" },
-    { languageTag: "en-US", languageCode: "en" },
+    { languageTag: "es-MX" },
+    { languageTag: "en-US" },
   ];
-  mockLanguage = "es";
+  mockLanguage = "es-CL";
   mockToken = null;
   mockAuthBroken = false;
   mockConfirmed = null;
@@ -97,29 +97,23 @@ beforeEach(() => {
 });
 
 describe("buildAcceptLanguage", () => {
-  it("puts the app's language first, in the phone's own variant of it", () => {
+  it("puts the locale on screen first, then its language, then the phone's own", () => {
     const { buildAcceptLanguage } = load();
-    expect(buildAcceptLanguage("es", mockLocales, "CL")).toBe("es-MX,es;q=0.9,en-US;q=0.8");
+    expect(buildAcceptLanguage("es-CL", mockLocales)).toBe("es-CL,es;q=0.9,es-MX;q=0.8,en-US;q=0.7");
+    expect(buildAcceptLanguage("fr-CA", mockLocales)).toBe("fr-CA,fr;q=0.9,es-MX;q=0.8,en-US;q=0.7");
   });
 
-  it("uses the confirmed country when the phone has no variant of the language", () => {
+  it("needs nothing from the phone", () => {
     const { buildAcceptLanguage } = load();
-    expect(buildAcceptLanguage("fr", mockLocales, "CA")).toBe(
-      "fr-CA,fr;q=0.9,es-MX;q=0.8,en-US;q=0.7",
-    );
-  });
-
-  it("falls back to the bare language", () => {
-    const { buildAcceptLanguage } = load();
-    expect(buildAcceptLanguage("es", [], null)).toBe("es");
+    expect(buildAcceptLanguage("es-AR", [])).toBe("es-AR,es;q=0.9");
   });
 
   it("drops repeats and malformed tags, and keeps five", () => {
     const { buildAcceptLanguage } = load();
     const locales = ["en-US", "EN-us", "not a tag;", "de-DE", "it-IT", "pt-BR", "ja-JP"].map(
-      (languageTag) => ({ languageTag, languageCode: languageTag.slice(0, 2).toLowerCase() }),
+      (languageTag) => ({ languageTag }),
     );
-    expect(buildAcceptLanguage("en", locales, null)).toBe(
+    expect(buildAcceptLanguage("en-US", locales)).toBe(
       "en-US,en;q=0.9,de-DE;q=0.8,it-IT;q=0.7,pt-BR;q=0.6",
     );
   });
@@ -133,7 +127,7 @@ describe("toHeaders", () => {
     auth: "guest",
     app: { name: "ekoru-mobile", version: "1.4.0", build: "57", environment: "production" },
     device: { platform: "android", osVersion: "14", model: "Google Pixel 8" },
-    locale: { language: "es", acceptLanguage: "es-CL,es;q=0.9", timeZone: "America/Santiago" },
+    locale: { language: "es-CL", acceptLanguage: "es-CL,es;q=0.9", timeZone: "America/Santiago" },
     country: "CL",
   };
 
@@ -197,9 +191,9 @@ describe("getClientContext", () => {
   it("follows a language change in Settings", () => {
     const { getClientContext } = load();
     mockConfirmed = { isoCode: "CA" };
-    mockLanguage = "fr";
+    mockLanguage = "fr-CA";
     expect(getClientContext().locale).toEqual({
-      language: "fr",
+      language: "fr-CA",
       acceptLanguage: "fr-CA,fr;q=0.9,es-MX;q=0.8,en-US;q=0.7",
       timeZone: "America/Santiago",
     });
@@ -270,12 +264,12 @@ describe("getClientContext", () => {
 
   it("re-reads the phone's languages on return", () => {
     const { getClientContext, appState } = load();
-    expect(getClientContext().locale.acceptLanguage).toBe("es-MX,es;q=0.9,en-US;q=0.8");
+    expect(getClientContext().locale.acceptLanguage).toBe("es-CL,es;q=0.9,es-MX;q=0.8,en-US;q=0.7");
 
-    mockLocales = [{ languageTag: "es-AR", languageCode: "es" }];
+    mockLocales = [{ languageTag: "es-AR" }];
     appState("background");
     appState("active");
-    expect(getClientContext().locale.acceptLanguage).toBe("es-AR,es;q=0.9");
+    expect(getClientContext().locale.acceptLanguage).toBe("es-CL,es;q=0.9,es-AR;q=0.8");
   });
 });
 

@@ -1,0 +1,25 @@
+{
+  "header": {
+    "title": "Alterar senha",
+    "subtitle": "Mantenha sua conta segura atualizando sua senha regularmente."
+  },
+  "hint": "Cultive uma senha forte — misture letras, números e símbolos para máxima segurança.",
+  "strength_seed": "Sementinha",
+  "strength_sprout": "Broto jovem",
+  "strength_sapling": "Árvore jovem",
+  "strength_tree": "Árvore majestosa!",
+  "current": "Senha atual",
+  "new": "Nova senha",
+  "confirm": "Confirmar nova senha",
+  "currentPlaceholder": "Digite sua senha atual",
+  "newPlaceholder": "Digite a nova senha",
+  "confirmPlaceholder": "Confirme a nova senha",
+  "update": "Atualizar senha",
+  "confirmPasswordError": "As senhas não coincidem",
+  "savedTitle": "Configurações salvas",
+  "successMessage": "Senha atualizada com sucesso.",
+  "errorTitle": "Não foi possível salvar as configurações",
+  "errorMessage": "Não foi possível atualizar a senha. Verifique sua senha atual e tente novamente.",
+  "error_fillFields": "Preencha todos os campos",
+  "error_passwordMismatch": "As novas senhas não coincidem"
+}

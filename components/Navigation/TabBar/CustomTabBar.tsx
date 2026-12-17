@@ -1,3 +1,6 @@
+import { Text } from "@/components/Primitives/Text/Text";
+import { animation, borderRadius, colors, fontFamily, fontSize } from "@/design/tokens";
+import { useIsAuthenticated } from "@/store/useAuthStore";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { useRouter } from "expo-router";
 import React, { useEffect } from "react";
@@ -7,17 +10,18 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
+  withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-import { borderRadius, colors, fontFamily, fontSize } from "@/design/tokens";
-import { useIsAuthenticated } from "@/store/useAuthStore";
+import PublishTabButton from "./PublishTabButton";
 
 // Tabs that immediately redirect guests to auth (no landing screen shown)
-const PROTECTED_TABS = ["publish", "notifications"];
+const PROTECTED_TABS = ["publish"];
+// Drawn as a raised button instead of a plain tab
+const FEATURED_TAB = "publish";
 
 // The active tab sits on the same cyan wash as the header's active section pill.
-const INDICATOR_WIDTH = 58;
+const INDICATOR_MAX_WIDTH = 58;
 const INDICATOR_HEIGHT = 50;
 const SPRING_CONFIG = {
   damping: 18,
@@ -30,31 +34,47 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
   const isAuthenticated = useIsAuthenticated();
   const insets = useSafeAreaInsets();
 
-  const tabCount = state.routes.length;
+  // `href: null` in the tab layout hides a route from the bar.
+  const routes = state.routes.filter(
+    (route) => StyleSheet.flatten(descriptors[route.key].options.tabBarItemStyle)?.display !== "none",
+  );
+  const activeKey = state.routes[state.index].key;
+  const activeSlot = routes.findIndex((route) => route.key === activeKey);
+  // The raised button marks itself as active, and a hidden route has no slot.
+  const showIndicator = activeSlot >= 0 && routes[activeSlot].name !== FEATURED_TAB;
+
   const screenWidth = Dimensions.get("window").width;
   const horizontalPadding = 8;
-  const tabWidth = (screenWidth - horizontalPadding * 2) / tabCount;
+  const tabWidth = (screenWidth - horizontalPadding * 2) / routes.length;
 
-  const translateX = useSharedValue(state.index * tabWidth + (tabWidth - INDICATOR_WIDTH) / 2);
+  // Narrow phones have less room per slot than the full-size indicator.
+  const indicatorWidth = Math.min(INDICATOR_MAX_WIDTH, tabWidth - 4);
+  const indicatorX = Math.max(activeSlot, 0) * tabWidth + (tabWidth - indicatorWidth) / 2;
+  const translateX = useSharedValue(indicatorX);
 
   useEffect(() => {
-    translateX.value = withSpring(state.index * tabWidth + (tabWidth - INDICATOR_WIDTH) / 2, SPRING_CONFIG);
+    translateX.value = withSpring(indicatorX, SPRING_CONFIG);
     return () => cancelAnimation(translateX);
-  }, [state.index, tabWidth, translateX]);
+  }, [indicatorX, translateX]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
+    opacity: withTiming(showIndicator ? 1 : 0, { duration: animation.durationFast }),
     transform: [{ translateX: translateX.value }],
   }));
 
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom + 10 }]}>
-      <Animated.View style={[styles.indicator, { left: horizontalPadding }, indicatorStyle]} />
+      <Animated.View
+        style={[styles.indicator, { left: horizontalPadding, width: indicatorWidth }, indicatorStyle]}
+      />
 
-      {state.routes.map((route, index) => {
+      {routes.map((route) => {
         const { options } = descriptors[route.key];
         const label =
           typeof options.tabBarLabel === "string" ? options.tabBarLabel : (options.title ?? route.name);
-        const isFocused = state.index === index;
+        const isFocused = route.key === activeKey;
+        const accessibilityLabel = options.tabBarAccessibilityLabel ?? label;
+        const badge = options.tabBarBadge;
         const color = isFocused ? colors.navActiveText : colors.foregroundSecondary;
         const isProtected = PROTECTED_TABS.includes(route.name);
 
@@ -83,6 +103,20 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
           });
         };
 
+        if (route.name === FEATURED_TAB) {
+          return (
+            <PublishTabButton
+              key={route.key}
+              label={label}
+              accessibilityLabel={accessibilityLabel}
+              isFocused={isFocused}
+              icon={options.tabBarIcon}
+              onPress={onPress}
+              onLongPress={onLongPress}
+            />
+          );
+        }
+
         return (
           <Pressable
             key={route.key}
@@ -90,10 +124,25 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
             onLongPress={onLongPress}
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
-            accessibilityLabel={label}
+            accessibilityLabel={accessibilityLabel}
             style={styles.tabItem}
           >
-            {options.tabBarIcon?.({ focused: isFocused, color, size: 24 })}
+            <View>
+              {options.tabBarIcon?.({ focused: isFocused, color, size: 24 })}
+              {badge !== undefined && (
+                <View style={styles.badge}>
+                  <Text
+                    size="xs"
+                    weight="bold"
+                    color="white"
+                    allowFontScaling={false}
+                    style={styles.badgeText}
+                  >
+                    {typeof badge === "number" && badge > 99 ? "99+" : String(badge)}
+                  </Text>
+                </View>
+              )}
+            </View>
             <Animated.Text
               style={[styles.label, { color, fontFamily: isFocused ? fontFamily.bold : fontFamily.medium }]}
               numberOfLines={1}
@@ -124,10 +173,9 @@ const styles = StyleSheet.create({
   indicator: {
     position: "absolute",
     top: 6,
-    width: INDICATOR_WIDTH,
     height: INDICATOR_HEIGHT,
     borderRadius: borderRadius.md,
-    backgroundColor: colors.navActiveBg,
+    backgroundColor: colors.surfaceActive,
   },
   tabItem: {
     flex: 1,
@@ -139,5 +187,20 @@ const styles = StyleSheet.create({
   label: {
     fontSize: fontSize.xs,
     marginTop: 2,
+  },
+  badge: {
+    position: "absolute",
+    top: -6,
+    left: 14,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: borderRadius.full,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.secondaryDark,
+  },
+  badgeText: {
+    lineHeight: 14,
   },
 });

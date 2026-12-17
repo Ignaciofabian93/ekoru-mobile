@@ -1,8 +1,7 @@
 import { Text } from "@/components/Primitives/Text/Text";
 import { borderRadius, colors, fontFamily, fontSize, spacing } from "@/design/tokens";
-import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
-import { Pressable, StyleSheet, Text as RNText, View } from "react-native";
+import { Pressable, Text as RNText, StyleSheet, View } from "react-native";
 
 export interface RadiusPickerProps<T extends number> {
   /** The distances on offer, in the order shown. */
@@ -15,10 +14,6 @@ export interface RadiusPickerProps<T extends number> {
   formatOption: (value: T) => string;
 }
 
-/**
- * How far a search reaches, as a row of chips — the web app's `RadiusPicker`:
- * the chosen distance in the primary gradient, the others outlined white.
- */
 export function RadiusPicker<T extends number>({
   options,
   value,
@@ -28,7 +23,7 @@ export function RadiusPicker<T extends number>({
 }: RadiusPickerProps<T>) {
   return (
     <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={label}>
-      <Text size="sm" color="secondary" style={styles.label} importantForAccessibility="no">
+      <Text size="base" color="default" style={styles.label} importantForAccessibility="no">
         {label}
       </Text>
       {options.map((option) => {
@@ -42,14 +37,6 @@ export function RadiusPicker<T extends number>({
             hitSlop={4}
             style={[styles.chip, checked ? styles.chipChecked : styles.chipIdle]}
           >
-            {checked && (
-              <LinearGradient
-                colors={[colors.primaryDark, colors.primary, colors.primaryLight]}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 0.5 }}
-                style={[StyleSheet.absoluteFill, styles.chipFill]}
-              />
-            )}
             <RNText style={[styles.chipText, checked && styles.chipTextChecked]}>
               {formatOption(option)}
             </RNText>
@@ -66,9 +53,10 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     alignItems: "center",
     gap: spacing[2],
+    marginTop: spacing[2],
   },
   label: {
-    marginRight: spacing[1],
+    marginRight: spacing[2],
   },
   chip: {
     paddingHorizontal: spacing[3],
@@ -83,9 +71,9 @@ const styles = StyleSheet.create({
   },
   chipChecked: {
     borderColor: colors.primary,
+    color: colors.onPrimary,
+    backgroundColor: colors.natureSageDark,
   },
-  // The gradient carries the radius itself: Android doesn't reliably clip
-  // children to it through overflow: hidden.
   chipFill: {
     borderRadius: borderRadius.full,
   },

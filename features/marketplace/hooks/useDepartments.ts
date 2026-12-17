@@ -1,15 +1,11 @@
 import { GET_DEPARTMENTS } from "@/graphql/marketplace/queries";
 import i18n from "@/i18n";
+import { apiLanguage } from "@/i18n/locale";
 import { useQuery } from "@apollo/client/react";
 import type { Department } from "../types";
 
-// Map i18n locale code to the GraphQL Language enum value
-function toGqlLanguage(lang: string): string {
-  return (lang ?? "es").toUpperCase();
-}
-
 export default function useDepartments() {
-  const language = toGqlLanguage(i18n.language);
+  const language = apiLanguage(i18n.language);
 
   const { data, loading, error, refetch } = useQuery<{
     getDepartments: Department[];

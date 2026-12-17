@@ -1,0 +1,25 @@
+{
+  "header": {
+    "title": "Change Password",
+    "subtitle": "Keep your account secure by updating your password regularly."
+  },
+  "hint": "Grow a strong password — mix letters, numbers, and symbols to reach full strength.",
+  "strength_seed": "Tiny seed",
+  "strength_sprout": "Young sprout",
+  "strength_sapling": "Growing sapling",
+  "strength_tree": "Mighty tree!",
+  "current": "Current Password",
+  "new": "New Password",
+  "confirm": "Confirm New Password",
+  "currentPlaceholder": "Enter current password",
+  "newPlaceholder": "Enter new password",
+  "confirmPlaceholder": "Confirm new password",
+  "update": "Update Password",
+  "confirmPasswordError": "Passwords do not match",
+  "savedTitle": "Settings Saved",
+  "successMessage": "Password updated successfully.",
+  "errorTitle": "Could not save settings",
+  "errorMessage": "Could not update password. Please check your current password and try again.",
+  "error_fillFields": "Please fill in all fields",
+  "error_passwordMismatch": "New passwords do not match"
+}

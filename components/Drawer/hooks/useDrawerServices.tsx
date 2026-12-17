@@ -2,6 +2,7 @@ import { useQuery } from "@apollo/client/react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { GET_SERVICES_CATALOG } from "@/graphql/services/queries";
+import { apiLanguage } from "@/i18n/locale";
 
 type ServiceSubCategoryItem = {
   id: number;
@@ -35,7 +36,7 @@ function mapCatalogToAccordion(items: ServiceCatalogItem[]): L1Item[] {
 // `enabled` should be false until the drawer has been opened at least once.
 export function useDrawerServices(enabled: boolean) {
   const { i18n } = useTranslation();
-  const language = (i18n.language?.toUpperCase() ?? "ES") as "ES" | "EN" | "FR";
+  const language = apiLanguage(i18n.language);
 
   const { data } = useQuery<{ getServiceCatalog: ServiceCatalogItem[] }>(
     GET_SERVICES_CATALOG,

@@ -8,8 +8,8 @@ import {
 } from "@/features/marketplace/ui/layout/Container";
 import useStoreCatalog from "@/features/stores/hooks/useStoreCatalog";
 import { NAMESPACE } from "@/features/stores/i18n";
-import type { Language } from "@/features/stores/types";
 import StoreCategoryList from "@/features/stores/ui/StoreCategoryList";
+import { apiLanguage } from "@/i18n/locale";
 import { Leaf } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -19,7 +19,7 @@ const wallpaperImage = require("@/assets/images/wallpaper-2.jpg");
 export default function StoresScreen() {
   const { t, i18n } = useTranslation(NAMESPACE);
   const { categories, loading } = useStoreCatalog(
-    i18n.language.toUpperCase() as Language,
+    apiLanguage(i18n.language),
   );
 
   return (

@@ -3,8 +3,8 @@ import { Title } from "@/components/Primitives/Title/Title";
 import { colors } from "@/design/tokens";
 import useCommunityCatalog from "@/features/community/hooks/useCommunityCatalog";
 import { NAMESPACE } from "@/features/community/i18n";
-import type { Language } from "@/features/community/types";
 import CommunityList from "@/features/community/ui/CommunityList";
+import { apiLanguage } from "@/i18n/locale";
 import { router, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
@@ -12,7 +12,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 export default function Community() {
   const { t, i18n } = useTranslation(NAMESPACE);
   const { categories, loading } = useCommunityCatalog(
-    i18n.language.toUpperCase() as Language,
+    apiLanguage(i18n.language),
   );
 
   const items = categories.map((c) => ({

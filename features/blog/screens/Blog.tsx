@@ -2,8 +2,8 @@ import { Text } from "@/components/Primitives/Text/Text";
 import { colors } from "@/design/tokens";
 import useBlogCatalog from "@/features/blog/hooks/useBlogCatalog";
 import { NAMESPACE } from "@/features/blog/i18n";
-import type { Language } from "@/features/blog/types";
 import BlogCategoryList from "@/features/blog/ui/BlogCategoryList";
+import { apiLanguage } from "@/i18n/locale";
 import { Search } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
@@ -11,7 +11,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 export default function Blog() {
   const { t, i18n } = useTranslation(NAMESPACE);
   const { categories, loading } = useBlogCatalog(
-    i18n.language.toUpperCase() as Language,
+    apiLanguage(i18n.language),
   );
 
   return (

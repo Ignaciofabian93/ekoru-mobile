@@ -1,0 +1,27 @@
+{
+  "header": {
+    "title": "Histórico de pedidos",
+    "subtitle": "Consulte e acompanhe o status das suas compras"
+  },
+  "order": "Pedido #{{id}}",
+  "total": "Total",
+  "item_one": "{{count}} artigo",
+  "item_other": "{{count}} artigos",
+  "moreItems": "e mais {{count}}",
+  "tracking": "Rastreamento",
+  "stage": {
+    "PENDING_PAYMENT": "Pagamento pendente",
+    "PREPARING": "Em preparação",
+    "SHIPPED": "Enviado",
+    "DELIVERED": "Entregue",
+    "RETURNED": "Devolvido",
+    "CANCELED": "Cancelado"
+  },
+  "empty": {
+    "title": "Ainda sem pedidos",
+    "subtitle": "Seu histórico de compras aparecerá aqui."
+  },
+  "error": "Não conseguimos carregar seus pedidos. Deslize para baixo para tentar novamente.",
+  "pay": "Pagar {{amount}}",
+  "payHint": "Você paga com Mercado Pago. Se não for pago em uma hora, o pedido é cancelado."
+}

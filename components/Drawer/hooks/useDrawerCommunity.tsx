@@ -2,6 +2,7 @@ import { useQuery } from "@apollo/client/react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { GET_COMMUNITY_CATALOG } from "@/graphql/community/queries";
+import { apiLanguage } from "@/i18n/locale";
 
 // Mirrors GET_COMMUNITY_CATALOG: the community catalog names its fields
 // `category` / `subcategories` / `subcategory`, unlike the other catalogs.
@@ -37,7 +38,7 @@ function mapCatalogToAccordion(items: CommunityCatalogItem[]): L1Item[] {
 // `enabled` should be false until the drawer has been opened at least once.
 export function useDrawerCommunity(enabled: boolean) {
   const { i18n } = useTranslation();
-  const language = (i18n.language?.toUpperCase() ?? "ES") as "ES" | "EN" | "FR";
+  const language = apiLanguage(i18n.language);
 
   const { data } = useQuery<{ getCommunityCatalog: CommunityCatalogItem[] }>(
     GET_COMMUNITY_CATALOG,

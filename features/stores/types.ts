@@ -2,7 +2,8 @@ import type { StoreProductMaterialComposition } from "@/types/product";
 import type { EnvironmentalImpact } from "@/features/marketplace/types";
 import type { Seller } from "@/types/user";
 
-export type Language = "ES" | "EN" | "FR";
+/** GraphQL `Language` enum value. */
+export type { ApiLanguage as Language } from "@/i18n/locale";
 
 // ─── Store catalog (getStoreCatalog) ──────────────────────────────────
 export interface StoreCatalogSubItem {

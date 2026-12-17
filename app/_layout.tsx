@@ -123,6 +123,7 @@ function RootLayoutNav() {
           <Stack.Screen name="(publish)" options={{ headerShown: false }} />
           <Stack.Screen name="(deals)" options={{ headerShown: false }} />
           <Stack.Screen name="(search)" options={{ headerShown: false }} />
+          <Stack.Screen name="(cart)" options={{ headerShown: false }} />
           <Stack.Screen name="product" options={{ headerShown: false }} />
           {/* These bring their own SectionHeader stack; without an entry here the
               root stack adds its default header on top of it. */}

@@ -1,0 +1,32 @@
+{
+  "title": "Fale conosco",
+  "subtitle": "Adoraríamos saber de você. Preencha o formulário e responderemos o mais rápido possível.",
+  "form": {
+    "name": "Nome completo",
+    "namePlaceholder": "Seu nome",
+    "email": "E-mail",
+    "emailPlaceholder": "seu@email.com",
+    "emailError": "Digite um endereço de e-mail válido",
+    "subject": "Assunto",
+    "subjectPlaceholder": "Como podemos ajudar?",
+    "message": "Mensagem",
+    "messagePlaceholder": "Conte mais sobre sua dúvida ou preocupação...",
+    "submit": "Enviar mensagem",
+    "submitting": "Enviando...",
+    "fieldsRequired": "Preencha todos os campos obrigatórios",
+    "emailInvalid": "Digite um endereço de e-mail válido"
+  },
+  "info": {
+    "title": "Outras formas de falar com a gente",
+    "email": "contacto@ekoru.cl",
+    "responseTime": "Geralmente respondemos em até 24 horas"
+  },
+  "success": {
+    "title": "Mensagem enviada!",
+    "message": "Obrigado por entrar em contato. Falaremos com você em breve."
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "message": "Não conseguimos enviar sua mensagem. Tente novamente ou escreva diretamente para nós."
+  }
+}

@@ -1,49 +1,42 @@
 import { getLocales } from "expo-localization";
 
-import {
-  DEFAULT_LANGUAGE,
-  LANGUAGE_STORAGE_KEY,
-  SUPPORTED_LANGUAGES,
-  type SupportedLanguage,
-} from "@/constants/settings";
+import { LANGUAGE_STORAGE_KEY, type SupportedLanguage } from "@/constants/settings";
+import { negotiateLocale, resolveLocale } from "@/i18n/locale";
 import { storageGet, storageSet } from "@/lib/storage";
 
 /**
- * Resolves the app language on startup:
+ * Resolves the app locale on startup:
  *
- *  1. Read any previously stored language from MMKV (user may have changed it later).
- *  2. If none, detect the device locale via expo-localization.
- *  3. If the device locale is not in the supported set, fall back to DEFAULT_LANGUAGE.
- *  4. Persist the resolved language to MMKV so it's available synchronously on
- *     every subsequent access (e.g. for API headers, analytics, etc.).
+ *  1. A locale stored in MMKV wins: it was picked in Settings, or detected on
+ *     an earlier launch. Versions before regional locales stored a bare
+ *     language ("es"), which becomes the phone's regional variant of it.
+ *  2. Otherwise the phone's languages decide, and its region picks the variant
+ *     (see `negotiateLocale`).
+ *  3. The result is persisted, so later reads (API headers, queries) get it
+ *     synchronously.
  *
- * This function is synchronous and runs at module-load time — before the first
- * React render — so the splash screen is still visible when it executes.
+ * This is synchronous and runs at module-load time — before the first React
+ * render — so the splash screen is still visible when it executes.
  * No flicker, no async wait.
  */
 function resolveLanguage(): SupportedLanguage {
-  // 1. Respect a previously stored preference (e.g. manual language switch)
-  const storedLanguage = storageGet<SupportedLanguage>(LANGUAGE_STORAGE_KEY);
-  if (storedLanguage && (SUPPORTED_LANGUAGES as readonly string[]).includes(storedLanguage)) {
-    return storedLanguage;
-  }
+  const deviceLocales = getLocales();
+  const country = deviceLocales[0]?.regionCode;
 
-  // 2. Detect device locale — getLocales() is synchronous
-  const deviceCode = getLocales()[0]?.languageCode ?? "";
+  const stored = storageGet<string>(LANGUAGE_STORAGE_KEY);
+  const resolved =
+    (typeof stored === "string" ? resolveLocale(stored, country) : null) ??
+    negotiateLocale(
+      deviceLocales.map((locale) => locale.languageTag),
+      country,
+    );
 
-  // 3. Validate against supported set; default to "es" if not found
-  const resolved = (SUPPORTED_LANGUAGES as readonly string[]).includes(deviceCode)
-    ? (deviceCode as SupportedLanguage)
-    : DEFAULT_LANGUAGE;
-
-  // 4. Persist — MMKV write is synchronous, no await needed
-  storageSet(LANGUAGE_STORAGE_KEY, resolved);
-
+  if (resolved !== stored) storageSet(LANGUAGE_STORAGE_KEY, resolved);
   return resolved;
 }
 
 /**
- * The resolved app language for this session.
+ * The resolved app locale for this session.
  * Computed once at module-load time and reused everywhere.
  */
 export const appLanguage: SupportedLanguage = resolveLanguage();

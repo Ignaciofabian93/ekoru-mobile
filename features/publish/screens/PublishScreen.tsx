@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   heroBox: {
     alignItems: "center",
     paddingHorizontal: 32,
-    paddingTop: 36,
+    paddingTop: 20,
     paddingBottom: 20,
   },
   heroIcon: {
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 18,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: colors.borderFocus,
   },
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     paddingHorizontal: 20,
-    paddingTop: 24,
+    paddingTop: 16,
     gap: 12,
     alignItems: "center",
   },

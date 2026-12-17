@@ -2,6 +2,7 @@ import { useQuery } from "@apollo/client/react";
 import { useState } from "react";
 
 import { GET_SERVICE_SUB_CATEGORY_SERVICES_BY_SLUG } from "@/graphql/services/queries";
+import { apiLanguage } from "@/i18n/locale";
 
 import type { ServiceSubCategoryDetail, ServicesConnection } from "../types";
 
@@ -27,7 +28,7 @@ export default function useServicesBySubcategory({
   }>(GET_SERVICE_SUB_CATEGORY_SERVICES_BY_SLUG, {
     variables: {
       slug,
-      language: language.toUpperCase(),
+      language: apiLanguage(language),
       page,
       pageSize,
       isActive: true,

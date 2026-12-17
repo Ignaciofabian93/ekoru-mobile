@@ -2,6 +2,7 @@ import { useQuery } from "@apollo/client/react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { GET_BLOG_CATALOG } from "@/graphql/blog/queries";
+import { apiLanguage } from "@/i18n/locale";
 
 type BlogCatalogItem = {
   id: number;
@@ -22,7 +23,7 @@ function mapCatalogToAccordion(items: BlogCatalogItem[]): L1Item[] {
 // `enabled` should be false until the drawer has been opened at least once.
 export function useDrawerBlogs(enabled: boolean) {
   const { i18n } = useTranslation();
-  const language = (i18n.language?.toUpperCase() ?? "ES") as "ES" | "EN" | "FR";
+  const language = apiLanguage(i18n.language);
 
   const { data } = useQuery<{ getBlogCatalog: BlogCatalogItem[] }>(
     GET_BLOG_CATALOG,

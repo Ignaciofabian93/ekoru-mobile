@@ -9,7 +9,6 @@ import { NAMESPACE } from "../i18n";
 
 type SlideId = "marketplace" | "stores" | "services" | "recycle" | "community" | "blog";
 
-// Same slides, order, gradients and icons as the web app's `HomeHero`.
 const SLIDE_CONFIG: {
   id: SlideId;
   route: Href;
@@ -22,7 +21,13 @@ const SLIDE_CONFIG: {
   { id: "stores", route: "/(stores)", gradient: gradients.ocean, Icon: Store },
   { id: "services", route: "/(services)", gradient: gradients.moss, Icon: Wrench },
   { id: "recycle", route: "/recycle", gradient: gradients.jungle, Icon: Map },
-  { id: "community", route: "/(community)", gradient: gradients.meadow, Icon: UsersRound, feature: "community" },
+  {
+    id: "community",
+    route: "/(community)",
+    gradient: gradients.meadow,
+    Icon: UsersRound,
+    feature: "community",
+  },
   { id: "blog", route: "/(blog)", gradient: gradients.river, Icon: Book, feature: "blog" },
 ];
 

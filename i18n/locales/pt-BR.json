@@ -1,0 +1,95 @@
+{
+  "tabs": {
+    "home": "Início",
+    "marketplace": "Marketplace",
+    "stores": "Lojas",
+    "publish": "Anunciar",
+    "services": "Serviços",
+    "education": "Educação",
+    "notifications": "Alertas",
+    "recycle": "Reciclar",
+    "cart": "Carrinho",
+    "profile": "Perfil"
+  },
+  "profile": {
+    "profile": "Perfil",
+    "settings": "Configurações",
+    "editProfile": "Editar Perfil",
+    "changePassword": "Alterar Senha",
+    "orderHistory": "Histórico de Pedidos",
+    "orders": "Pedidos",
+    "environmentalImpact": "Impacto Ambiental",
+    "menu": "Menu"
+  },
+  "location": {
+    "detectedTitle": "Encontramos sua localização",
+    "detectedSubtitle": "Vamos usá-la para mostrar produtos próximos e configurar seu idioma. Você pode alterá-la a qualquer momento nas configurações.",
+    "confirm": "Sim, está correta",
+    "notMyLocation": "Esta não é minha localização"
+  },
+  "screens": {
+    "profile": {
+      "index": "Perfil",
+      "settings": "Configurações",
+      "editProfile": "Editar Perfil",
+      "changePassword": "Alterar Senha",
+      "orderHistory": "Histórico de Pedidos",
+      "favorites": "Favoritos",
+      "environmentalImpact": "Impacto Ambiental",
+      "subscription": "Assinatura",
+      "payments": "Recebimentos",
+      "bookings": "Agendamentos",
+      "messages": "Mensagens",
+      "thread": "Conversa",
+      "quotes": "Orçamentos",
+      "sales": "Minhas vendas"
+    },
+    "legal": {
+      "termsAndPolicies": "Termos e Políticas"
+    },
+    "contact": {
+      "title": "Fale conosco"
+    }
+  },
+  "locationNotice": {
+    "title": "Complete sua localização para aparecer nas buscas",
+    "body": "Enquanto você não informar seu país, estado, cidade e bairro, seus produtos e serviços não aparecem nos resultados de busca.",
+    "action": "Completar localização"
+  },
+  "chat": {
+    "title": "Mensagens",
+    "contactSeller": "Falar com o vendedor",
+    "contactProvider": "Falar com o prestador",
+    "emptyTitle": "Você ainda não tem conversas",
+    "emptyBody": "Quando você escrever para um vendedor ou alguém escrever para você sobre um anúncio, a conversa aparecerá aqui.",
+    "roles": {
+      "BUYER": "Seu interesse",
+      "SELLER": "Seu anúncio"
+    },
+    "itemUnavailable": "Anúncio indisponível",
+    "you": "Você",
+    "placeholder": "Escreva uma mensagem…",
+    "messageLabel": "Mensagem",
+    "send": "Enviar",
+    "contactLocked": "Para sua segurança, e-mails, telefones e links de mensagens ficam ocultos até que exista entre vocês uma troca aceita, um pedido pago ou um agendamento.",
+    "masked": "Dados de contato ocultos",
+    "blockedByYou": "Você bloqueou esta conversa.",
+    "blockedByThem": "Esta conversa está bloqueada.",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "blockConfirm": "Nenhum dos dois poderá enviar mensagens até que você a desbloqueie.",
+    "report": "Denunciar",
+    "reportConfirm": "A equipe da EKORU vai analisar esta mensagem.",
+    "reported": "Mensagem denunciada",
+    "cancel": "Cancelar",
+    "startFailed": "Não conseguimos abrir a conversa",
+    "sendFailed": "Não conseguimos enviar a mensagem",
+    "loadFailed": "Não conseguimos carregar a conversa.",
+    "actionFailed": "Não conseguimos concluir a ação"
+  },
+  "publishBusiness": {
+    "title": "Publique pela web",
+    "body": "O marketplace é para itens de segunda mão entre pessoas. Os produtos da sua loja e os seus serviços são publicados no site da EKORU.",
+    "cta": "Abrir o site"
+  }
+}

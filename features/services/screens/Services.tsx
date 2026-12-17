@@ -3,8 +3,8 @@ import { Text } from "@/components/Primitives/Text/Text";
 import { colors } from "@/design/tokens";
 import useServicesCatalog from "@/features/services/hooks/useServicesCatalog";
 import { NAMESPACE } from "@/features/services/i18n";
-import type { Language } from "@/features/services/types";
 import ServiceCategoryList from "@/features/services/ui/ServiceCategoryList";
+import { apiLanguage } from "@/i18n/locale";
 import { ChevronRight, Wrench } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -12,7 +12,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "reac
 export default function Services() {
   const { t, i18n } = useTranslation(NAMESPACE);
   const { categories, loading } = useServicesCatalog(
-    i18n.language.toUpperCase() as Language,
+    apiLanguage(i18n.language),
   );
 
   return (

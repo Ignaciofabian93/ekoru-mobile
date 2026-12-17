@@ -6,7 +6,8 @@ import i18next from "i18next";
 import { AppState, type AppStateStatus, Platform } from "react-native";
 
 import { ENVIRONMENT } from "@/config/environment";
-import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "@/constants/settings";
+import type { SupportedLanguage } from "@/constants/settings";
+import { languageOf, resolveLocale } from "@/i18n/locale";
 import { appLanguage } from "@/lib/locale";
 import { logger } from "@/lib/logger";
 import { storageGet, storageSet } from "@/lib/storage";
@@ -90,7 +91,7 @@ export type ClientContext = {
     model: string | null;
   };
   locale: {
-    /** The language on screen, which Settings can change at any time. */
+    /** The locale on screen, which Settings can change at any time. */
     language: SupportedLanguage;
     acceptLanguage: string;
     timeZone: string | null;
@@ -107,7 +108,7 @@ export type ClientContextOptions = {
   anonymous?: boolean;
 };
 
-type DeviceLocale = Pick<Locale, "languageTag" | "languageCode">;
+type DeviceLocale = Pick<Locale, "languageTag">;
 
 // ─── Ids ──────────────────────────────────────────────────────────────────────
 
@@ -248,13 +249,8 @@ function readDevice(): ClientContext["device"] {
 
 // ─── Per request ──────────────────────────────────────────────────────────────
 
-function isSupported(code: string): code is SupportedLanguage {
-  return (SUPPORTED_LANGUAGES as readonly string[]).includes(code);
-}
-
 function currentLanguage(): SupportedLanguage {
-  const code = (i18next.resolvedLanguage ?? i18next.language ?? "").split("-")[0];
-  return isSupported(code) ? code : appLanguage;
+  return resolveLocale(i18next.resolvedLanguage ?? i18next.language ?? "") ?? appLanguage;
 }
 
 function confirmedCountry(): string | null {
@@ -263,23 +259,18 @@ function confirmedCountry(): string | null {
 }
 
 /**
- * The app's language first, in the phone's own variant of it (es-MX), else as
- * spoken where the user said they are (es-CL), else bare; then the bare
- * language, then the phone's other languages, by falling weight.
+ * The locale on screen first (es-CL), then its bare language, then the phone's
+ * own languages, by falling weight. A Mexican phone, which reads `es-CL`, still
+ * shows up as `es-MX` further down.
  */
 export function buildAcceptLanguage(
-  language: string,
+  language: SupportedLanguage,
   deviceLocales: readonly DeviceLocale[],
-  country: string | null,
 ): string {
-  const regionalTag =
-    deviceLocales.find((locale) => locale.languageCode === language)?.languageTag ??
-    (country ? `${language}-${country}` : null);
-
   const seen = new Set<string>();
   const tags: string[] = [];
-  for (const tag of [regionalTag, language, ...deviceLocales.map((locale) => locale.languageTag)]) {
-    if (!tag || !LANGUAGE_TAG.test(tag) || seen.has(tag.toLowerCase())) continue;
+  for (const tag of [language, languageOf(language), ...deviceLocales.map((l) => l.languageTag)]) {
+    if (!LANGUAGE_TAG.test(tag) || seen.has(tag.toLowerCase())) continue;
     seen.add(tag.toLowerCase());
     tags.push(tag);
   }
@@ -305,7 +296,7 @@ export function getClientContext(): ClientContext {
     auth: useAuthStore.getState().token ? "authenticated" : "guest",
     app,
     device,
-    locale: { language, acceptLanguage: buildAcceptLanguage(language, locales, country), timeZone },
+    locale: { language, acceptLanguage: buildAcceptLanguage(language, locales), timeZone },
     country,
   };
 }

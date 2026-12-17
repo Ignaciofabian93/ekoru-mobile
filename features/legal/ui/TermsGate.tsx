@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import MainButton from "@/components/Primitives/Button/MainButton";
 import { colors } from "@/design/tokens";
 import { ACCEPT_TERMS, MY_TERMS_STATUS, type TermsStatus } from "@/graphql/legal/terms";
+import { apiLanguage } from "@/i18n/locale";
 import { showError } from "@/lib/toast";
 import useAuthStore from "@/store/useAuthStore";
 import "../i18n";
@@ -23,7 +24,7 @@ export default function TermsGate() {
   const pathname = usePathname();
   const seller = useAuthStore((s) => s.seller);
   const logout = useAuthStore((s) => s.logout);
-  const language = (i18n.language || "es").slice(0, 2).toUpperCase();
+  const language = apiLanguage(i18n.language);
 
   const { data, refetch } = useQuery<{ myTermsStatus: TermsStatus }>(MY_TERMS_STATUS, {
     variables: { language },

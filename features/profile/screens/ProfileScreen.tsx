@@ -96,7 +96,7 @@ export default function ProfileScreen() {
 
         <MainButton
           variant="error"
-          style={{ marginHorizontal: 20, marginBottom: 20, marginTop: 40 }}
+          style={{ marginHorizontal: 20, marginBottom: 40, marginTop: 40 }}
           text={t("settings.logOut")}
           onPress={async () => {
             await logout();

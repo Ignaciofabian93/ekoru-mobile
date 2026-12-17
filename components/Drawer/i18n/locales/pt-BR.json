@@ -1,0 +1,28 @@
+{
+  "header": "Menu",
+  "sections": {
+    "account": "Conta",
+    "explore": "Explorar",
+    "support": "Suporte"
+  },
+  "home": "Início",
+  "marketplace": "Marketplace",
+  "stores": "Lojas",
+  "services": "Serviços",
+  "community": "Comunidade",
+  "blog": "Blog",
+  "upload": "Anunciar",
+  "help": "Ajuda",
+  "contact": "Contato",
+  "profile": "Perfil",
+  "settings": "Configurações",
+  "orders": "Pedidos",
+  "environmentalImpact": "Impacto Ambiental",
+  "logOut": "Sair",
+  "logIn": "Entrar",
+  "sellerType": {
+    "PERSON": "Conta Pessoal",
+    "STARTUP": "Startup",
+    "COMPANY": "Empresa"
+  }
+}

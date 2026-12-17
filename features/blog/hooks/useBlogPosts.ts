@@ -2,6 +2,7 @@ import { useQuery } from "@apollo/client/react";
 import { useState } from "react";
 
 import { GET_BLOG_POSTS_BY_CATEGORY } from "@/graphql/blog/queries";
+import { apiLanguage } from "@/i18n/locale";
 
 import type { BlogPost, PageInfo } from "../types";
 
@@ -17,7 +18,7 @@ export default function useBlogPosts({
   const { data, loading, error, previousData } = useQuery<{
     getBlogPostsByCategory: { nodes: BlogPost[]; pageInfo: PageInfo };
   }>(GET_BLOG_POSTS_BY_CATEGORY, {
-    variables: { categorySlug, language: language.toUpperCase(), page, pageSize: 12 },
+    variables: { categorySlug, language: apiLanguage(language), page, pageSize: 12 },
     skip: !categorySlug,
     fetchPolicy: "cache-and-network",
     notifyOnNetworkStatusChange: true,

@@ -1,0 +1,42 @@
+{
+  "header": {
+    "title": "Assinatura",
+    "subtitle": "Escolha o plano que melhor se adapta a você e gere um impacto positivo no planeta."
+  },
+  "currentPlan": {
+    "title": "Plano atual",
+    "status": "Ativo"
+  },
+  "availablePlans": {
+    "title": "Planos disponíveis",
+    "monthly": "Mensal",
+    "yearly": "Anual"
+  },
+  "loadingPlans": "Carregando planos...",
+  "noPlansAvailable": "Desculpe, não há planos disponíveis no momento.",
+  "selectPlan": "Selecionar plano",
+  "confirmModal": {
+    "title": "Confirmar assinatura",
+    "upgradingTo": "Mudando para",
+    "billedMonthly": "Cobrado mensalmente",
+    "billedYearly": "Cobrado anualmente",
+    "subscribe": "Assinar {{plan}}",
+    "cancel": "Cancelar",
+    "webpayNote": "Você pagará no Webpay. Ao voltar ao app, seu plano é ativado assim que o pagamento for confirmado."
+  },
+  "downgradeConfirm": {
+    "title": "Confirmar mudança de plano",
+    "message": "Tem certeza de que deseja mudar para {{plan}}? Você perderá acesso aos seguintes recursos:",
+    "confirmButton": "Sim, mudar para {{plan}}",
+    "cancelButton": "Não, manter meu plano atual"
+  },
+  "feedback": {
+    "activatedTitle": "Plano ativado",
+    "activated": "Agora você tem o plano {{plan}}.",
+    "pendingTitle": "Pagamento não confirmado",
+    "pending": "Ainda não vemos o pagamento. Se você o concluiu, seu plano será ativado em alguns minutos.",
+    "failedTitle": "Não conseguimos iniciar o pagamento",
+    "downgradedTitle": "Plano atualizado",
+    "downgraded": "Você voltou ao plano gratuito."
+  }
+}

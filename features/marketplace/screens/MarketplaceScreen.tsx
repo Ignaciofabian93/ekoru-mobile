@@ -1,16 +1,11 @@
 import { useState } from "react";
-
 import useDepartments from "../hooks/useDepartments";
 import useProductFilters from "../hooks/useProductFilters";
 import useProducts from "../hooks/useProducts";
 import DepartmentsSection from "../ui/DepartmentsSection";
 import FeaturedProductsSection from "../ui/FeaturedProductsSection";
 import Header from "../ui/header/Header";
-import {
-  ContentContainer,
-  OuterContainer,
-  ScrollContainer,
-} from "../ui/layout/Container";
+import { ContentContainer, OuterContainer, ScrollContainer } from "../ui/layout/Container";
 import ProductFiltersSheet from "../ui/ProductFiltersSheet";
 
 export default function MarketplaceScreen() {

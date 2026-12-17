@@ -1,0 +1,36 @@
+{
+  "header": {
+    "title": "Configuración",
+    "subtitle": "Personalizá tu experiencia y gestioná tus preferencias."
+  },
+  "about": {
+    "title": "Acerca de",
+    "version": "Versión",
+    "termsOfService": "Términos y Políticas"
+  },
+  "currency": "Moneda",
+  "language": "Idioma",
+  "notifications": {
+    "title": "Notificaciones",
+    "push": "Notificaciones push",
+    "email": "Notificaciones por email",
+    "permissionDenied": "Permiso denegado. Activalo en los ajustes del sistema.",
+    "saveFailed": "No pudimos guardar el cambio. Intentalo de nuevo.",
+    "hint": "Controlan lo que Ekoru te envía. Las notificaciones dentro de la app siempre aparecen."
+  },
+  "security": {
+    "title": "Seguridad",
+    "twoFactorAuth": "Verificación en dos pasos",
+    "twoFactorDescription": "Al iniciar sesión te pediremos un código que enviamos a tu correo.",
+    "biometric": "Usar huella o rostro en este teléfono",
+    "biometricDescription": "En este teléfono confirmarás con tu huella o tu rostro en vez del código.",
+    "biometricUnavailable": "Este teléfono no tiene huella ni rostro configurados, así que vas a usar el código del correo.",
+    "biometricPrompt": "Confirmá que sos vos",
+    "twoFactorOn": "Verificación activada",
+    "twoFactorOnMessage": "La próxima vez que inicies sesión te pediremos un código de tu correo.",
+    "twoFactorOff": "Verificación desactivada",
+    "twoFactorOffMessage": "Ya no te pediremos un código al iniciar sesión.",
+    "saveFailed": "No pudimos guardar el cambio. Intentalo de nuevo.",
+    "biometricFailed": "No pudimos configurar tu huella o rostro. Intentalo de nuevo."
+  }
+}

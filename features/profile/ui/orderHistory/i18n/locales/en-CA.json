@@ -1,0 +1,27 @@
+{
+  "header": {
+    "title": "Order history",
+    "subtitle": "Track and review your past purchases"
+  },
+  "order": "Order #{{id}}",
+  "total": "Total",
+  "item_one": "{{count}} item",
+  "item_other": "{{count}} items",
+  "moreItems": "and {{count}} more",
+  "tracking": "Tracking",
+  "stage": {
+    "PENDING_PAYMENT": "Awaiting payment",
+    "PREPARING": "Preparing",
+    "SHIPPED": "Shipped",
+    "DELIVERED": "Delivered",
+    "RETURNED": "Returned",
+    "CANCELED": "Cancelled"
+  },
+  "empty": {
+    "title": "No orders yet",
+    "subtitle": "Your purchase history will appear here."
+  },
+  "error": "We could not load your orders. Pull down to try again.",
+  "pay": "Pay {{amount}}",
+  "payHint": "You pay with Mercado Pago. Orders left unpaid for an hour are cancelled."
+}

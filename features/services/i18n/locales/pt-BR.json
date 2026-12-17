@@ -1,0 +1,100 @@
+{
+  "services": "Serviços",
+  "headerSubtitle": "Encontre serviços sustentáveis perto de você.",
+  "searchServices": "Buscar serviços...",
+  "browseCategories": "Explorar categorias",
+  "available": "disponíveis",
+  "subcategories": "Subcategorias",
+  "featuredServices": "Serviços em destaque",
+  "provider": "Prestador",
+  "quotation": "Orçamento",
+  "noServices": "Ainda sem serviços",
+  "offerService": "Ofereça seu serviço ecológico",
+  "serviceCategorySubtitle": "Explore serviços nesta categoria.",
+  "serviceSubcategorySubtitle": "Serviços disponíveis nesta subcategoria.",
+  "products": "Serviços",
+  "results": "resultados",
+  "rows": "Linhas",
+  "detail": {
+    "title": "Serviço",
+    "notFound": "Este serviço não está mais disponível.",
+    "summary": {
+      "from": "A partir de",
+      "perHour": "por hora",
+      "onQuotation": "A combinar",
+      "onQuotationHint": "O prestador envia um orçamento de acordo com o trabalho",
+      "noPrice": "Preço sob consulta",
+      "noReviews": "Ainda sem avaliações",
+      "available": "Disponível agora",
+      "unavailable": "Indisponível no momento",
+      "reviews_one": "{{count}} avaliação",
+      "reviews_other": "{{count}} avaliações"
+    },
+    "pricingTypes": {
+      "FIXED": "Preço fixo",
+      "QUOTATION": "Sob orçamento",
+      "HOURLY": "Por hora",
+      "PACKAGE": "Por pacote"
+    },
+    "details": {
+      "title": "Detalhes do serviço",
+      "pricingType": "Forma de cobrança",
+      "duration": "Duração estimada",
+      "remote": "Serviço a distância",
+      "radius": "Raio de atendimento",
+      "radiusValue": "{{km}} km",
+      "locations": "Regiões atendidas",
+      "advanceBooking": "Agendamento com antecedência",
+      "advanceBookingValue": "{{days}} dias",
+      "yes": "Sim",
+      "no": "Não"
+    },
+    "actions": {
+      "book": "Agendar este serviço",
+      "ownListing": "Este é o seu serviço — você não pode contratar a si mesmo.",
+      "requestQuote": "Solicitar orçamento",
+      "quotesUnavailable": "Este serviço é orçado conforme o trabalho, e o prestador ainda não recebe pagamentos na EKORU. Enquanto isso, mande uma mensagem."
+    },
+    "booking": {
+      "title": "Agendar este serviço",
+      "intro": "Escolha quando você precisa de «{{service}}». O prestador confirma o agendamento.",
+      "date": "Data preferida",
+      "timeSlot": "Horário preferido (opcional)",
+      "timeSlotPlaceholder": "Ex.: 10:00 – 12:00",
+      "notes": "Observações para o prestador (opcional)",
+      "notesPlaceholder": "Algo que ele deva saber antes de chegar",
+      "disclaimer": "Você não paga nada na EKORU: paga diretamente ao prestador, no local do serviço.",
+      "submit": "Enviar solicitação",
+      "cancel": "Cancelar",
+      "sentTitle": "Agendamento solicitado",
+      "sentBody": "O prestador vai confirmar em breve. Acompanhe em Perfil → Meus agendamentos.",
+      "errors": {
+        "missingDate": "Escolha uma data para o agendamento",
+        "failed": "Não conseguimos enviar o agendamento. Tente novamente."
+      },
+      "datePlaceholder": "Escolha uma data",
+      "confirmDate": "Confirmar",
+      "viewBookings": "Ver meus agendamentos"
+    },
+    "quote": {
+      "title": "Solicitar orçamento",
+      "intro": "Conte ao prestador o que você precisa de «{{service}}» e ele responderá com um preço.",
+      "subject": "Assunto",
+      "subjectPlaceholder": "Ex.: Mudança de um apartamento de 2 quartos",
+      "description": "Do que você precisa?",
+      "descriptionPlaceholder": "Descreva o trabalho, o local e se você tem um prazo",
+      "notes": "Observações adicionais (opcional)",
+      "notesPlaceholder": "Acesso, estacionamento, horário de contato…",
+      "disclaimer": "Pedir um orçamento não compromete você. Você decide quando o prestador responder.",
+      "submit": "Enviar solicitação",
+      "cancel": "Cancelar",
+      "sentTitle": "Solicitação enviada",
+      "sentBody": "Avisaremos quando o prestador responder. Acompanhe em Perfil → Meus orçamentos.",
+      "viewQuotes": "Ver meus orçamentos",
+      "errors": {
+        "incomplete": "Adicione um assunto e descreva o que você precisa",
+        "failed": "Não conseguimos enviar a solicitação. Tente novamente."
+      }
+    }
+  }
+}

@@ -8,8 +8,8 @@ jest.mock("@/i18n", () => ({
   __esModule: true,
   default: {
     use: () => ({ init: jest.fn() }),
-    addResourceBundle: jest.fn(),
   },
+  registerTranslations: jest.fn(),
 }));
 
 // Mock useAppRouter
@@ -60,7 +60,7 @@ jest.mock("@apollo/client/react", () => ({
 // Mock useUserSettings (provides storedLanguage used by useRegister)
 jest.mock("@/hooks/useUserSettings", () => ({
   __esModule: true,
-  default: () => ({ storedLanguage: "es" }),
+  default: () => ({ storedLanguage: "es-CL" }),
 }));
 
 import { act, renderHook } from "@testing-library/react-native";

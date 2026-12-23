@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { cardStyles } from "./styles";
+import { CARD_WIDTH } from "../constants/settings";
+import { cardStyles } from "../styles";
 
 interface CardWrapperProps {
   isFlipped: boolean;
@@ -12,15 +13,8 @@ interface CardWrapperProps {
 
 const FLIP = { duration: 500, easing: Easing.out(Easing.cubic) };
 
-/**
- * The two-faced product card — the web app's `CardWrapper`: the front sizes the
- * card, the back lies over it, and flipping turns the card on its Y axis. Each
- * face also fades out past 90° so a platform that ignores `backfaceVisibility`
- * never shows a mirrored face.
- */
 export default function CardWrapper({ isFlipped, front, back, style }: CardWrapperProps) {
   const rotation = useSharedValue(isFlipped ? 180 : 0);
-  // The back face mounts on the first flip and stays for the flip back.
   const [hasFlipped, setHasFlipped] = useState(isFlipped);
   if (isFlipped && !hasFlipped) setHasFlipped(true);
 
@@ -39,7 +33,7 @@ export default function CardWrapper({ isFlipped, front, back, style }: CardWrapp
   }));
 
   return (
-    <View style={[styles.scene, style]}>
+    <View style={[styles.scene, { width: CARD_WIDTH }, style]}>
       <Animated.View
         style={[cardStyles.face, frontStyle]}
         pointerEvents={isFlipped ? "none" : "auto"}

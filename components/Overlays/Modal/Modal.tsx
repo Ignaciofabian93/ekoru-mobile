@@ -1,6 +1,6 @@
 import { borderRadius, colors, fontFamily, fontSize, shadows } from "@/design/tokens";
 import { X } from "lucide-react-native";
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Dimensions,
   Modal as RNModal,
@@ -10,6 +10,7 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 // ─── Variant types (mirrors the web API) ─────────────────────────────────────
@@ -31,7 +32,13 @@ export interface ModalProps {
 
 // ─── Maps ─────────────────────────────────────────────────────────────────────
 
-const SCREEN_WIDTH = Dimensions.get("window").width;
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+
+// The sheet rises from the lower half of the screen to the centre while the
+// backdrop fades in (closing fades both out). Reanimated skips the rise when
+// the system's reduce-motion setting is on.
+const SHEET_RISE = SCREEN_HEIGHT * 0.5;
+const ENTER = { duration: 340, easing: Easing.out(Easing.cubic) };
 
 const SIZE_MAP: Record<Size, number> = {
   sm: Math.min(SCREEN_WIDTH - 32, 448),
@@ -53,11 +60,21 @@ export default function Modal({
   size = "md",
   style,
 }: ModalProps) {
+  const rise = useSharedValue(SHEET_RISE);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    rise.value = SHEET_RISE;
+    rise.value = withTiming(0, ENTER);
+  }, [isOpen, rise]);
+
+  const sheetMotion = useAnimatedStyle(() => ({ transform: [{ translateY: rise.value }] }));
+
   return (
     <RNModal
       visible={isOpen}
       transparent
-      animationType="none"
+      animationType="fade"
       statusBarTranslucent
       onRequestClose={onClose}
     >
@@ -67,7 +84,7 @@ export default function Modal({
         onPress={closeOnOverlayClick ? onClose : undefined}
       >
         {/* Modal sheet — stop propagation so taps inside don't close */}
-        <View style={[styles.sheet, { maxWidth: SIZE_MAP[size] }, style]}>
+        <Animated.View style={[styles.sheet, { maxWidth: SIZE_MAP[size] }, style, sheetMotion]}>
           <Pressable onPress={(e) => e.stopPropagation()} style={styles.inner}>
             {/* Header */}
             {(title || showCloseButton) && (
@@ -103,7 +120,7 @@ export default function Modal({
               {children}
             </ScrollView>
           </Pressable>
-        </View>
+        </Animated.View>
       </Pressable>
     </RNModal>
   );
@@ -127,8 +144,12 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     ...shadows.xl,
   },
+  // Sized by its content, shrinking to the sheet's 90% cap (the body then
+  // scrolls). Not `flex: 1`: on device that starts from a zero basis inside
+  // the auto-height sheet and collapses it, leaving only the backdrop.
   inner: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
   },
   header: {
     flexDirection: "row",

@@ -243,6 +243,12 @@ export const infoBadgeTone = {
   EXCHANGEABLE: raw.gray800,
   OFFER:        raw.red500,
   SOLD_OUT:     raw.red900,
+  // Card labels laid over the photo. Exchange (above) shares the corner with
+  // the condition badge, so its charcoal stays off the condition spectrum;
+  // these three only show on store / service cards, which carry no condition.
+  LOW_STOCK:    raw.amber700,
+  DURATION:     raw.sky700,
+  CATEGORY:     raw.violet700,
 } as const;
 
 // Business card fallbacks (no cover / no logo)

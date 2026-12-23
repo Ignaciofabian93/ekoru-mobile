@@ -5,10 +5,10 @@ import type { Seller } from "@/types/user";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StyleProp, ViewStyle } from "react-native";
+import { NAMESPACE } from "../i18n";
 import BackSide from "./BackSide";
 import CardWrapper from "./CardWrapper";
 import FrontSide from "./FrontSide";
-import { NAMESPACE } from "./i18n";
 
 /** The fields a store product card reads — satisfied by the stores list types. */
 export interface StoreProductCardProduct {
@@ -45,8 +45,7 @@ export default function StoreProductCard({ product, onPress = () => {}, style }:
     product;
   const stock = product.stock ?? 0;
   const isSoldOut = product.stock != null && stock <= 0;
-  const salePrice =
-    hasOffer && typeof offerPrice === "number" && offerPrice < price ? offerPrice : undefined;
+  const salePrice = hasOffer && typeof offerPrice === "number" && offerPrice < price ? offerPrice : undefined;
 
   return (
     <CardWrapper

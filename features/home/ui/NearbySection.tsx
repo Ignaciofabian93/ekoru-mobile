@@ -2,9 +2,8 @@ import BusinessCard, {
   BUSINESS_CARD_WIDTH,
   BusinessCardSkeleton,
 } from "@/components/Cards/BusinessCard/BusinessCard";
-import CardSkeleton from "@/components/Cards/ProductCards/CardSkeleton";
-import MarketplaceCard from "@/components/Cards/ProductCards/MarketplaceCard";
-import StoreProductCard from "@/components/Cards/ProductCards/StoreProductCard";
+import { CardSkeleton, StoreProductCard } from "@/components/Cards/ProductCards/ui";
+import MarketplaceCard from "@/components/Cards/ProductCards/ui/MarketplaceCard";
 import { ScreenSection, SectionContent, SectionHeader } from "@/components/Layout";
 import { NAMESPACE as NAVIGATION_NAMESPACE } from "@/components/Navigation/i18n";
 import { CardRail } from "@/components/Patterns/CardRail/CardRail";
@@ -351,10 +350,10 @@ const styles = StyleSheet.create({
     gap: spacing[1],
   },
   results: {
-    gap: spacing[8],
+    gap: spacing[2],
   },
   rail: {
-    gap: spacing[3],
+    gap: spacing[2],
   },
   emptyAll: {
     alignItems: "flex-start",

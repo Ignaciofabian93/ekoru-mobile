@@ -1,4 +1,4 @@
-import MarketplaceCard from "@/components/Cards/ProductCards/MarketplaceCard";
+import MarketplaceCard from "@/components/Cards/ProductCards/ui/MarketplaceCard";
 import { Text } from "@/components/Primitives/Text/Text";
 import { Title } from "@/components/Primitives/Title/Title";
 import { colors } from "@/design/tokens";
@@ -8,14 +8,7 @@ import { sellerTypeTranslate } from "@/utils/sellerTypeTranslate";
 import { router, useLocalSearchParams } from "expo-router";
 import { MapPin, ShieldCheck, UserRound } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import {
-  ActivityIndicator,
-  Dimensions,
-  Image,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { ActivityIndicator, Dimensions, Image, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import useSellerStorefront from "../hooks/useSellerStorefront";
 import { NAMESPACE } from "../i18n";
@@ -36,9 +29,7 @@ export default function Seller() {
     );
   }
 
-  const profile = seller?.profile as
-    | { profileImage?: string | null; logo?: string | null }
-    | undefined;
+  const profile = seller?.profile as { profileImage?: string | null; logo?: string | null } | undefined;
   const avatarUri = getImageUrl(profile?.profileImage ?? profile?.logo ?? undefined);
 
   return (

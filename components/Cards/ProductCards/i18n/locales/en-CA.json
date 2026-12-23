@@ -40,6 +40,8 @@
     "saved": "Impact saved",
     "viewImpact": "View impact",
     "composition": "Composition",
+    "viewComposition": "View composition",
+    "compositionDisclaimer": "Percentages are estimated averages for this type of product. We aim to keep them as close as possible to its actual composition.",
     "co2": "CO₂ saved",
     "water": "Water saved",
     "co2Short": "CO₂",

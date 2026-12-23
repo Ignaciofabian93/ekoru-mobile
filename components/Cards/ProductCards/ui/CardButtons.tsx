@@ -1,11 +1,14 @@
+import { toneGradient } from "@/components/Primitives/Badge/ProductBadge";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { colors } from "@/design/tokens";
 import { LinearGradient } from "expo-linear-gradient";
 import { Heart, RotateCw } from "lucide-react-native";
 import React from "react";
-import { Pressable } from "@/components/Primitives/Pressable/Pressable";
-import { cardStyles } from "./styles";
+import { StyleSheet } from "react-native";
+import { cardStyles } from "../styles";
 
-/** Turns the card over — cyan-to-lime gradient disc (web `buttonStyles.flip`). */
+const flipSheen = toneGradient(colors.natureSageDark);
+
 export function FlipButton({ onPress, label }: { onPress: () => void; label: string }) {
   return (
     <Pressable
@@ -13,20 +16,14 @@ export function FlipButton({ onPress, label }: { onPress: () => void; label: str
       hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [cardStyles.roundButton, pressed && { opacity: 0.85 }]}
+      style={({ pressed }) => [cardStyles.roundButton, styles.flip, pressed && { opacity: 0.85 }]}
     >
-      <LinearGradient
-        colors={[colors.secondaryDark, colors.primaryLight]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
-      />
+      <LinearGradient {...flipSheen} style={StyleSheet.absoluteFill} />
       <RotateCw size={15} strokeWidth={2.5} color={colors.onPrimary} />
     </Pressable>
   );
 }
 
-/** Favorite toggle — a white disc with a heart that fills red when liked. */
 export function LikeButton({
   isLiked,
   onPress,
@@ -58,3 +55,10 @@ export function LikeButton({
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  flip: {
+    borderWidth: 1,
+    borderColor: colors.natureSageDark,
+  },
+});

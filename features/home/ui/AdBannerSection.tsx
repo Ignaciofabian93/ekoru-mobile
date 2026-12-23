@@ -16,7 +16,6 @@ const DOMAIN: Record<Domain, { icon: LucideIcon; route: Href }> = {
   recycle: { icon: Recycle, route: "/recycle" },
 };
 
-/** A home promo band for one section — the web app's `AdBannerSection`. */
 export default function AdBannerSection({ domain, variant }: { domain: Domain; variant: AdBannerVariant }) {
   const { t } = useTranslation(NAMESPACE);
   const { icon, route } = DOMAIN[domain];

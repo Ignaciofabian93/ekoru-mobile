@@ -1,11 +1,11 @@
+import { StoreProductCard } from "@/components/Cards/ProductCards/ui";
 import { Pagination } from "@/components/Patterns/Pagination/Pagination";
 import { Text } from "@/components/Primitives/Text/Text";
 import { Title } from "@/components/Primitives/Title/Title";
-import StoreProductCard from "@/components/Cards/ProductCards/StoreProductCard";
 import { colors } from "@/design/tokens";
 import { Leaf } from "lucide-react-native";
-import { Dimensions, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Dimensions, StyleSheet, View } from "react-native";
 import { NAMESPACE } from "../i18n";
 import type { StoreListProduct } from "../types";
 

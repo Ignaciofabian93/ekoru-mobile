@@ -1,5 +1,5 @@
-import CardSkeleton from "@/components/Cards/ProductCards/CardSkeleton";
-import MarketplaceCard from "@/components/Cards/ProductCards/MarketplaceCard";
+import { CardSkeleton } from "@/components/Cards/ProductCards/ui";
+import MarketplaceCard from "@/components/Cards/ProductCards/ui/MarketplaceCard";
 import { CardRail } from "@/components/Patterns/CardRail/CardRail";
 import { SectionHeader } from "@/components/Patterns/SectionHeader/SectionHeader";
 import { Text } from "@/components/Primitives/Text/Text";
@@ -11,8 +11,8 @@ import { StyleSheet, View } from "react-native";
 import { useExchangeableProducts, useSaleProducts } from "../hooks/useHomeData";
 import { NAMESPACE } from "../i18n";
 
-/** A product card's width in a rail (web `w-46`). */
-export const PRODUCT_CARD_WIDTH = 184;
+/** A product card's width in a rail */
+export const PRODUCT_CARD_WIDTH = 200;
 
 interface ProductRowProps {
   /** Names the copy block under `marketplace.` for this row. */

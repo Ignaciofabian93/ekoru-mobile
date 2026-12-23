@@ -1,4 +1,4 @@
-import MarketplaceCard from "@/components/Cards/ProductCards/MarketplaceCard";
+import MarketplaceCard from "@/components/Cards/ProductCards/ui/MarketplaceCard";
 import { Pagination } from "@/components/Patterns/Pagination/Pagination";
 import { Text } from "@/components/Primitives/Text/Text";
 import { Title } from "@/components/Primitives/Title/Title";

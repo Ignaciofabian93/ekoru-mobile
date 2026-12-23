@@ -1,5 +1,4 @@
-import CardSkeleton from "@/components/Cards/ProductCards/CardSkeleton";
-import StoreProductCard from "@/components/Cards/ProductCards/StoreProductCard";
+import { CardSkeleton, StoreProductCard } from "@/components/Cards/ProductCards/ui";
 import { CardRail } from "@/components/Patterns/CardRail/CardRail";
 import { SectionHeader } from "@/components/Patterns/SectionHeader/SectionHeader";
 import { Text } from "@/components/Primitives/Text/Text";

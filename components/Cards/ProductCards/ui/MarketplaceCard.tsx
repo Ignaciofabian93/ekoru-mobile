@@ -4,28 +4,32 @@ import { useIsAuthenticated } from "@/store/useAuthStore";
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { StyleProp, ViewStyle } from "react-native";
+import { NAMESPACE } from "../i18n";
 import BackSide from "./BackSide";
 import CardWrapper from "./CardWrapper";
 import FrontSide from "./FrontSide";
-import { NAMESPACE } from "./i18n";
 
 interface MarketplaceCardProps {
   product: Product;
   onPress?: () => void;
-  /** Opens the full environmental-impact breakdown from the card's back. */
   onShowImpact?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
-/** A second-hand listing — the web app's `MarketplaceCard`. Fills its slot's width. */
-export default function MarketplaceCard({ product, onPress = () => {}, onShowImpact, style }: MarketplaceCardProps) {
+export default function MarketplaceCard({
+  product,
+  onPress = () => {},
+  onShowImpact,
+  style,
+}: MarketplaceCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const isAuthenticated = useIsAuthenticated();
   const { t } = useTranslation(NAMESPACE);
   const { toggleFavorite } = useToggleFavorite(t("errors.like"));
   const flip = () => setIsFlipped((v) => !v);
 
-  const { id, name, images, price, condition, isExchangeable, isLiked, seller, environmentalImpact } = product;
+  const { id, name, images, price, condition, isExchangeable, isLiked, seller, environmentalImpact } =
+    product;
 
   return (
     <CardWrapper

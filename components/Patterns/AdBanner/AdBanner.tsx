@@ -1,10 +1,10 @@
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { Text } from "@/components/Primitives/Text/Text";
 import { adBanner, borderRadius, colors, shadows, type AdBannerVariant } from "@/design/tokens";
 import { LinearGradient } from "expo-linear-gradient";
 import { ArrowRight } from "lucide-react-native";
 import React from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 
 export type { AdBannerVariant };
 
@@ -14,19 +14,12 @@ export interface AdBannerProps {
   description?: string;
   ctaText: string;
   onPress: () => void;
-  /** Section colour: green = marketplace, sky = stores, charcoal = services, … */
   variant?: AdBannerVariant;
   style?: StyleProp<ViewStyle>;
 }
 
-/**
- * A promotional band pointing at a site section — the web app's `AdBanner` as
- * it renders on a phone: an eco gradient card with decorative circles, a
- * centred icon tile, title and copy, and a full-width white pill CTA whose
- * accent follows the variant.
- */
 export default function AdBanner({
-  icon: Icon,
+  // icon: Icon,
   title,
   description,
   ctaText,
@@ -48,11 +41,11 @@ export default function AdBanner({
         <View style={[styles.decor, styles.decorBottom]} />
 
         <View style={styles.content}>
-          {Icon && (
+          {/* {Icon && (
             <View style={styles.iconTile}>
               <Icon size={30} color={colors.white} strokeWidth={1.75} />
             </View>
-          )}
+          )} */}
 
           <View style={styles.body}>
             {title ? (

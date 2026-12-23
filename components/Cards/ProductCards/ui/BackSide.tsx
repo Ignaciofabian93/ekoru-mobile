@@ -1,3 +1,5 @@
+import { toneGradient } from "@/components/Primitives/Badge/ProductBadge";
+import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { Text } from "@/components/Primitives/Text/Text";
 import { borderRadius, colors } from "@/design/tokens";
 import type { EnvironmentalImpact } from "@/features/marketplace/types";
@@ -6,14 +8,16 @@ import type { StoreProductMaterialComposition } from "@/types/product";
 import type { Seller } from "@/types/user";
 import { displaySellerName } from "@/utils/displaySellerName";
 import { formatInitials, materialLabel, materialPercentage } from "@/utils/impact";
-import { ArrowRight, Droplets, Leaf, MapPin, type LucideIcon } from "lucide-react-native";
-import React from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import { ArrowRight, Droplets, Layers, Leaf, MapPin, type LucideIcon } from "lucide-react-native";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
+import { NAMESPACE } from "../i18n";
+import { cardStyles } from "../styles";
 import { FlipButton } from "./CardButtons";
+import CompositionModal, { type CompositionRow } from "./CompositionModal";
 import type { CardType } from "./FrontSide";
-import { NAMESPACE } from "./i18n";
-import { cardStyles } from "./styles";
 
 export interface BackSideProps {
   cardType: CardType;
@@ -74,12 +78,12 @@ function SavingRow({
     <View style={styles.saving}>
       <View style={styles.savingLabel}>
         <Icon size={12} strokeWidth={2} color={tone} />
-        <Text size="xs" color="secondary" numberOfLines={1}>
-          {label}
+        <Text size="xs" color="secondary" numberOfLines={1} style={styles.shrink}>
+          {label}:
         </Text>
       </View>
       <View style={styles.savingValue}>
-        <Text size="base" weight="bold" style={{ color: tone }}>
+        <Text size="sm" weight="bold" style={{ color: tone }}>
           {String(value)}
         </Text>
         <Text size="xs" weight="bold" style={{ color: tone }}>
@@ -90,17 +94,46 @@ function SavingRow({
   );
 }
 
-function Impact({ impact, onShowImpact }: { impact?: EnvironmentalImpact | null; onShowImpact?: () => void }) {
+// The secondary (cyan) take on the badges' sheen — water's tone on this face.
+const compositionSheen = toneGradient(colors.secondaryDark);
+
+/** Opens the product's composition modal; sits at the foot of the impact section. */
+function CompositionButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation(NAMESPACE);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.compositionButton, pressed && styles.pressed]}
+    >
+      <LinearGradient {...compositionSheen} style={StyleSheet.absoluteFill} />
+      <Layers size={14} strokeWidth={2.25} color={colors.white} />
+      <Text size="xs" weight="bold" color="white" numberOfLines={1} style={styles.compositionLabel}>
+        {t("impact.viewComposition")}
+      </Text>
+    </Pressable>
+  );
+}
+
+function Impact({
+  name,
+  impact,
+  onShowImpact,
+}: {
+  name: string;
+  impact?: EnvironmentalImpact | null;
+  onShowImpact?: () => void;
+}) {
+  const { t } = useTranslation(NAMESPACE);
+  const [showComposition, setShowComposition] = useState(false);
   const breakdown = impact?.materialBreakdown ?? [];
-  const rows = breakdown
+  const rows: CompositionRow[] = breakdown
     .map((m) => ({
       key: m.materialType,
       label: materialLabel(m),
       percentage: Math.round(materialPercentage(m, breakdown)),
     }))
-    .sort((a, b) => b.percentage - a.percentage)
-    .slice(0, 2);
+    .sort((a, b) => b.percentage - a.percentage);
 
   return (
     <View style={styles.section}>
@@ -122,13 +155,6 @@ function Impact({ impact, onShowImpact }: { impact?: EnvironmentalImpact | null;
         />
       </View>
 
-      {rows.length > 0 ? (
-        <View style={styles.materials}>
-          <Eyebrow>{t("impact.composition")}</Eyebrow>
-          <MaterialList rows={rows} />
-        </View>
-      ) : null}
-
       {impact && onShowImpact ? (
         <Pressable onPress={onShowImpact} hitSlop={6} accessibilityRole="button" style={styles.impactLink}>
           <Text size="sm" weight="bold" color="primary">
@@ -136,6 +162,18 @@ function Impact({ impact, onShowImpact }: { impact?: EnvironmentalImpact | null;
           </Text>
           <ArrowRight size={14} strokeWidth={2.5} color={colors.primary} />
         </Pressable>
+      ) : null}
+
+      {rows.length > 0 ? (
+        <>
+          <CompositionButton onPress={() => setShowComposition(true)} />
+          <CompositionModal
+            isOpen={showComposition}
+            onClose={() => setShowComposition(false)}
+            productName={name}
+            rows={rows}
+          />
+        </>
       ) : null}
     </View>
   );
@@ -216,11 +254,6 @@ function SellerByline({ seller }: { seller?: Seller | null }) {
   );
 }
 
-/**
- * The face behind the photo — the web app's `BackSide`: the item's name, then
- * what buying it saves (marketplace), its material composition (store) or its
- * description (service), and who sells it.
- */
 export default function BackSide({
   cardType,
   name,
@@ -244,7 +277,7 @@ export default function BackSide({
         </Text>
       </View>
 
-      {cardType === "marketplace" && <Impact impact={impact} onShowImpact={onShowImpact} />}
+      {cardType === "marketplace" && <Impact name={name} impact={impact} onShowImpact={onShowImpact} />}
       {cardType === "store" && <Materials materials={materials} />}
       {cardType === "service" && <Description description={description} />}
 
@@ -283,16 +316,12 @@ const styles = StyleSheet.create({
   },
   savings: {
     paddingTop: 8,
-    gap: 2,
+    gap: 4,
   },
   saving: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: 8,
+    gap: 2,
   },
   savingLabel: {
-    flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -300,13 +329,28 @@ const styles = StyleSheet.create({
   savingValue: {
     flexDirection: "row",
     alignItems: "baseline",
+    justifyContent: "center",
     gap: 2,
   },
-  materials: {
-    marginTop: 10,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: colors.cardDivider,
+  compositionButton: {
+    marginTop: "auto",
+    marginBottom: 10,
+    minHeight: 34,
+    paddingHorizontal: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.secondaryDark,
+    overflow: "hidden",
+  },
+  compositionLabel: {
+    flexShrink: 1,
+  },
+  pressed: {
+    opacity: 0.85,
   },
   materialList: {
     paddingTop: 8,

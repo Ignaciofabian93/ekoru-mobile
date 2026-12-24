@@ -2,10 +2,34 @@
   "community": "Comunidad",
   "headerSubtitle": "Conectá con personas que comparten tus valores.",
   "browseCategories": "Explorar categorías",
-  "available": "disponibles",
   "subcategories": "Subcategorías",
-  "noSubcategories": "Sin subcategorías todavía",
-  "communityCategorySubtitle": "Explorá temas de la comunidad.",
-  "communitySubcategorySubtitle": "Contenido de la comunidad para este tema.",
-  "comingSoon": "Publicaciones y eventos próximamente."
+  "communityCategorySubtitle": "Explorá sus temas y los próximos eventos.",
+  "communitySubcategorySubtitle": "Eventos y talleres sobre este tema.",
+  "notFound": "No encontrado",
+  "events": {
+    "title": "Eventos y talleres",
+    "subtitle": "Organizados por empresas de Ekoru. Reservá tu cupo. Es gratis.",
+    "empty": "No hay eventos próximos por ahora. Volvé pronto.",
+    "places": "Quedan {{left}} de {{total}} cupos",
+    "attending_one": "{{count}} persona va a asistir",
+    "attending_other": "{{count}} personas van a asistir",
+    "reserve": "Reservar cupo",
+    "full": "Cupos agotados",
+    "youAreIn": "Tu cupo está reservado",
+    "cancel": "Cancelar mi cupo",
+    "join": "Unirse en línea",
+    "online": "En línea",
+    "reserveIntro": "El organizador necesita un nombre y un correo para esperarte.",
+    "registered": "Tu cupo quedó reservado.",
+    "cancelled": "Liberamos tu cupo.",
+    "form": {
+      "name": "Nombre completo",
+      "email": "Correo electrónico",
+      "confirm": "Confirmar reserva"
+    },
+    "errors": {
+      "register": "No pudimos reservar tu cupo",
+      "cancel": "No pudimos cancelar tu cupo."
+    }
+  }
 }

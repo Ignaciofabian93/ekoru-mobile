@@ -1,5 +1,1 @@
-import LoginScreen from "@/features/auth/screens/LoginScreen";
-
-export default function Login() {
-  return <LoginScreen />;
-}
+export { default } from "@/features/auth/screens/LoginScreen";

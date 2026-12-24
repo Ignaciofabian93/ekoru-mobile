@@ -1,0 +1,105 @@
+{
+  "title": "Seu carrinho",
+  "splitNotice": "Seu carrinho tem produtos de {{count}} vendedores. Cada vendedor é pago separadamente, com seu próprio botão de pagamento.",
+  "empty": {
+    "title": "Seu carrinho está vazio",
+    "subtitle": "Explore o marketplace e adicione produtos para começar.",
+    "cta": "Ir para o marketplace"
+  },
+  "item": {
+    "remove": "Remover"
+  },
+  "actions": {
+    "clear": "Esvaziar carrinho",
+    "checkout": "Pagar",
+    "add": "Adicionar ao carrinho",
+    "inCart": "No seu carrinho · Ver carrinho"
+  },
+  "toast": {
+    "added": "Adicionado ao carrinho",
+    "loginRequired": "Entre para adicionar produtos ao carrinho",
+    "outOfStock": "Este produto está sem estoque"
+  },
+  "checkout": {
+    "sellerSubtitle": "Pagando a {{seller}}. Escolha como receber seu pedido e como pagar.",
+    "steps": {
+      "shipping": "Entrega",
+      "payment": "Pagamento",
+      "review": "Revisar"
+    },
+    "shipping": {
+      "methodTitle": "Como você quer receber?",
+      "addressTitle": "Endereço de entrega",
+      "free": "Grátis",
+      "methods": {
+        "DELIVERED_TO_HOME": "Entrega em domicílio",
+        "DELIVERED_TO_HOME_desc": "Receba seu pedido no seu endereço.",
+        "IN_HOUSE_PICKUP": "Retirada no local",
+        "IN_HOUSE_PICKUP_desc": "Retire grátis no endereço do vendedor.",
+        "IN_MID_POINT_PICKUP": "Ponto de encontro",
+        "IN_MID_POINT_PICKUP_desc": "O ponto de encontro é combinado por mensagem, não por pagamento on-line.",
+        "CARRIER": "Transportadora (Chilexpress / Starken)",
+        "CARRIER_desc": "Uma transportadora leva até você."
+      },
+      "form": {
+        "recipientName": "Nome do destinatário",
+        "address": "Endereço",
+        "addressPlaceholder": "Rua e número, apto/casa",
+        "addressReference": "Ponto de referência (opcional)",
+        "addressReferencePlaceholder": "Bloco, andar, instruções para o entregador",
+        "phone": "Telefone de contato",
+        "phonePlaceholder": "+55 ..."
+      }
+    },
+    "payment": {
+      "sectionTitle": "Forma de pagamento",
+      "redirectNotice": "Você será redirecionado para {{provider}} para concluir o pagamento com segurança. Os dados do seu cartão nunca passam pela Ekoru.",
+      "providers": {
+        "WEBPAY": "Webpay Plus",
+        "WEBPAY_desc": "Cartões de crédito, débito e pré-pagos. Processado pela Transbank.",
+        "KHIPU": "Khipu",
+        "KHIPU_desc": "Transferência bancária a partir do seu banco chileno.",
+        "MERCADOPAGO": "MercadoPago",
+        "MERCADOPAGO_desc": "Cartões e carteira digital."
+      }
+    },
+    "summary": {
+      "title": "Resumo do pedido",
+      "subtotal": "Subtotal",
+      "total": "Total"
+    },
+    "pay": "Pagar {{amount}}",
+    "errors": {
+      "missingAddress": "Preencha o endereço antes de continuar.",
+      "missingShipping": "Escolha como receber seu pedido.",
+      "missingPayment": "Selecione uma forma de pagamento.",
+      "createPaymentFailed": "Não conseguimos iniciar o pagamento. Tente novamente."
+    }
+  },
+  "confirmation": {
+    "title": {
+      "PAID": "Pagamento confirmado!",
+      "PENDING": "Confirmando seu pagamento",
+      "FAILED": "O pagamento não foi concluído",
+      "UNKNOWN": "Confirmação de pagamento"
+    },
+    "order": {
+      "PAID": "Seu pedido #{{orderId}} foi confirmado. Você receberá um e-mail com os detalhes.",
+      "UNKNOWN": "Não encontramos as informações do pagamento. Se você acha que é um erro, fale conosco.",
+      "PENDING": "Pode levar alguns segundos. Se você fechou o pagamento antes de terminar, seu carrinho continua disponível.",
+      "FAILED": "Nenhuma cobrança foi feita. Você pode tentar novamente pelo carrinho."
+    },
+    "quote": {
+      "PAID": "Você pagou o orçamento #{{quotationId}}. Avisamos o prestador e você receberá um e-mail com os detalhes.",
+      "UNKNOWN": "Não encontramos as informações do pagamento. Se você acha que é um erro, fale conosco.",
+      "PENDING": "Pode levar alguns segundos. Se você fechou o pagamento antes de terminar, pode pagar pelos seus orçamentos.",
+      "FAILED": "Nenhuma cobrança foi feita. Você pode tentar novamente pelos seus orçamentos."
+    },
+    "viewQuotes": "Ver meus orçamentos",
+    "orderNumber": "Número do pedido",
+    "quoteNumber": "Orçamento",
+    "amount": "Valor",
+    "viewOrders": "Ver meus pedidos",
+    "checkAgain": "Verificar de novo"
+  }
+}

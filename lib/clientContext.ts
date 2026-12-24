@@ -12,43 +12,9 @@ import { appLanguage } from "@/lib/locale";
 import { logger } from "@/lib/logger";
 import { storageGet, storageSet } from "@/lib/storage";
 import useAuthStore from "@/store/useAuthStore";
-import useLocationStore from "@/store/useLocationStore";
+import useExploreLocationStore from "@/store/useExploreLocationStore";
 
-/**
- * Who is calling the gateway: sent with every REST and GraphQL request, for
- * guests and signed-in sellers alike, so the gateway's logs and metrics can
- * tell builds, phones, languages and sessions apart. Built fresh for each
- * request from what the app already holds; nothing here waits or prompts.
- *
- * | Header               | Example                            |
- * | -------------------- | ---------------------------------- |
- * | Accept-Language      | es-CL,es;q=0.9,en-US;q=0.8         |
- * | X-Request-Id         | UUID, new for every request        |
- * | X-Ekoru-Client       | ekoru-mobile                       |
- * | X-Ekoru-App-Version  | 1.0.0                              |
- * | X-Ekoru-App-Build    | 42                                 |
- * | X-Ekoru-Environment  | production                         |
- * | X-Ekoru-Platform     | android                            |
- * | X-Ekoru-OS-Version   | 14                                 |
- * | X-Ekoru-Device-Model | Google Pixel 8                     |
- * | X-Ekoru-Timezone     | America/Santiago                   |
- * | X-Ekoru-Country      | CL, from the confirmed location    |
- * | X-Ekoru-Auth         | guest, authenticated               |
- * | X-Ekoru-Install-Id   | UUID, kept until uninstall         |
- * | X-Ekoru-Session-Id   | UUID, per launch or 30 min away    |
- *
- * Left out on purpose:
- * - Coordinates and the comuna. The country is enough for metrics, and headers
- *   end up in access logs.
- * - Seller id and email. The gateway reads who is signed in from the token,
- *   which can't be forged; a header can.
- * - The phone's name ("Ana's iPhone"), which is personal.
- * - User-Agent stays the platform's own: the login-alert email shows it and
- *   parses it (ekoru-users `parseUserAgent`).
- *
- * All of it is client-supplied: the gateway may log and count it, never
- * authorize on it.
- */
+// Who is calling the gateway, on every request; docs/data-flow-diagram.md lists the headers.
 
 const CLIENT_NAME = "ekoru-mobile";
 const INSTALL_ID_KEY = "client_install_id";
@@ -61,18 +27,12 @@ const LANGUAGE_TAG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/;
 /** Anything but printable ASCII: OkHttp refuses such a header and fails the request. */
 const NOT_HEADER_SAFE = /[^\x20-\x7E]/g;
 
-export type AuthStatus = "guest" | "authenticated";
+type AuthStatus = "guest" | "authenticated";
 
 export type ClientContext = {
-  /**
-   * One per request, for matching a client report to the gateway's log line.
-   * A retry after a token renewal keeps it, so the 401 and its retry read as one.
-   */
+  /** New for every request; its retry after a token renewal keeps it. */
   requestId: string;
-  /**
-   * Random, made on first use and kept until the app is uninstalled. It
-   * survives sign-out, so a guest's visit and the sign-up that follows line up.
-   */
+  /** Random, kept until the app is uninstalled, also after signing out. */
   installId: string;
   /** Random per session: a launch, or a return after 30 minutes away. */
   sessionId: string;
@@ -96,26 +56,18 @@ export type ClientContext = {
     acceptLanguage: string;
     timeZone: string | null;
   };
-  /** ISO 3166-1 alpha-2 of the location the user confirmed, if any. */
+  /** ISO 3166-1 alpha-2 of the place they explore from, if any. */
   country: string | null;
 };
 
-export type ClientContextOptions = {
-  /**
-   * Leaves out the install and session ids, for calls that promise not to
-   * identify anyone (features/tracking/track.ts).
-   */
+type ClientContextOptions = {
+  /** Leaves out the install and session ids, for calls that identify no one. */
   anonymous?: boolean;
 };
 
 type DeviceLocale = Pick<Locale, "languageTag">;
 
-// ─── Ids ──────────────────────────────────────────────────────────────────────
-
-/**
- * A v4 UUID. Hermes has no `crypto`, so Math.random stands in: these ids
- * correlate log lines and are no secret.
- */
+/** A v4 UUID. Hermes has no `crypto`, and these ids are no secret. */
 function randomId(): string {
   const webCrypto = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
   if (typeof webCrypto?.randomUUID === "function") return webCrypto.randomUUID();
@@ -138,8 +90,6 @@ function getInstallId(): string {
   }
   return installId;
 }
-
-// ─── Session and what can change while the app is away ───────────────────────
 
 let sessionId: string | null = null;
 let awaySince: number | null = null;
@@ -180,8 +130,6 @@ function readRegional(): { locales: DeviceLocale[]; timeZone: string | null } {
   return regional;
 }
 
-// ─── What doesn't change while the app runs ───────────────────────────────────
-
 let app: ClientContext["app"] | null = null;
 let device: ClientContext["device"] | null = null;
 
@@ -200,11 +148,7 @@ function withMaker(maker: string | null, model: string): string {
   return `${maker} ${model}`;
 }
 
-/**
- * expo-device, or null in a build made before it was added (an old dev
- * client): its native module is missing there and importing it throws, which
- * would take every request down with it. Loaded once, with the device.
- */
+/** Null in a build older than expo-device, where importing it throws. */
 function loadExpoDevice(): typeof ExpoDevice | null {
   try {
     return require("expo-device") as typeof ExpoDevice;
@@ -238,8 +182,7 @@ function readDevice(): ClientContext["device"] {
   const expoDevice = loadExpoDevice();
   if (!expoDevice) return fallback;
   // A model too new for expo-device's list has no name, but still its id ("iPhone17,1").
-  const model =
-    expoDevice.modelName ?? (typeof expoDevice.modelId === "string" ? expoDevice.modelId : null);
+  const model = expoDevice.modelName ?? (typeof expoDevice.modelId === "string" ? expoDevice.modelId : null);
   return {
     platform: fallback.platform,
     osVersion: expoDevice.osVersion ?? fallback.osVersion,
@@ -247,22 +190,16 @@ function readDevice(): ClientContext["device"] {
   };
 }
 
-// ─── Per request ──────────────────────────────────────────────────────────────
-
 function currentLanguage(): SupportedLanguage {
   return resolveLocale(i18next.resolvedLanguage ?? i18next.language ?? "") ?? appLanguage;
 }
 
-function confirmedCountry(): string | null {
-  const iso = useLocationStore.getState().confirmed?.isoCode?.toUpperCase();
+function detectedCountry(): string | null {
+  const iso = useExploreLocationStore.getState().location?.countryCode?.toUpperCase();
   return iso && /^[A-Z]{2}$/.test(iso) ? iso : null;
 }
 
-/**
- * The locale on screen first (es-CL), then its bare language, then the phone's
- * own languages, by falling weight. A Mexican phone, which reads `es-CL`, still
- * shows up as `es-MX` further down.
- */
+/** The locale on screen, its language, then the phone's own ones, by falling weight. */
 export function buildAcceptLanguage(
   language: SupportedLanguage,
   deviceLocales: readonly DeviceLocale[],
@@ -285,7 +222,7 @@ export function buildAcceptLanguage(
 export function getClientContext(): ClientContext {
   const { locales, timeZone } = readRegional();
   const language = currentLanguage();
-  const country = confirmedCountry();
+  const country = detectedCountry();
   app ??= readApp();
   device ??= readDevice();
 
@@ -331,10 +268,7 @@ export function toHeaders(
   return headers;
 }
 
-/**
- * The headers for one gateway request. Never throws: if something here
- * breaks, the request goes without them rather than failing.
- */
+/** The headers for one request. Never throws: the request goes without them instead. */
 export function clientContextHeaders(options?: ClientContextOptions): Record<string, string> {
   try {
     return toHeaders(getClientContext(), options);

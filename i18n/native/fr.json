@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Trouvez ce qui est près de vous : produits, boutiques, services et points de recyclage.",
+    "NSPhotoLibraryUsageDescription": "Choisissez des photos pour votre profil, vos annonces et vos échanges.",
+    "NSCameraUsageDescription": "Prenez des photos pour votre profil, vos annonces et vos échanges.",
+    "NSFaceIDUsageDescription": "Confirmez que c'est vous à la connexion ou à l'ouverture de l'app."
+  }
+}

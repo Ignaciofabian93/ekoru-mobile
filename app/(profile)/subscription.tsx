@@ -1,5 +1,1 @@
-import SubscriptionScreen from "@/features/profile/screens/SubscriptionScreen";
-
-export default function Subscription() {
-  return <SubscriptionScreen />;
-}
+export { default } from "@/features/profile/screens/SubscriptionScreen";

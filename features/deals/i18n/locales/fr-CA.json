@@ -33,5 +33,58 @@
   "cashConfirmReceived": "Je confirme avoir reçu le complément de {{amount}}.",
   "cashSettled": "Complément en espèces confirmé",
   "uploadPhoto": "Envoyer une photo de l'article reçu",
-  "changePhoto": "Changer la photo"
+  "changePhoto": "Changer la photo",
+  "subtitle": "Achats et ventes en espèces, en personne. Confirmez la remise avec une photo.",
+  "awaitingOther": "Vous avez confirmé — en attente de l'autre partie.",
+  "party": {
+    "buyer": "Acheteur",
+    "seller": "Vendeur"
+  },
+  "loadError": "Impossible de charger vos accords",
+  "viewDeal": "Voir mon accord",
+  "requestPurchase": "Demander l'achat",
+  "swap": "Échanger",
+  "cashHint": "Vous payez comptant, en personne, quand vous recevez l'article.",
+  "sold": "Cet article a déjà été vendu",
+  "reserved": "Réservé pour quelqu'un d'autre",
+  "reason": "Motif",
+  "underReview": "EKORU examine cet accord.",
+  "pointsEarned": "Vous avez gagné {{points}} éco-points avec cet accord.",
+  "purchase": {
+    "title": "Demander à l'acheter ?",
+    "message": "Nous préviendrons la personne qui le vend. Si elle accepte, vous vous rencontrez et lui payez {{price}} comptant.",
+    "confirm": "Demander"
+  },
+  "proposal": {
+    "sent": "Demande envoyée",
+    "sentMessage": "Nous vous préviendrons quand on vous répondra.",
+    "failed": "Impossible d'envoyer votre demande"
+  },
+  "swapForm": {
+    "title": "Proposez un échange",
+    "notFound": "Cet article n'est plus disponible",
+    "receive": "Vous recevez",
+    "interests": "Ce qui l'intéresse : {{list}}",
+    "offer": "Vous offrez",
+    "noProducts": "Vous n'avez aucune annonce active à offrir",
+    "publish": "Publier un produit",
+    "noCash": "Les prix sont proches : personne n'ajoute d'argent.",
+    "message": "Message (facultatif)",
+    "messagePlaceholder": "Parlez-lui de ce que vous offrez…",
+    "points": "Une fois l'échange terminé, chacun gagne au moins {{points}} éco-points.",
+    "send": "Envoyer la proposition"
+  },
+  "problem": {
+    "open": "J'ai un problème",
+    "deal": "Accord n° {{id}}",
+    "title": "Dites-nous ce qui s'est passé",
+    "placeholder": "Ex. : l'article n'est pas comme sur les photos",
+    "cancel": "Annuler l'accord",
+    "cancelHint": "Les produits redeviennent disponibles et l'autre personne verra votre motif.",
+    "dispute": "Demander l'aide d'EKORU",
+    "disputeHint": "Nous examinerons ce qui s'est passé. En attendant, l'accord est suspendu.",
+    "send": "Envoyer",
+    "cancelDone": "Vous avez annulé l'accord",
+    "disputeDone": "Nous examinerons votre cas"
+  }
 }

@@ -1,13 +1,25 @@
 import { GET_SERVICE_BY_ID } from "@/graphql/services/queries";
 import type { ServicePricing } from "@/types/enums";
-import type { Seller } from "@/types/user";
+import type { SellerLike } from "@/types/user";
 import { useQuery } from "@apollo/client/react";
 
-/**
- * What the service screen reads from `getService` (`ServiceDetailFields`).
- * Most operational fields are nullable: a provider can publish before filling
- * in scheduling or coverage, and the screen skips the rows it has no value for.
- */
+export interface ServiceFaq {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface ServicePackage {
+  id: string;
+  name: string;
+  description: string | null;
+  totalPrice: number;
+  discountPercentage: number | null;
+  validityDays: number | null;
+  items: { id: string; quantity: number; serviceName: string | null }[];
+}
+
+/** What a service's page shows; a provider can publish with most of it still empty. */
 export interface ServiceDetail {
   id: string;
   name: string;
@@ -15,13 +27,13 @@ export interface ServiceDetail {
   sellerId: string;
   pricingType: ServicePricing | null;
   basePrice: number | null;
-  /** Minutes, stored as a string by the subgraph. */
-  /** Minutes (GraphQL Int). */
+  /** In the provider's own words, e.g. "50.000–150.000". */
+  priceRange?: string | null;
+  /** In minutes. */
   duration: number | null;
-  images: string[] | null;
-  /** Own first photo, or the provider's logo when the service has none. */
+  /** Its own first photo, or the provider's logo when it has none. */
   displayImage?: string | null;
-  isActive: boolean | null;
+  isActive?: boolean;
   isCurrentlyAvailable: boolean | null;
   advanceBookingDays: number | null;
   /** Kilometres the provider travels. */
@@ -30,14 +42,19 @@ export interface ServiceDetail {
   isRemoteService: boolean | null;
   averageRating: number | null;
   reviewCount: number | null;
-  seller: Seller | null;
+  seller: SellerLike;
   serviceCategory: { subCategory: string | null } | null;
+  faqs: ServiceFaq[] | null;
+  packages: ServicePackage[] | null;
 }
 
 export default function useService(id: string) {
-  const { data, loading } = useQuery<{ getService: ServiceDetail | null }>(GET_SERVICE_BY_ID, {
-    variables: { id },
-    skip: !id,
-  });
-  return { service: data?.getService ?? null, loading };
+  const { data, loading, error, refetch } = useQuery<{ getService: ServiceDetail | null }>(
+    GET_SERVICE_BY_ID,
+    {
+      variables: { id },
+      skip: !id,
+    },
+  );
+  return { service: data?.getService ?? null, loading, error, refetch };
 }

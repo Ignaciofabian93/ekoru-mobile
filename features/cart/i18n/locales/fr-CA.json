@@ -1,0 +1,105 @@
+{
+  "title": "Votre panier",
+  "splitNotice": "Votre panier contient des articles de {{count}} vendeurs. Chaque vendeur est payé séparément, avec son propre bouton de paiement.",
+  "empty": {
+    "title": "Votre panier est vide",
+    "subtitle": "Parcourez la marketplace et ajoutez des produits pour commencer.",
+    "cta": "Aller à la marketplace"
+  },
+  "item": {
+    "remove": "Supprimer"
+  },
+  "actions": {
+    "clear": "Vider le panier",
+    "checkout": "Payer",
+    "add": "Ajouter au panier",
+    "inCart": "Dans votre panier · Voir le panier"
+  },
+  "toast": {
+    "added": "Ajouté au panier",
+    "loginRequired": "Connectez-vous pour ajouter des articles au panier",
+    "outOfStock": "Ce produit est en rupture de stock"
+  },
+  "checkout": {
+    "sellerSubtitle": "Paiement à {{seller}}. Choisissez comment recevoir votre commande et comment payer.",
+    "steps": {
+      "shipping": "Retrait ou livraison",
+      "payment": "Paiement",
+      "review": "Revue"
+    },
+    "shipping": {
+      "methodTitle": "Comment souhaitez-vous la recevoir ?",
+      "addressTitle": "Adresse de livraison",
+      "free": "Gratuit",
+      "methods": {
+        "DELIVERED_TO_HOME": "Livraison à domicile",
+        "DELIVERED_TO_HOME_desc": "Recevez votre commande à votre adresse.",
+        "IN_HOUSE_PICKUP": "Retrait sur place",
+        "IN_HOUSE_PICKUP_desc": "Retrait gratuit chez le vendeur.",
+        "IN_MID_POINT_PICKUP": "Point de rencontre",
+        "IN_MID_POINT_PICKUP_desc": "Le point de rencontre se coordonne par message, pas par paiement en ligne.",
+        "CARRIER": "Transporteur (Chilexpress / Starken)",
+        "CARRIER_desc": "Une entreprise de transport vous l'apporte."
+      },
+      "form": {
+        "recipientName": "Nom du destinataire",
+        "address": "Adresse",
+        "addressPlaceholder": "Rue et numéro, app/maison",
+        "addressReference": "Référence (optionnel)",
+        "addressReferencePlaceholder": "Bâtiment, étage, instructions pour le livreur",
+        "phone": "Téléphone de contact",
+        "phonePlaceholder": "+1 ..."
+      }
+    },
+    "payment": {
+      "sectionTitle": "Mode de paiement",
+      "redirectNotice": "Vous serez redirigé vers {{provider}} pour effectuer le paiement de manière sécurisée. Vos données de carte ne transitent jamais par Ekoru.",
+      "providers": {
+        "WEBPAY": "Webpay Plus",
+        "WEBPAY_desc": "Cartes de crédit, débit et prépayées. Traité par Transbank.",
+        "KHIPU": "Khipu",
+        "KHIPU_desc": "Virement depuis votre banque chilienne.",
+        "MERCADOPAGO": "MercadoPago",
+        "MERCADOPAGO_desc": "Cartes et portefeuille numérique."
+      }
+    },
+    "summary": {
+      "title": "Résumé de la commande",
+      "subtotal": "Sous-total",
+      "total": "Total"
+    },
+    "pay": "Payer {{amount}}",
+    "errors": {
+      "missingAddress": "Complétez l'adresse avant de continuer.",
+      "missingShipping": "Choisissez comment recevoir votre commande.",
+      "missingPayment": "Sélectionnez un mode de paiement.",
+      "createPaymentFailed": "Impossible de démarrer le paiement. Réessayez."
+    }
+  },
+  "confirmation": {
+    "title": {
+      "PAID": "Paiement confirmé !",
+      "PENDING": "Confirmation de votre paiement",
+      "FAILED": "Le paiement n'a pas abouti",
+      "UNKNOWN": "Confirmation de paiement"
+    },
+    "order": {
+      "PAID": "Votre commande #{{orderId}} a été confirmée. Vous recevrez un courriel avec les détails.",
+      "UNKNOWN": "Nous n'avons pas trouvé d'informations de paiement. Si vous pensez qu'il s'agit d'une erreur, contactez-nous.",
+      "PENDING": "Cela peut prendre quelques secondes. Si vous avez fermé le paiement avant la fin, votre panier est toujours disponible.",
+      "FAILED": "Aucun montant n'a été débité. Vous pouvez réessayer à partir de votre panier."
+    },
+    "quote": {
+      "PAID": "Vous avez payé le devis n° {{quotationId}}. Nous avons prévenu le prestataire et vous avez reçu le détail par courriel.",
+      "UNKNOWN": "Nous n'avons pas trouvé d'informations de paiement. Si vous pensez qu'il s'agit d'une erreur, contactez-nous.",
+      "PENDING": "Cela peut prendre quelques secondes. Si vous avez fermé le paiement avant la fin, vous pouvez payer à partir de vos devis.",
+      "FAILED": "Aucun montant n'a été débité. Vous pouvez réessayer à partir de vos devis."
+    },
+    "viewQuotes": "Voir mes devis",
+    "orderNumber": "Numéro de commande",
+    "quoteNumber": "Devis",
+    "amount": "Montant",
+    "viewOrders": "Voir mes commandes",
+    "checkAgain": "Vérifier de nouveau"
+  }
+}

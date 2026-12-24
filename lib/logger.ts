@@ -1,47 +1,28 @@
-/**
- * App-level logger
- * ─────────────────────────────────────────────────────────────────
- * Centralises error/event logging so the transport layer can be
- * swapped out (e.g. add Sentry) in one place without touching
- * call sites.
- *
- * Usage:
- *   import { logger } from "@/lib/logger";
- *   logger.error("ErrorBoundary", error);
- * ─────────────────────────────────────────────────────────────────
- */
 import * as Sentry from "@sentry/react-native";
 
-type LogLevel = "info" | "warn" | "error";
+type LogLevel = "warn" | "error";
 
-function log(
-  level: LogLevel,
-  context: string,
-  error?: Error | unknown,
-  extra?: Record<string, unknown>,
-) {
-  const timestamp = new Date().toISOString();
-  const prefix = `[${timestamp}] [${level.toUpperCase()}] [${context}]`;
+function log(level: LogLevel, context: string, detail?: unknown, extra?: Record<string, unknown>) {
+  const print = level === "error" ? console.error : console.warn;
+  print(`[${new Date().toISOString()}] [${level.toUpperCase()}] [${context}]`, detail, extra ?? "");
 
-  if (level === "error") {
-    console.error(prefix, error, extra ?? "");
-  } else if (level === "warn") {
-    console.warn(prefix, error, extra ?? "");
-  } else {
-    console.warn(prefix, error, extra ?? "");
-  }
-
-  // ─── Sentry reporting ────────────────────────────────────────────
-  if (level === "error" && error instanceof Error) {
-    Sentry.captureException(error, { extra: { context, ...extra } });
+  if (level === "error" && detail instanceof Error) {
+    Sentry.captureException(detail, { extra: { context, ...extra } });
   }
 }
 
+/** Every log goes through here; errors also reach Sentry. */
 export const logger = {
-  info: (context: string, message?: unknown, extra?: Record<string, unknown>) =>
-    log("info", context, message, extra),
   warn: (context: string, message?: unknown, extra?: Record<string, unknown>) =>
     log("warn", context, message, extra),
   error: (context: string, error?: unknown, extra?: Record<string, unknown>) =>
     log("error", context, error, extra),
 };
+
+/** What Sentry keeps of each step before an error: never what the person sent, tapped or looked for. */
+export function withoutPersonalData({ message, data, ...step }: Sentry.Breadcrumb): Sentry.Breadcrumb {
+  // Its data can be a whole failed request, with the password in it
+  if (step.category === "console") return { ...step, message };
+  if (step.type === "http") return { ...step, data: { ...data, url: String(data?.url).split("?")[0] } };
+  return step;
+}

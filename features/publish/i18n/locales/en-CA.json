@@ -1,0 +1,200 @@
+{
+  "form": {
+    "name": "Title",
+    "description": "Description",
+    "condition": "Condition",
+    "conditionPlaceholder": "Select condition",
+    "conditionDescription": "Condition details",
+    "conditionDescriptionPlaceholder": "Any wear, marks or repairs (optional)",
+    "brand": "Brand",
+    "color": "Colour",
+    "colorPlaceholder": "e.g. Charcoal grey (optional)",
+    "department": "Department",
+    "departmentPlaceholder": "Select a department",
+    "productCategory": "Product type",
+    "productCategoryPlaceholder": "Select a product type",
+    "price": "Price",
+    "isExchangeable": "Open to exchanges",
+    "isExchangeableHint": "Let buyers propose item swaps",
+    "brandPlaceholder": "e.g. Ikea",
+    "pricePlaceholder": "e.g. 15000",
+    "categoryHint": "The right category helps people find you.",
+    "tagsHint": "Optional: they help buyers discover your listing.",
+    "category": "Category",
+    "categoryPlaceholder": "Select a category",
+    "subcategory": "Subcategory",
+    "subcategoryPlaceholder": "Select a subcategory",
+    "keywords": "Keywords",
+    "keywordsPlaceholder": "Separated by commas (optional)",
+    "interests": "What would you swap it for?",
+    "interestsPlaceholder": "e.g. Bike, books",
+    "interestsHint": "Separate with commas. Leave it empty to stay open to any offer.",
+    "pricingType": "Pricing type",
+    "priceRange": "Price range",
+    "priceRangePlaceholder": "e.g. 50,000–150,000 (optional)",
+    "duration": "Duration (minutes)",
+    "durationPlaceholder": "e.g. 60 (optional)",
+    "materialsHint": "Add what it is made of and how much of each. We work out its impact from that.",
+    "percentage": "Percentage",
+    "recycledContent": "Recycled content (%)",
+    "recycledContentPlaceholder": "e.g. 80 (optional)",
+    "extrasHint": "All of this is optional, but it helps buyers decide.",
+    "anySize": "Not specified",
+    "dimensionUnit": "Measurement unit",
+    "warranty": "Comes with a warranty",
+    "warrantyDuration": "Months of warranty",
+    "featuresPlaceholder": "One per line",
+    "hasOffer": "On offer",
+    "hasOfferHint": "Show a discounted price on this product",
+    "offerPrice": "Offer price",
+    "stock": "Stock",
+    "stockPlaceholder": "Available units",
+    "lowStockThreshold": "Low stock alert",
+    "lowStockThresholdHint": "Get flagged when stock reaches this level (optional)",
+    "materialPlaceholder": "Select a material",
+    "addMaterial": "Add material",
+    "removeMaterial": "Remove material",
+    "materialTotal": "Total: {{total}}%",
+    "weight": "Weight",
+    "unit": "Unit",
+    "size": "Size",
+    "weightSizeHint": "If you leave weight or size empty, we use your category's average.",
+    "length": "Length",
+    "width": "Width",
+    "height": "Height",
+    "warrantyDurationPlaceholder": "e.g. 12",
+    "features": "Features",
+    "sku": "SKU",
+    "skuPlaceholder": "Internal code (optional)",
+    "barcode": "Barcode",
+    "barcodePlaceholder": "EAN / UPC (optional)"
+  },
+  "steps": {
+    "photos": "Photos",
+    "details": "Listing details",
+    "category": "Category",
+    "pricing": "Pricing & options",
+    "tags": "Tags",
+    "materials": "Materials",
+    "inventory": "Price & stock",
+    "extras": "More details"
+  },
+  "actions": {
+    "publish": "Publish"
+  },
+  "feedback": {
+    "missing": "Some fields are missing",
+    "images": "Add at least one photo",
+    "price": "Please enter a valid price",
+    "published": "Your listing has been published",
+    "name": "Enter a title",
+    "description": "Description must be at least {{min}} characters",
+    "brand": "Enter the brand",
+    "condition": "Select a condition",
+    "productCategoryId": "Select a product type",
+    "uploading": "Uploading your photos and publishing…",
+    "failed": "We couldn't publish it",
+    "subcategoryId": "Select a subcategory",
+    "materials": "Pick each material and its share: together they must add up to 100%",
+    "stock": "Enter how many units you have",
+    "pricingType": "Choose how you charge",
+    "offerPrice": "The offer price must be lower than the regular price"
+  },
+  "tags": {
+    "SUSTAINABLE": "Sustainable",
+    "HANDMADE": "Handmade",
+    "CRUELTY_FREE": "Cruelty free",
+    "REFURBISHED": "Refurbished",
+    "FOR_REPAIR": "For repair",
+    "EXCHANGEABLE": "Exchangeable",
+    "FREE_SHIPPING": "Free shipping",
+    "OPEN_TO_OFFERS": "Open to offers",
+    "FAMILY_BUSINESS": "Family business",
+    "WOMAN_OWNED": "Woman owned",
+    "SUPPORTS_CAUSE": "Supports a cause",
+    "CHARITY_SUPPORT": "Charity support",
+    "DELIVERED_TO_HOME": "Delivered to home",
+    "IN_HOUSE_PICKUP": "Local pickup"
+  },
+  "photos": {
+    "hint": "Add up to {{max}} photos. The first one will be the cover.",
+    "gallery": "Gallery",
+    "galleryHint": "Choose photos from your phone",
+    "camera": "Camera",
+    "cameraHint": "Take a photo now",
+    "cover": "Cover",
+    "remove": "Remove photo {{index}}"
+  },
+  "intro": {
+    "title": "List a product",
+    "body": "Turn unused items into impact: every listing helps reduce waste.",
+    "howItWorks": "How it works",
+    "cta": "Start listing",
+    "note": "Free to list. We only earn when you sell.",
+    "steps": {
+      "photos": {
+        "title": "Add photos",
+        "body": "Up to {{max}} clear images"
+      },
+      "details": {
+        "title": "Describe it",
+        "body": "Title, condition, details"
+      },
+      "pricing": {
+        "title": "Set a price",
+        "body": "Or offer it for exchange"
+      },
+      "tags": {
+        "title": "Choose eco tags",
+        "body": "Sustainable, handmade, cruelty-free…"
+      }
+    }
+  },
+  "edit": {
+    "title": "Edit listing",
+    "save": "Save changes",
+    "saving": "Saving your changes…",
+    "saved": "Changes saved",
+    "failed": "We couldn't save your changes",
+    "notFound": "Listing not found",
+    "notFoundHint": "You may have deleted it, or it isn't yours."
+  },
+  "examples": {
+    "PRODUCT": {
+      "name": "e.g. Vintage wooden chair",
+      "description": "Describe condition, materials, dimensions..."
+    },
+    "STORE_PRODUCT": {
+      "name": "e.g. Reusable steel bottle",
+      "description": "Say what it is for, how to care for it and what sets it apart..."
+    },
+    "SERVICE": {
+      "name": "e.g. Bike repair",
+      "description": "Say what is included, how you work and what you need from the client..."
+    }
+  },
+  "business": {
+    "title": "Publish what you offer",
+    "body": "Reach people who prefer to buy responsibly.",
+    "pick": "What do you want to publish?",
+    "STORE_PRODUCT": {
+      "title": "Store product",
+      "body": "A new item sold from your store"
+    },
+    "SERVICE": {
+      "title": "Service",
+      "body": "Something you do for your clients"
+    },
+    "mine": {
+      "title": "My listings",
+      "body": "Edit, pause or delete what you've published"
+    }
+  },
+  "sizes": {
+    "XS": "XS · Extra small",
+    "S": "S · Small",
+    "M": "M · Medium",
+    "L": "L · Large",
+    "XL": "XL · Extra large"
+  }
+}

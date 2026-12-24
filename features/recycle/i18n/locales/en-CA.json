@@ -1,0 +1,42 @@
+{
+  "map": {
+    "locating": "Getting your location…",
+    "loadingPoints": "Loading points…",
+    "loadingSlow": "Loading the points in your area… the first time can take up to a minute.",
+    "count_one": "{{count}} point within {{radius}}",
+    "count_other": "{{count}} points within {{radius}}",
+    "centerOnMe": "Centre on my location"
+  },
+  "radius": {
+    "label": "Distance",
+    "option": "{{km}} km"
+  },
+  "permission": {
+    "title": "Location permission required",
+    "retry": "Try again",
+    "hint": "Turn on the location permission in your phone settings to find recycling points nearby."
+  },
+  "error": {
+    "title": "Could not load the map",
+    "noPosition": "We can't find your location"
+  },
+  "point": {
+    "fallbackName": "Recycling point",
+    "noMaterials": "Accepted materials not specified"
+  },
+  "materials": {
+    "glass": "Glass",
+    "paper": "Paper",
+    "cardboard": "Cardboard",
+    "plastic": "Plastic",
+    "plastic_bottles": "Bottles",
+    "cans": "Cans",
+    "aluminium": "Aluminum",
+    "metal": "Metal",
+    "clothes": "Clothes",
+    "batteries": "Batteries",
+    "electronics": "Electronics",
+    "organic": "Organic",
+    "wood": "Wood"
+  }
+}

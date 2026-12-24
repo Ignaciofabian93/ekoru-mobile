@@ -9,21 +9,19 @@ export const ADD_SERVICE = gql`
   }
 `;
 
+/** Answers what it can change, so that every screen showing the service follows. */
 export const UPDATE_SERVICE = gql`
   mutation UpdateService($input: UpdateServiceInput!) {
     updateService(input: $input) {
       id
       name
-      updatedAt
-    }
-  }
-`;
-
-export const DELETE_SERVICE = gql`
-  mutation DeleteService($id: ID!) {
-    deleteService(id: $id) {
-      id
-      deletedAt
+      description
+      pricingType
+      basePrice
+      priceRange
+      duration
+      images
+      displayImage
     }
   }
 `;
@@ -33,6 +31,14 @@ export const TOGGLE_SERVICE_ACTIVE = gql`
     toggleServiceActive(id: $id) {
       id
       isActive
+    }
+  }
+`;
+
+export const DELETE_SERVICE = gql`
+  mutation DeleteService($id: ID!) {
+    deleteService(id: $id) {
+      id
     }
   }
 `;

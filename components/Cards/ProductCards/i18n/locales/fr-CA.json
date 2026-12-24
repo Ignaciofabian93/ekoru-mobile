@@ -1,14 +1,4 @@
 {
-  "condition": {
-    "NEW": "Neuf",
-    "LIKE_NEW": "Comme neuf",
-    "OPEN_BOX": "Boîte ouverte",
-    "REFURBISHED": "Reconditionné",
-    "GOOD": "Bon",
-    "FAIR": "Correct",
-    "POOR": "Médiocre",
-    "FOR_PARTS": "Pour pièces"
-  },
   "badges": {
     "acceptsExchange": "Accepte l'échange",
     "discount": "-{{value}} %",
@@ -18,7 +8,8 @@
     "noDescription": "Cette annonce n'a pas encore de description."
   },
   "price": {
-    "from": "À partir de"
+    "from": "À partir de",
+    "onQuote": "Sur devis"
   },
   "stock": {
     "lowStock": "Plus que {{value}}"
@@ -38,21 +29,14 @@
   },
   "impact": {
     "saved": "Impact évité",
-    "viewImpact": "Voir l'impact",
     "composition": "Composition",
     "viewComposition": "Voir la composition",
     "compositionDisclaimer": "Les pourcentages sont des moyennes estimées pour ce type de produit. Nous cherchons à les rapprocher le plus possible de sa composition réelle.",
     "co2": "CO₂ économisé",
     "water": "Eau économisée",
-    "co2Short": "CO₂",
-    "waterShort": "Eau",
     "co2Unit": "kg",
     "waterUnit": "L",
     "noMaterials": "Aucun matériau déclaré"
-  },
-  "scroller": {
-    "previous": "Voir les précédents",
-    "next": "Voir plus"
   },
   "errors": {
     "like": "Impossible de mettre à jour vos favoris. Veuillez réessayer."

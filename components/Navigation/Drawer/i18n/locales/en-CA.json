@@ -1,0 +1,26 @@
+{
+  "header": "Menu",
+  "sections": {
+    "account": "Account",
+    "explore": "Explore",
+    "support": "Support"
+  },
+  "home": "Home",
+  "marketplace": "Marketplace",
+  "stores": "Stores",
+  "services": "Services",
+  "community": "Community",
+  "blog": "Blog",
+  "upload": "Publish",
+  "contact": "Contact",
+  "profile": "Profile",
+  "settings": "Settings",
+  "orders": "My purchases",
+  "environmentalImpact": "Environmental impact",
+  "logOut": "Sign out",
+  "logIn": "Sign in",
+  "notifications": "Notifications",
+  "deals": "My deals",
+  "messages": "Messages",
+  "sales": "My sales"
+}

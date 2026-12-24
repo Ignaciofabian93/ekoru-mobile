@@ -1,5 +1,1 @@
-import MarketplaceScreen from "@/features/marketplace/screens/MarketplaceScreen";
-
-export default function Marketplace() {
-  return <MarketplaceScreen />;
-}
+export { default } from "@/features/marketplace/screens/MarketplaceScreen";

@@ -4,10 +4,6 @@ export const REGISTER_PERSON = gql`
   mutation RegisterPerson($input: RegisterPersonInput!) {
     registerPerson(input: $input) {
       id
-      email
-      sellerType
-      createdAt
-      updatedAt
     }
   }
 `;
@@ -16,10 +12,6 @@ export const REGISTER_BUSINESS = gql`
   mutation RegisterBusiness($input: RegisterBusinessInput!, $language: Language) {
     registerBusiness(input: $input, language: $language) {
       id
-      email
-      sellerType
-      createdAt
-      updatedAt
     }
   }
 `;

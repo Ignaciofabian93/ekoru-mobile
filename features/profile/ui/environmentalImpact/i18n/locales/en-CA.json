@@ -1,39 +1,46 @@
 {
   "header": {
-    "title": "Environmental Impact",
-    "subtitle": "Your environmental impact based on your purchases"
+    "title": "Environmental impact",
+    "subtitle": "What you avoided by buying and selling second-hand"
   },
-  "yourTotalImpact": "Your total impact",
-  "carbonSaved": "Carbon saved",
-  "co2Unit": "kg CO₂",
-  "co2Sub": "= {{trees}} trees/year",
-  "waterSaved": "Water saved",
-  "waterUnit": "litres",
-  "waterSub": "= {{days}} days drinking water",
-  "wasteDiverted": "Waste diverted",
-  "wasteUnit": "kg",
-  "wasteSub": "from landfill",
-  "impact": {
-    "metricCO2": "CO₂",
-    "metricWater": "Water",
-    "metricWaste": "Waste",
-    "impactByActivity": "Impact by activity",
-    "tapToCompare": "Tap to compare metrics",
-    "activity_purchases": "Purchases",
-    "activity_selling": "Selling",
-    "activity_exchanges": "Exchanges",
-    "transactions_other": "{{count}} transactions",
-    "co2Trend": "CO₂ saved trend",
-    "kgSavedPerMonth": "kg saved / month",
-    "lastSixMonths": "Last 6 months",
-    "trendVsLastMonth": "+{{pct}}% vs last month",
-    "sustainableMaterials": "Sustainable materials",
-    "acrossYourProducts": "Across your products",
-    "realWorldEquivalents": "Real-world equivalents",
-    "equivTrees": "trees planted",
-    "equivWaterDays": "days of drinking water",
-    "equivWasteKg": "kg waste diverted",
-    "howCalculated": "How is this calculated?",
-    "calculationExplanation": "Your impact is estimated using lifecycle assessment data for each product category. Values represent the difference between buying new vs. secondhand or recycled goods."
-  }
+  "loadError": "We couldn't load your impact",
+  "empty": {
+    "title": "No impact in {{year}} yet",
+    "description": "Once you complete a purchase, a sale or an exchange, you'll see here how much CO₂ and water you helped save.",
+    "business": "We measure the savings of second-hand items changing hands. Measurement for stores and services is on its way.",
+    "browse": "Browse the marketplace"
+  },
+  "totals": {
+    "co2": "CO₂ avoided",
+    "water": "Water saved"
+  },
+  "figures": {
+    "items": "Items",
+    "sales": "Purchases and sales",
+    "exchanges": "Exchanges"
+  },
+  "equivalents": "Real-world equivalents",
+  "metrics": {
+    "co2": "CO₂",
+    "water": "Water"
+  },
+  "months": {
+    "title": "Month by month"
+  },
+  "categories": {
+    "title": "By category",
+    "unknown": "Uncategorized",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items"
+  },
+  "topItems": {
+    "title": "Your biggest CO₂ savings",
+    "unknown": "Product",
+    "BUYER": "Received",
+    "SELLER": "Passed on",
+    "SALE": "Purchase or sale",
+    "EXCHANGE": "Exchange"
+  },
+  "howCalculated": "How is this calculated?",
+  "calculationExplanation": "Your impact is estimated using lifecycle assessment data for each product category: it is the difference between buying new and second-hand. It is calculated when each deal completes and doesn't change afterwards."
 }

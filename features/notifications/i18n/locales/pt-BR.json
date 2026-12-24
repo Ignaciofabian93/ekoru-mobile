@@ -11,7 +11,6 @@
   },
   "loading": "Carregando…",
   "markAllRead": "Marcar todas como lidas",
-  "markRead": "Marcar como lida",
   "filters": {
     "all": "Todas",
     "unread": "Não lidas"
@@ -24,11 +23,5 @@
     "days": "há {{count}} d",
     "weeks": "há {{count}} sem"
   },
-  "push": {
-    "title": "Notificações push",
-    "enable": "Ativar notificações push",
-    "denied": "Permissão negada. Ative-a nas configurações do sistema.",
-    "failed": "Não conseguimos ativar as notificações. Tente novamente."
-  },
-  "markReadAction": "Marcar como lida"
+  "loadError": "Não conseguimos carregar suas notificações"
 }

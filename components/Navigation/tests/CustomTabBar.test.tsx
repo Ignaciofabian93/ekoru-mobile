@@ -1,6 +1,5 @@
-import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import React from "react";
+import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { Dimensions, StyleSheet } from "react-native";
 
 import CustomTabBar from "../TabBar/CustomTabBar";
@@ -30,7 +29,8 @@ jest.mock("react-native-reanimated", () => {
 });
 
 const TABS = ["index", "recycle", "publish", "cart", "profile"];
-const navigation = { emit: jest.fn(() => ({ defaultPrevented: false })), navigate: jest.fn() };
+const emitter = { emit: jest.fn(() => ({ defaultPrevented: false })) };
+const navigateToTab = jest.fn();
 
 function renderBar(active = "index", options: Record<string, object> = {}) {
   // A file the layout hides still reaches the bar as a route, after the others.
@@ -48,7 +48,7 @@ function renderBar(active = "index", options: Record<string, object> = {}) {
       },
     ]),
   );
-  const props = { state: { index: names.indexOf(active), routes }, descriptors, navigation };
+  const props = { state: { index: names.indexOf(active), routes }, descriptors, emitter, navigateToTab };
   return render(<CustomTabBar {...(props as unknown as BottomTabBarProps)} />);
 }
 
@@ -67,41 +67,41 @@ describe("CustomTabBar", () => {
     mockAuthenticated = false;
   });
 
-  it("shows the tabs in order, without the hidden ones", () => {
-    renderBar();
+  it("shows the tabs in order, without the hidden ones", async () => {
+    await renderBar();
     const labels = screen.getAllByRole("button").map((button) => button.props.accessibilityLabel);
     expect(labels).toEqual(TABS);
   });
 
-  it("opens the cart tab, for guests too", () => {
-    renderBar();
-    fireEvent.press(screen.getByLabelText("cart"));
-    expect(navigation.navigate).toHaveBeenCalledWith("cart", undefined);
+  it("opens the cart tab, for guests too", async () => {
+    await renderBar();
+    await fireEvent.press(screen.getByLabelText("cart"));
+    expect(navigateToTab).toHaveBeenCalledWith("cart");
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it("sends guests to sign in when they press publish", () => {
-    renderBar();
-    fireEvent.press(screen.getByLabelText("publish"));
+  it("sends guests to sign in when they press publish", async () => {
+    await renderBar();
+    await fireEvent.press(screen.getByLabelText("publish"));
     expect(mockPush).toHaveBeenCalledWith("/(auth)");
-    expect(navigation.navigate).not.toHaveBeenCalled();
+    expect(navigateToTab).not.toHaveBeenCalled();
   });
 
-  it("opens publish for signed-in users", () => {
+  it("opens publish for signed-in users", async () => {
     mockAuthenticated = true;
-    renderBar();
-    fireEvent.press(screen.getByLabelText("publish"));
-    expect(navigation.navigate).toHaveBeenCalledWith("publish", undefined);
+    await renderBar();
+    await fireEvent.press(screen.getByLabelText("publish"));
+    expect(navigateToTab).toHaveBeenCalledWith("publish");
   });
 
-  it("shows a tab's badge and its own accessibility label", () => {
-    renderBar("index", { cart: { tabBarBadge: 4, tabBarAccessibilityLabel: "My cart, 4 items" } });
+  it("shows a tab's badge and its own accessibility label", async () => {
+    await renderBar("index", { cart: { tabBarBadge: 4, tabBarAccessibilityLabel: "My cart, 4 items" } });
     expect(screen.getByText("4")).toBeTruthy();
     expect(screen.getByLabelText("My cart, 4 items")).toBeTruthy();
   });
 
-  it("caps the badge at 99+", () => {
-    renderBar("index", { cart: { tabBarBadge: 120 } });
+  it("caps the badge at 99+", async () => {
+    await renderBar("index", { cart: { tabBarBadge: 120 } });
     expect(screen.getByText("99+")).toBeTruthy();
   });
 
@@ -110,14 +110,14 @@ describe("CustomTabBar", () => {
     ["recycle", 1],
     ["cart", 3],
     ["profile", 4],
-  ])("keeps the highlight under %s", (name, slot) => {
-    renderBar(name);
+  ])("keeps the highlight under %s", async (name, slot) => {
+    await renderBar(name);
     expect(indicatorStyle().opacity).toBe(1);
     expect(indicatorSlot()).toBeCloseTo(slot);
   });
 
-  it.each(["publish", "notifications"])("hides the highlight on %s", (name) => {
-    renderBar(name);
+  it.each(["publish", "notifications"])("hides the highlight on %s", async (name) => {
+    await renderBar(name);
     expect(indicatorStyle().opacity).toBe(0);
   });
 });

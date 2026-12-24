@@ -1,40 +1,21 @@
-export type Country = {
+export interface Country {
   id: number;
   country: string;
-  countryConfig?: CountryConfig;
-};
+  /** ISO 3166-1 alpha-2, e.g. "CL". */
+  code?: string | null;
+}
 
-export type Region = {
+export interface Region {
   id: number;
   region: string;
-  countryId: number;
-};
+}
 
-export type City = {
+export interface City {
   id: number;
   city: string;
-  regionId: number;
-};
+}
 
-export type County = {
+export interface County {
   id: number;
   county: string;
-  cityId: number;
-};
-
-export type CountryConfig = {
-  id: number;
-  countryId: number;
-  countryCode: string;
-  currencyCode: string;
-  currencySymbol: string;
-  taxIdLabel: string;
-  taxIdFormat?: string;
-  defaultTimezone: string;
-  defaultLocale: string;
-  isActive: boolean;
-  phonePrefix: string;
-  availablePaymentProviders: Record<string, unknown>;
-  createdAt: string;
-  updatedAt: string;
-};
+}

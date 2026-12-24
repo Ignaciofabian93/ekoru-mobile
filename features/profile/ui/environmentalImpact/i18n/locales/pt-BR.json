@@ -1,39 +1,46 @@
 {
   "header": {
     "title": "Impacto ambiental",
-    "subtitle": "Seu impacto ambiental com base nas suas compras"
+    "subtitle": "O que você evitou ao comprar e vender de segunda mão"
   },
-  "yourTotalImpact": "Seu impacto total",
-  "carbonSaved": "Carbono economizado",
-  "co2Unit": "kg CO₂",
-  "co2Sub": "= {{trees}} árvores/ano",
-  "waterSaved": "Água economizada",
-  "waterUnit": "litros",
-  "waterSub": "= {{days}} dias de água potável",
-  "wasteDiverted": "Resíduos evitados",
-  "wasteUnit": "kg",
-  "wasteSub": "do aterro",
-  "impact": {
-    "metricCO2": "CO₂",
-    "metricWater": "Água",
-    "metricWaste": "Resíduos",
-    "impactByActivity": "Impacto por atividade",
-    "tapToCompare": "Toque para comparar métricas",
-    "activity_purchases": "Compras",
-    "activity_selling": "Vendas",
-    "activity_exchanges": "Trocas",
-    "transactions_other": "{{count}} transações",
-    "co2Trend": "Tendência de CO₂ economizado",
-    "kgSavedPerMonth": "kg economizados / mês",
-    "lastSixMonths": "Últimos 6 meses",
-    "trendVsLastMonth": "+{{pct}}% vs. mês passado",
-    "sustainableMaterials": "Materiais sustentáveis",
-    "acrossYourProducts": "Nos seus produtos",
-    "realWorldEquivalents": "Equivalentes do mundo real",
-    "equivTrees": "árvores plantadas",
-    "equivWaterDays": "dias de água potável",
-    "equivWasteKg": "kg de resíduos evitados",
-    "howCalculated": "Como isso é calculado?",
-    "calculationExplanation": "Seu impacto é estimado com dados de análise de ciclo de vida para cada categoria de produto. Os valores representam a diferença entre comprar novo e comprar de segunda mão ou reciclado."
-  }
+  "loadError": "Não foi possível carregar seu impacto",
+  "empty": {
+    "title": "Você ainda não tem impacto em {{year}}",
+    "description": "Quando você concluir uma compra, uma venda ou uma troca, verá aqui quanto CO₂ e água ajudou a economizar.",
+    "business": "Medimos a economia dos itens de segunda mão que mudam de dono. A medição para lojas e serviços está a caminho.",
+    "browse": "Explorar o mercado"
+  },
+  "totals": {
+    "co2": "CO₂ evitado",
+    "water": "Água economizada"
+  },
+  "figures": {
+    "items": "Produtos",
+    "sales": "Compras e vendas",
+    "exchanges": "Trocas"
+  },
+  "equivalents": "Equivalentes do mundo real",
+  "metrics": {
+    "co2": "CO₂",
+    "water": "Água"
+  },
+  "months": {
+    "title": "Mês a mês"
+  },
+  "categories": {
+    "title": "Por categoria",
+    "unknown": "Sem categoria",
+    "items_one": "{{count}} produto",
+    "items_other": "{{count}} produtos"
+  },
+  "topItems": {
+    "title": "Suas maiores economias de CO₂",
+    "unknown": "Produto",
+    "BUYER": "Recebido",
+    "SELLER": "Entregue",
+    "SALE": "Compra ou venda",
+    "EXCHANGE": "Troca"
+  },
+  "howCalculated": "Como isso é calculado?",
+  "calculationExplanation": "Seu impacto é estimado com dados de análise de ciclo de vida para cada categoria de produto: é a diferença entre comprar novo e de segunda mão. É calculado ao concluir cada negócio e não muda depois."
 }

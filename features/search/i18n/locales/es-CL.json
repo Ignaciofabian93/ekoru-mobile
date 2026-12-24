@@ -3,8 +3,11 @@
   "placeholder": "Buscar productos, tiendas, servicios...",
   "startTyping": "Empieza a escribir para buscar",
   "noResults": "Sin resultados para \"{{query}}\"",
-  "results": "resultados",
   "typePRODUCT": "Producto",
   "typeSTORE_PRODUCT": "Tienda",
-  "typeSERVICE": "Servicio"
+  "typeSERVICE": "Servicio",
+  "emptyHint": "Prueba con palabras distintas o más generales.",
+  "loadError": "No pudimos realizar tu búsqueda",
+  "results_one": "{{count}} resultado",
+  "results_other": "{{count}} resultados"
 }

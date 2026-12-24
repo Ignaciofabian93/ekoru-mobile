@@ -1,0 +1,49 @@
+{
+  "title": "Mis publicaciones",
+  "subtitle": "Todo lo que publicaste en un solo lugar",
+  "loadError": "No pudimos cargar tus publicaciones",
+  "publish": "Publicar nuevo",
+  "status": {
+    "active": "Activas",
+    "drafts": "Borradores",
+    "sold": "Vendidas"
+  },
+  "empty": {
+    "active": {
+      "title": "Todavía no hay nada acá",
+      "description": "Empezá a publicar para ver acá todo lo que ofrecés."
+    },
+    "drafts": {
+      "title": "No tenés borradores",
+      "description": "Lo que saques de la vista sin eliminarlo aparecerá acá."
+    },
+    "sold": {
+      "title": "Todavía no vendiste nada",
+      "description": "Lo que vendas o intercambies queda acá unos días."
+    }
+  },
+  "actions": {
+    "view": "Ver publicación",
+    "edit": "Editar",
+    "activate": "Publicar",
+    "deactivate": "Mover a borradores",
+    "delete": "Eliminar"
+  },
+  "toggle": {
+    "activated": "Tu publicación está activa",
+    "deactivated": "Movido a borradores",
+    "error": "No pudimos cambiar el estado"
+  },
+  "delete": {
+    "title": "¿Eliminar esta publicación?",
+    "description": "Esto eliminará \"{{name}}\" de tus publicaciones. Esta acción no se puede deshacer.",
+    "confirm": "Eliminar",
+    "cancel": "Conservar",
+    "success": "Publicación eliminada",
+    "error": "No pudimos eliminar la publicación"
+  },
+  "types": {
+    "STORE_PRODUCT": "Productos",
+    "SERVICE": "Servicios"
+  }
+}

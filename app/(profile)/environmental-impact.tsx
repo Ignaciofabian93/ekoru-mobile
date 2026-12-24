@@ -1,5 +1,1 @@
-import EnvironmentalImpactScreen from "@/features/profile/screens/EnvironmentalImpactScreen";
-
-export default function EnvironmentalImpact() {
-  return <EnvironmentalImpactScreen />;
-}
+export { default } from "@/features/profile/screens/EnvironmentalImpactScreen";

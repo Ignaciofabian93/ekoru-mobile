@@ -1,23 +1,17 @@
-import { resolveImageUrl } from "@/features/profile/utils/resolveImage";
+import { formatDate } from "@/utils/formatDate";
+import { routes } from "@/utils/routes";
+import type { Href } from "expo-router";
 import type { ChatConversation, ChatMessage } from "./types";
 
-/**
- * The item a thread is about. Only marketplace products have a detail screen
- * in the app, so the others carry no route.
- */
+/** The listing a thread is about, from any of the catalogs; null once it is gone. */
 export function conversationItem(
   conversation: Pick<ChatConversation, "itemType" | "product" | "storeProduct" | "service">,
-): { name: string; image?: string; route: string | null } | null {
+): { name: string; route: Href } | null {
   const item = conversation.product ?? conversation.storeProduct ?? conversation.service;
-  if (!item) return null;
-  return {
-    name: item.name,
-    image: resolveImageUrl(item.images?.[0]),
-    route: conversation.itemType === "PRODUCT" ? `/product/${item.id}` : null,
-  };
+  return item && { name: item.name, route: routes.listing(conversation.itemType, item.id) };
 }
 
-/** Freshly polled or sent messages added to those on screen: oldest first, each id once. */
+/** Adds new messages to those on screen: oldest first, each one once. */
 export function mergeMessages(
   current: readonly ChatMessage[],
   incoming: readonly ChatMessage[],
@@ -27,12 +21,16 @@ export function mergeMessages(
   return [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-/** The thread for a conversation id, as an expo-router path. */
-export const threadRoute = (conversationId: number | string) =>
-  `/(profile)/messages/${conversationId}`;
+export const threadRoute = (conversationId: number | string): Href => `/(profile)/messages/${conversationId}`;
 
 /** "conversation:7" (a notification's relatedId) → 7. */
 export function conversationIdFrom(relatedId: string | null | undefined): number | null {
   const id = Number(relatedId?.replace(/^conversation:/, ""));
   return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/** "14:05" today, "12 oct" before. */
+export function shortTime(iso: string, language: string): string {
+  const isToday = new Date(iso).toDateString() === new Date().toDateString();
+  return formatDate(iso, language, isToday ? "time" : "short");
 }

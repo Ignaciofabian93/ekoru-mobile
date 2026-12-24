@@ -2,10 +2,34 @@
   "community": "Comunidade",
   "headerSubtitle": "Conecte-se com pessoas que compartilham seus valores.",
   "browseCategories": "Explorar categorias",
-  "available": "disponíveis",
   "subcategories": "Subcategorias",
-  "noSubcategories": "Ainda sem subcategorias",
-  "communityCategorySubtitle": "Explore temas da comunidade.",
-  "communitySubcategorySubtitle": "Conteúdo da comunidade para este tema.",
-  "comingSoon": "Publicações e eventos em breve."
+  "communityCategorySubtitle": "Explore os temas e os próximos eventos.",
+  "communitySubcategorySubtitle": "Eventos e oficinas sobre este tema.",
+  "notFound": "Não encontrado",
+  "events": {
+    "title": "Eventos e oficinas",
+    "subtitle": "Organizados por empresas da Ekoru. Reserve sua vaga. É grátis.",
+    "empty": "Não há eventos próximos por enquanto. Volte em breve.",
+    "places": "Restam {{left}} de {{total}} vagas",
+    "attending_one": "{{count}} pessoa vai participar",
+    "attending_other": "{{count}} pessoas vão participar",
+    "reserve": "Reservar vaga",
+    "full": "Vagas esgotadas",
+    "youAreIn": "Sua vaga está reservada",
+    "cancel": "Cancelar minha vaga",
+    "join": "Participar on-line",
+    "online": "On-line",
+    "reserveIntro": "O organizador precisa de um nome e um e-mail para receber você.",
+    "registered": "Sua vaga foi reservada.",
+    "cancelled": "Liberamos sua vaga.",
+    "form": {
+      "name": "Nome completo",
+      "email": "E-mail",
+      "confirm": "Confirmar reserva"
+    },
+    "errors": {
+      "register": "Não conseguimos reservar sua vaga",
+      "cancel": "Não conseguimos cancelar sua vaga."
+    }
+  }
 }

@@ -1,61 +1,22 @@
-import { Text } from "@/components/Primitives/Text/Text";
-import { Title } from "@/components/Primitives/Title/Title";
-import { LANGUAGES_AVAILABLE, LANGUAGE_STORAGE_KEY } from "@/constants/settings";
-import { colors } from "@/design/tokens";
-import useUserSettings from "@/hooks/useUserSettings";
+import ListRow, { ListGroup } from "@/components/Patterns/ListRow/ListRow";
+import { LANGUAGE_STORAGE_KEY, LANGUAGES_AVAILABLE, type SupportedLanguage } from "@/constants/settings";
 import { storageSet } from "@/lib/storage";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
 import { NAMESPACE } from "./i18n";
 
 export default function LanguagesSection() {
   const { t, i18n } = useTranslation(NAMESPACE);
-  const { storedLanguage } = useUserSettings();
+
+  const choose = (code: SupportedLanguage) => {
+    void i18n.changeLanguage(code);
+    storageSet(LANGUAGE_STORAGE_KEY, code);
+  };
 
   return (
-    <View style={{ marginTop: 24 }}>
-      <Title level="h6" style={{ color: "#2f2f2f" }}>
-        {t("language")}
-      </Title>
-      <View style={styles.card}>
-        {LANGUAGES_AVAILABLE.map((lang, index) => (
-          <Pressable
-            key={lang.code}
-            style={[styles.row, index < LANGUAGES_AVAILABLE.length - 1 && styles.rowBorder]}
-            onPress={() => {
-              i18n.changeLanguage(lang.code);
-              storageSet(LANGUAGE_STORAGE_KEY, lang.code);
-            }}
-          >
-            <Text>{lang.name}</Text>
-            {storedLanguage === lang.code && <Text style={styles.check}>✓</Text>}
-          </Pressable>
-        ))}
-      </View>
-    </View>
+    <ListGroup title={t("language")}>
+      {LANGUAGES_AVAILABLE.map(({ code, name }) => (
+        <ListRow key={code} title={name} selected={i18n.language === code} onPress={() => choose(code)} />
+      ))}
+    </ListGroup>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    overflow: "hidden",
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-  },
-  rowBorder: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#e5e7eb",
-  },
-  check: {
-    fontSize: 16,
-    fontFamily: "Cabin_700Bold",
-    color: colors.primary,
-  },
-});

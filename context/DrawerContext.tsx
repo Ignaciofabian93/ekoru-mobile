@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 
 interface DrawerContextValue {
   isOpen: boolean;
@@ -12,16 +12,14 @@ const DrawerContext = createContext<DrawerContextValue>({
   closeDrawer: () => {},
 });
 
-export function DrawerProvider({ children }: { children: React.ReactNode }) {
+export function DrawerProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const openDrawer = useCallback(() => setIsOpen(true), []);
   const closeDrawer = useCallback(() => setIsOpen(false), []);
 
   return (
-    <DrawerContext.Provider value={{ isOpen, openDrawer, closeDrawer }}>
-      {children}
-    </DrawerContext.Provider>
+    <DrawerContext.Provider value={{ isOpen, openDrawer, closeDrawer }}>{children}</DrawerContext.Provider>
   );
 }
 

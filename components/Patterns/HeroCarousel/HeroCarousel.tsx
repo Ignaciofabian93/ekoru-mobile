@@ -1,19 +1,12 @@
-import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { Text } from "@/components/Primitives/Text/Text";
 import { Title } from "@/components/Primitives/Title/Title";
-import { heroFrameStyle, useHeroSize } from "@/design/hero";
-import {
-  borderRadius,
-  colors,
-  iconSize,
-  iconStroke,
-  letterSpacing,
-  type GradientStops,
-} from "@/design/tokens";
+import { heroFrameClass, useHeroSize } from "@/design/hero";
+import { colors, iconSize, type GradientStops } from "@/design/tokens";
+import clsx from "clsx";
 import { LinearGradient } from "expo-linear-gradient";
 import { ArrowRight, type LucideIcon } from "lucide-react-native";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, StyleSheet, View, type ViewToken } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FlatList, Pressable, View, type ListViewToken } from "react-native";
 
 const AUTO_PLAY_INTERVAL = 4500;
 
@@ -28,59 +21,62 @@ export interface HeroSlide {
   onPress: () => void;
 }
 
-// ─── Slide ────────────────────────────────────────────────────────────────────
+interface SlideProps {
+  slide: HeroSlide;
+  size: { width: number; height: number };
+}
 
-function SlideItem({ item, width, height }: { item: HeroSlide; width: number; height: number }) {
-  const { Icon } = item;
+const Decoration = ({ gradient }: Pick<HeroSlide, "gradient">) => (
+  <>
+    <LinearGradient
+      colors={gradient}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      className="absolute inset-0"
+    />
+    <View className="absolute -top-25 -right-20 size-75 rounded-full bg-white/7" />
+    <View className="absolute -bottom-17.5 -left-17.5 size-55 rounded-full bg-white/7" />
+    <View className="absolute top-[28%] right-[22%] size-25 rounded-full bg-white/4" />
+    <LinearGradient
+      colors={["transparent", "rgba(0,0,0,0.52)"]}
+      className="absolute inset-x-0 bottom-0 h-[65%]"
+      pointerEvents="none"
+    />
+  </>
+);
 
+function Slide({ slide: { gradient, Icon, label, title, subtitle, cta, onPress }, size }: SlideProps) {
   return (
-    <View style={[styles.slide, { width, height }]}>
-      <LinearGradient
-        colors={item.gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+    <View className="overflow-hidden" style={size}>
+      <Decoration gradient={gradient} />
 
-      {/* Decorative circles */}
-      <View style={[styles.circle, styles.circleTR]} />
-      <View style={[styles.circle, styles.circleBL]} />
-      <View style={[styles.circle, styles.circleMid]} />
-
-      {/* Bottom scrim */}
-      <LinearGradient
-        colors={["transparent", "rgba(0,0,0,0.52)"]}
-        style={styles.scrim}
-        pointerEvents="none"
-      />
-
-      <View style={styles.content}>
-        <View style={styles.topRow}>
-          <View style={styles.iconBadge}>
-            <Icon size={iconSize.md} color={colors.onPrimary} strokeWidth={iconStroke.default} />
+      <View className="flex flex-1 flex-col justify-between p-5 pb-11.5">
+        <View className="flex flex-row items-center gap-2.5">
+          <View className="flex size-9.5 items-center justify-center rounded-lg border border-white/25 bg-white/18">
+            <Icon size={iconSize.md} color={colors.white} strokeWidth={1.5} />
           </View>
           <Title level="h6" color="white">
-            {item.label}
+            {label}
           </Title>
         </View>
 
-        <View style={styles.textBlock}>
-          <Title level="h2" color="white" style={{ lineHeight: 33, letterSpacing: letterSpacing.tight }}>
-            {item.title}
+        <View className="flex flex-col gap-1.5">
+          <Title level="h2" color="white" className="leading-8.5">
+            {title}
           </Title>
-          <Text size="sm" color="white" style={styles.subtitle} numberOfLines={2}>
-            {item.subtitle}
+          <Text size="sm" color="white" className="leading-5 opacity-80" numberOfLines={2}>
+            {subtitle}
           </Text>
           <Pressable
-            onPress={item.onPress}
+            onPress={onPress}
             accessibilityRole="link"
             hitSlop={8}
-            style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+            className="mt-0.5 flex flex-row items-center gap-1.5 self-start rounded-2xl border border-white/35 bg-white/18 px-3.5 py-2 active:bg-white/28"
           >
             <Text size="sm" weight="semibold" color="white">
-              {item.cta}
+              {cta}
             </Text>
-            <ArrowRight size={iconSize.xs} color={colors.onPrimary} strokeWidth={iconStroke.strong} />
+            <ArrowRight size={iconSize.xs} color={colors.white} strokeWidth={2.5} />
           </Pressable>
         </View>
       </View>
@@ -88,20 +84,33 @@ function SlideItem({ item, width, height }: { item: HeroSlide; width: number; he
   );
 }
 
+const Dots = ({ slides, current }: { slides: HeroSlide[]; current: number }) => (
+  <View className="absolute right-5 bottom-4 flex flex-row items-center gap-1.5" pointerEvents="none">
+    {slides.map(({ id }, index) => (
+      <View
+        key={id}
+        className={clsx("h-1 rounded-full bg-white", index === current ? "w-5" : "w-1.5 opacity-40")}
+      />
+    ))}
+  </View>
+);
+
+/** Slides that advance on their own until the reader drags one. */
 export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
-  const { width, height } = useHeroSize();
+  const size = useHeroSize();
+  const { width } = size;
   const listRef = useRef<FlatList<HeroSlide>>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const indexRef = useRef(0);
+  const [current, setCurrent] = useState(0);
+  const currentRef = useRef(0);
   const autoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const isUserScrolling = useRef(false);
+  const isDragging = useRef(false);
 
   const startAutoPlay = useCallback(() => {
     if (autoPlayRef.current) clearInterval(autoPlayRef.current);
     if (slides.length < 2) return;
     autoPlayRef.current = setInterval(() => {
-      if (isUserScrolling.current) return;
-      const next = (indexRef.current + 1) % slides.length;
+      if (isDragging.current) return;
+      const next = (currentRef.current + 1) % slides.length;
       listRef.current?.scrollToOffset({ offset: next * width, animated: true });
     }, AUTO_PLAY_INTERVAL);
   }, [slides.length, width]);
@@ -113,23 +122,22 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
     };
   }, [startAutoPlay]);
 
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
-    const first = viewableItems[0];
-    if (first?.index != null) {
-      indexRef.current = first.index;
-      setCurrentIndex(first.index);
-    }
+  // FlatList rejects a new callback or config after the first render.
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+    const index = viewableItems[0]?.index;
+    if (index == null) return;
+    currentRef.current = index;
+    setCurrent(index);
   }).current;
-
   const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 50 }).current;
 
   return (
-    <View style={[heroFrameStyle, { width, height }]}>
+    <View className={heroFrameClass} style={size}>
       <FlatList
         ref={listRef}
         data={slides}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <SlideItem item={item} width={width} height={height} />}
+        keyExtractor={(slide) => slide.id}
+        renderItem={({ item }) => <Slide slide={item} size={size} />}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
@@ -138,128 +146,16 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         onScrollBeginDrag={() => {
-          isUserScrolling.current = true;
+          isDragging.current = true;
         }}
         onScrollEndDrag={() => {
-          isUserScrolling.current = false;
+          isDragging.current = false;
           startAutoPlay();
         }}
         decelerationRate="fast"
         getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
       />
-
-      <View style={styles.dots} pointerEvents="none">
-        {slides.map((slide, index) => (
-          <View
-            key={slide.id}
-            style={[styles.dot, index === currentIndex ? styles.dotActive : styles.dotIdle]}
-          />
-        ))}
-      </View>
+      <Dots slides={slides} current={current} />
     </View>
   );
 }
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
-
-const styles = StyleSheet.create({
-  slide: {
-    overflow: "hidden",
-  },
-  circle: {
-    position: "absolute",
-    borderRadius: borderRadius.full,
-    backgroundColor: "rgba(255,255,255,0.07)",
-  },
-  circleTR: {
-    width: 300,
-    height: 300,
-    top: -100,
-    right: -80,
-  },
-  circleBL: {
-    width: 220,
-    height: 220,
-    bottom: -70,
-    left: -70,
-  },
-  circleMid: {
-    width: 100,
-    height: 100,
-    top: "28%",
-    right: "22%",
-    backgroundColor: "rgba(255,255,255,0.035)",
-  },
-  scrim: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: "65%",
-  },
-  content: {
-    flex: 1,
-    padding: 20,
-    paddingBottom: 46,
-    justifyContent: "space-between",
-  },
-  topRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  iconBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: borderRadius.lg,
-    backgroundColor: "rgba(255,255,255,0.18)",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.25)",
-  },
-  textBlock: {
-    gap: 6,
-  },
-  subtitle: {
-    opacity: 0.8,
-    lineHeight: 19,
-  },
-  cta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    alignSelf: "flex-start",
-    marginTop: 2,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: borderRadius["2xl"],
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.35)",
-    backgroundColor: "rgba(255,255,255,0.18)",
-  },
-  ctaPressed: {
-    backgroundColor: "rgba(255,255,255,0.28)",
-  },
-  dots: {
-    position: "absolute",
-    bottom: 16,
-    right: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  dot: {
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.onPrimary,
-  },
-  dotActive: {
-    width: 20,
-    opacity: 1,
-  },
-  dotIdle: {
-    width: 6,
-    opacity: 0.4,
-  },
-});

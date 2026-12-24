@@ -1,136 +1,68 @@
-import BusinessCard, {
-  BUSINESS_CARD_WIDTH,
-  BusinessCardSkeleton,
-} from "@/components/Cards/BusinessCard/BusinessCard";
-import { CardSkeleton, StoreProductCard } from "@/components/Cards/ProductCards/ui";
-import MarketplaceCard from "@/components/Cards/ProductCards/ui/MarketplaceCard";
+import { BusinessRail } from "@/components/Cards/BusinessCard";
+import { MarketplaceRail, StoreProductRail } from "@/components/Cards/ProductCards";
+import { LoadErrorLine } from "@/components/Feedback/LoadError/LoadError";
 import { ScreenSection, SectionContent, SectionHeader } from "@/components/Layout";
 import { NAMESPACE as NAVIGATION_NAMESPACE } from "@/components/Navigation/i18n";
-import { CardRail } from "@/components/Patterns/CardRail/CardRail";
-import { RadiusPicker } from "@/components/Patterns/RadiusPicker/RadiusPicker";
+import SectionCard from "@/components/Patterns/SectionCard/SectionCard";
 import MainButton from "@/components/Primitives/Button/MainButton";
+import ChipGroup from "@/components/Primitives/Chip/ChipGroup";
+import IconTile from "@/components/Primitives/IconTile/IconTile";
 import { Text } from "@/components/Primitives/Text/Text";
 import { Title } from "@/components/Primitives/Title/Title";
-import { EXPLORE_RADIUS_OPTIONS_KM, type ExploreRadiusKm } from "@/constants/explore";
-import { borderRadius, colors, fontFamily, fontSize, spacing } from "@/design/tokens";
-import { type ComunaDetectionStatus, useComunaDetection } from "@/hooks/useComunaDetection";
-import useExploreLocationStore from "@/store/useExploreLocationStore";
+import { EXPLORE_RADIUS_OPTIONS_KM } from "@/constants/explore";
+import useComunaDetection, { type ComunaDetectionStatus } from "@/hooks/useComunaDetection";
+import useExploreLocationStore, { type ExploreLocation } from "@/store/useExploreLocationStore";
 import { locationStatusMessage } from "@/utils/locationStatusMessage";
-import { router } from "expo-router";
 import { LocateFixed, MapPin } from "lucide-react-native";
-import React, { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import {
   useHomeBusinesses,
+  useHomeProducts,
   useHomeStoreProducts,
   useNearbyCounties,
-  useNearbyMarketplaceProducts,
 } from "../hooks/useHomeData";
 import { NAMESPACE } from "../i18n";
-import { PRODUCT_CARD_WIDTH } from "./MarketplaceHighlight";
 
+/** What there is around the user, once they share where they are. */
 export default function NearbySection() {
-  const { t, i18n } = useTranslation(NAMESPACE);
-  const { t: tNav } = useTranslation(NAVIGATION_NAMESPACE);
   const location = useExploreLocationStore((s) => s.location);
-  const radius = useExploreLocationStore((s) => s.radius);
-  const setRadius = useExploreLocationStore((s) => s.setRadius);
   const isHydrated = useExploreLocationStore((s) => s.isHydrated);
   const { status, detect } = useComunaDetection();
-  const nearby = useNearbyCounties(location, radius, i18n.language);
-  const [refreshError, setRefreshError] = useState<string | null>(null);
 
   if (!isHydrated) return null;
-
-  if (!location) {
-    return <NearbyPrompt status={status} onDetect={() => void detect()} />;
-  }
-
-  const locating = status === "locating";
-  const widerRadius = EXPLORE_RADIUS_OPTIONS_KM.find((km) => km > radius);
-
-  const refresh = async () => {
-    if (locating) return;
-    setRefreshError(null);
-    const result = await detect();
-    if (result !== "detected") setRefreshError(locationStatusMessage(result, tNav));
-  };
-
-  return (
-    <ScreenSection accessibilityLabel={t("nearby.accessibilityLabel")}>
-      <SectionHeader>
-        <Title level="h2" size="h4" weight="semibold">
-          {t("nearby.title")}
-        </Title>
-        <Text size="base" color="secondary">
-          {t("nearby.subtitle", { radius: String(radius), county: location.county })}{" "}
-          <Text
-            onPress={() => void refresh()}
-            accessibilityRole="button"
-            accessibilityState={{ busy: locating }}
-            style={styles.link}
-          >
-            {locating ? tNav("location.locating") : t("nearby.refresh")}
-          </Text>
-        </Text>
-        {refreshError ? (
-          <Text size="sm" weight="semibold" color="primaryDark" accessibilityLiveRegion="polite">
-            {refreshError}
-          </Text>
-        ) : null}
-      </SectionHeader>
-      <RadiusPicker
-        options={EXPLORE_RADIUS_OPTIONS_KM}
-        value={radius}
-        onChange={setRadius}
-        label={t("nearby.radiusLabel")}
-        formatOption={(km) => t("nearby.radiusOption", { km: String(km) })}
-      />
-
-      <SectionContent>
-        {nearby.error ? (
-          <Text size="sm" color="secondary">
-            {t("nearby.error")}
-          </Text>
-        ) : (
-          <NearbyResults
-            countyIds={nearby.countyIds}
-            radius={radius}
-            county={location.county}
-            language={i18n.language}
-            widerRadius={widerRadius}
-            onWiden={widerRadius ? () => setRadius(widerRadius) : undefined}
-          />
-        )}
-      </SectionContent>
-    </ScreenSection>
-  );
+  if (!location) return <NearbyPrompt status={status} onDetect={() => void detect()} />;
+  return <NearbyContent location={location} isLocating={status === "locating"} detect={detect} />;
 }
 
-/** Asks for the user's position. */
-function NearbyPrompt({ status, onDetect }: { status: ComunaDetectionStatus; onDetect: () => void }) {
+const StatusMessage = ({ children }: { children: string }) =>
+  children ? (
+    <Text size="sm" weight="semibold" color="primaryDark" accessibilityLiveRegion="polite">
+      {children}
+    </Text>
+  ) : null;
+
+interface NearbyPromptProps {
+  status: ComunaDetectionStatus;
+  onDetect: () => void;
+}
+
+const NearbyPrompt = ({ status, onDetect }: NearbyPromptProps) => {
   const { t } = useTranslation(NAMESPACE);
   const { t: tNav } = useTranslation(NAVIGATION_NAMESPACE);
-  const message = status === "detected" ? "" : locationStatusMessage(status, tNav);
 
   return (
-    <View style={styles.prompt}>
-      <View style={styles.promptIcon}>
-        <MapPin size={24} strokeWidth={2} color={colors.primaryDark} />
-      </View>
-      <View style={styles.promptText}>
+    <SectionCard>
+      <IconTile icon={MapPin} />
+      <View className="flex flex-col gap-1">
         <Title level="h2" size="h5" weight="semibold">
           {t("nearby.prompt.title")}
         </Title>
         <Text size="sm" color="secondary">
           {t("nearby.prompt.text")}
         </Text>
-        {message ? (
-          <Text size="sm" weight="semibold" color="primaryDark" accessibilityLiveRegion="polite">
-            {message}
-          </Text>
-        ) : null}
+        <StatusMessage>{locationStatusMessage(status, tNav)}</StatusMessage>
       </View>
       <MainButton
         text={t("nearby.prompt.useLocation")}
@@ -139,57 +71,98 @@ function NearbyPrompt({ status, onDetect }: { status: ComunaDetectionStatus; onD
         onPress={onDetect}
         fullWidth
       />
-    </View>
+    </SectionCard>
   );
+};
+
+interface NearbyContentProps {
+  location: ExploreLocation;
+  isLocating: boolean;
+  detect: () => Promise<ComunaDetectionStatus>;
 }
 
-/** One kind of thing nearby: a level-3 heading over its rail. */
-function NearbyRail({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.rail}>
-      <Title level="h3" size="h5" weight="semibold">
-        {title}
-      </Title>
-      {children}
-    </View>
-  );
-}
-
-/**
- * The five rails. Their queries wait for the comuna ids; when every rail comes
- * back empty, one message offers a wider radius instead of five "nothing here".
- */
-function NearbyResults({
-  countyIds,
-  radius,
-  county,
-  language,
-  widerRadius,
-  onWiden,
-}: {
-  countyIds?: number[];
-  radius: ExploreRadiusKm;
-  county: string;
-  language: string;
-  widerRadius?: ExploreRadiusKm;
-  onWiden?: () => void;
-}) {
+const NearbyContent = ({ location, isLocating, detect }: NearbyContentProps) => {
   const { t } = useTranslation(NAMESPACE);
-  const skip = !countyIds;
-  const forSale = useNearbyMarketplaceProducts(countyIds, false);
-  const forExchange = useNearbyMarketplaceProducts(countyIds, true);
-  const stores = useHomeBusinesses("store", language, { countyIds, skip });
-  const storeProducts = useHomeStoreProducts({ countyIds, skip });
-  const services = useHomeBusinesses("provider", language, { countyIds, skip });
+  const { t: tNav } = useTranslation(NAVIGATION_NAMESPACE);
+  const radius = useExploreLocationStore((s) => s.radius);
+  const setRadius = useExploreLocationStore((s) => s.setRadius);
+  const { countyIds, error, refetch } = useNearbyCounties(location, radius);
+  const [refreshStatus, setRefreshStatus] = useState<ComunaDetectionStatus>("idle");
 
-  const anyLoading =
-    skip ||
-    forSale.loading ||
-    forExchange.loading ||
-    stores.loading ||
-    storeProducts.loading ||
-    services.loading;
-  const allEmpty = [
+  const refresh = async () => {
+    if (isLocating) return;
+    setRefreshStatus("idle");
+    setRefreshStatus(await detect());
+  };
+
+  return (
+    <ScreenSection>
+      <SectionHeader
+        title={t("nearby.title")}
+        subtitle={
+          <Text color="secondary">
+            {t("nearby.subtitle", { radius: String(radius), county: location.county })}{" "}
+            <Text
+              onPress={() => void refresh()}
+              accessibilityRole="button"
+              accessibilityState={{ busy: isLocating }}
+              weight="semibold"
+              className="text-secondary-dark underline"
+            >
+              {isLocating ? tNav("location.locating") : t("nearby.refresh")}
+            </Text>
+          </Text>
+        }
+      >
+        <StatusMessage>{locationStatusMessage(refreshStatus, tNav)}</StatusMessage>
+      </SectionHeader>
+      <View className="px-2">
+        <ChipGroup
+          label={t("nearby.radiusLabel")}
+          options={EXPLORE_RADIUS_OPTIONS_KM.map((km) => ({
+            value: km,
+            label: t("nearby.radiusOption", { km: String(km) }),
+          }))}
+          value={radius}
+          onChange={setRadius}
+          size="sm"
+        />
+      </View>
+      <SectionContent>
+        {error ? (
+          <LoadErrorLine onRetry={refetch} />
+        ) : (
+          <NearbyRails countyIds={countyIds} county={location.county} />
+        )}
+      </SectionContent>
+    </ScreenSection>
+  );
+};
+
+const NearbyRail = ({ title, children }: { title: string; children: ReactNode }) => (
+  <View className="flex flex-col gap-2">
+    <Title level="h3" size="h5" weight="semibold" className="mx-2">
+      {title}
+    </Title>
+    {children}
+  </View>
+);
+
+/** They wait for the ids of the comunas around. */
+const NearbyRails = ({ countyIds, county }: { countyIds?: number[]; county: string }) => {
+  const { t } = useTranslation(NAMESPACE);
+  const radius = useExploreLocationStore((s) => s.radius);
+  const nearby = { countyIds, skip: !countyIds };
+  const forSale = useHomeProducts(false, nearby);
+  const forExchange = useHomeProducts(true, nearby);
+  const stores = useHomeBusinesses("store", nearby);
+  const storeProducts = useHomeStoreProducts(nearby);
+  const services = useHomeBusinesses("provider", nearby);
+
+  const isLoaded = [forSale, forExchange, stores, storeProducts, services].every(
+    ({ loading, error }) => !loading && !error,
+  );
+  const isEmpty = [
     forSale.products,
     forExchange.products,
     stores.businesses,
@@ -197,171 +170,52 @@ function NearbyResults({
     services.businesses,
   ].every((items) => items.length === 0);
 
-  if (!anyLoading && allEmpty) {
-    return (
-      <View style={styles.emptyAll}>
-        <Text size="base" weight="semibold">
-          {t("nearby.empty.title", { radius: String(radius), county })}
-        </Text>
-        <Text size="sm" color="secondary">
-          {t(onWiden ? "nearby.empty.text" : "nearby.empty.textAtMax")}
-        </Text>
-        {onWiden && widerRadius ? (
-          <MainButton
-            text={t("nearby.empty.widen", { radius: String(widerRadius) })}
-            variant="outline"
-            size="sm"
-            onPress={onWiden}
-          />
-        ) : null}
-      </View>
-    );
-  }
+  if (isLoaded && isEmpty) return <NothingNearby county={county} />;
 
-  const empty = (
-    <Text size="sm" color="secondary">
-      {t("nearby.railEmpty", { radius: String(radius) })}
-    </Text>
-  );
-  const openProduct = (id: string | number) =>
-    router.push({ pathname: "/product/[id]", params: { id: String(id) } });
-  const openSeller = (id: string | number) =>
-    router.push({ pathname: "/seller/[id]", params: { id: String(id) } });
+  const empty = t("nearby.railEmpty", { radius: String(radius) });
 
   return (
-    <View style={styles.results}>
+    <>
       <NearbyRail title={t("nearby.rails.marketplaceSale")}>
-        <CardRail
-          items={forSale.products}
-          loading={skip || forSale.loading}
-          itemWidth={PRODUCT_CARD_WIDTH}
-          keyExtractor={(p) => String(p.id)}
-          renderSkeleton={() => <CardSkeleton />}
-          empty={empty}
-          renderItem={(product) => (
-            <MarketplaceCard product={product} onPress={() => openProduct(product.id)} />
-          )}
-        />
+        <MarketplaceRail {...forSale} empty={empty} />
       </NearbyRail>
       <NearbyRail title={t("nearby.rails.marketplaceExchange")}>
-        <CardRail
-          items={forExchange.products}
-          loading={skip || forExchange.loading}
-          itemWidth={PRODUCT_CARD_WIDTH}
-          keyExtractor={(p) => String(p.id)}
-          renderSkeleton={() => <CardSkeleton />}
-          empty={empty}
-          renderItem={(product) => (
-            <MarketplaceCard product={product} onPress={() => openProduct(product.id)} />
-          )}
-        />
+        <MarketplaceRail {...forExchange} empty={empty} />
       </NearbyRail>
       <NearbyRail title={t("nearby.rails.stores")}>
-        <CardRail
-          items={stores.businesses}
-          loading={skip || stores.loading}
-          itemWidth={BUSINESS_CARD_WIDTH}
-          skeletonCount={2}
-          keyExtractor={(b) => String(b.id)}
-          renderSkeleton={() => <BusinessCardSkeleton />}
-          empty={empty}
-          renderItem={(business) => (
-            <BusinessCard
-              cardType="store"
-              business={business}
-              count={stores.counts[business.id]}
-              onPress={() => openSeller(business.id)}
-            />
-          )}
-        />
+        <BusinessRail cardType="store" {...stores} empty={empty} />
       </NearbyRail>
       <NearbyRail title={t("nearby.rails.storeProducts")}>
-        <CardRail
-          items={storeProducts.products}
-          loading={skip || storeProducts.loading}
-          itemWidth={PRODUCT_CARD_WIDTH}
-          keyExtractor={(p) => String(p.id)}
-          renderSkeleton={() => <CardSkeleton />}
-          empty={empty}
-          renderItem={(product) => (
-            <StoreProductCard
-              product={product}
-              onPress={() =>
-                router.push({ pathname: "/store-product/[id]", params: { id: String(product.id) } })
-              }
-            />
-          )}
-        />
+        <StoreProductRail {...storeProducts} empty={empty} />
       </NearbyRail>
       <NearbyRail title={t("nearby.rails.services")}>
-        <CardRail
-          items={services.businesses}
-          loading={skip || services.loading}
-          itemWidth={BUSINESS_CARD_WIDTH}
-          skeletonCount={2}
-          keyExtractor={(b) => String(b.id)}
-          renderSkeleton={() => <BusinessCardSkeleton />}
-          empty={empty}
-          renderItem={(business) => (
-            <BusinessCard
-              cardType="provider"
-              business={business}
-              count={services.counts[business.id]}
-              onPress={() => openSeller(business.id)}
-            />
-          )}
-        />
+        <BusinessRail cardType="provider" {...services} empty={empty} />
       </NearbyRail>
+    </>
+  );
+};
+
+/** One message for all the rails, with a wider radius to try. */
+const NothingNearby = ({ county }: { county: string }) => {
+  const { t } = useTranslation(NAMESPACE);
+  const radius = useExploreLocationStore((s) => s.radius);
+  const setRadius = useExploreLocationStore((s) => s.setRadius);
+  const widerRadius = EXPLORE_RADIUS_OPTIONS_KM.find((km) => km > radius);
+
+  return (
+    <View className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border-strong p-5">
+      <Text weight="semibold">{t("nearby.empty.title", { radius: String(radius), county })}</Text>
+      <Text size="sm" color="secondary">
+        {t(widerRadius ? "nearby.empty.text" : "nearby.empty.textAtMax")}
+      </Text>
+      {widerRadius ? (
+        <MainButton
+          text={t("nearby.empty.widen", { radius: String(widerRadius) })}
+          variant="outline"
+          size="sm"
+          onPress={() => setRadius(widerRadius)}
+        />
+      ) : null}
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  section: {
-    gap: spacing[6],
-  },
-  header: {
-    marginHorizontal: spacing[2],
-    gap: spacing[1],
-  },
-  link: {
-    fontFamily: fontFamily.semibold,
-    fontSize: fontSize.base,
-    color: colors.secondaryDark,
-    textDecorationLine: "underline",
-  },
-  prompt: {
-    gap: spacing[4],
-    padding: spacing[5],
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    backgroundColor: colors.primaryLightBg,
-  },
-  promptIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  promptText: {
-    gap: spacing[1],
-  },
-  results: {
-    gap: spacing[2],
-  },
-  rail: {
-    gap: spacing[2],
-  },
-  emptyAll: {
-    alignItems: "flex-start",
-    gap: spacing[3],
-    padding: spacing[5],
-    borderRadius: borderRadius.xl,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: colors.borderLight,
-  },
-});
+};

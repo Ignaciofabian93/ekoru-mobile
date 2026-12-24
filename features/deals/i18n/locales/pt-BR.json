@@ -33,5 +33,58 @@
   "cashConfirmReceived": "Confirmo que recebi os {{amount}} de compensação.",
   "cashSettled": "Compensação em dinheiro confirmada",
   "uploadPhoto": "Enviar foto do produto recebido",
-  "changePhoto": "Trocar foto"
+  "changePhoto": "Trocar foto",
+  "subtitle": "Compras e vendas em dinheiro, pessoalmente. Confirme a entrega com uma foto.",
+  "awaitingOther": "Você confirmou — aguardando a outra parte.",
+  "party": {
+    "buyer": "Comprador",
+    "seller": "Vendedor"
+  },
+  "loadError": "Não conseguimos carregar suas negociações",
+  "viewDeal": "Ver minha negociação",
+  "requestPurchase": "Solicitar compra",
+  "swap": "Trocar",
+  "cashHint": "Você paga em dinheiro, pessoalmente, ao receber o produto.",
+  "sold": "Este produto já foi vendido",
+  "reserved": "Reservado para outra pessoa",
+  "reason": "Motivo",
+  "underReview": "A EKORU está analisando esta negociação.",
+  "pointsEarned": "Você ganhou {{points}} eco-pontos com esta negociação.",
+  "purchase": {
+    "title": "Solicitar a compra?",
+    "message": "Avisaremos quem vende. Se aceitar, vocês se encontram e você paga {{price}} em dinheiro.",
+    "confirm": "Solicitar"
+  },
+  "proposal": {
+    "sent": "Solicitação enviada",
+    "sentMessage": "Avisaremos quando responderem.",
+    "failed": "Não conseguimos enviar sua solicitação"
+  },
+  "swapForm": {
+    "title": "Proponha uma troca",
+    "notFound": "Este produto não está mais disponível",
+    "receive": "Você recebe",
+    "interests": "Tem interesse em: {{list}}",
+    "offer": "Você oferece",
+    "noProducts": "Você não tem anúncios ativos para oferecer",
+    "publish": "Publicar um produto",
+    "noCash": "Os preços são parecidos: ninguém coloca dinheiro.",
+    "message": "Mensagem (opcional)",
+    "messagePlaceholder": "Conte mais sobre o que você oferece…",
+    "points": "Ao concluir, cada um ganha pelo menos {{points}} eco-pontos.",
+    "send": "Enviar proposta"
+  },
+  "problem": {
+    "open": "Tenho um problema",
+    "deal": "Negociação n.º {{id}}",
+    "title": "Conte o que aconteceu",
+    "placeholder": "Ex.: o produto não está como foi mostrado",
+    "cancel": "Cancelar a negociação",
+    "cancelHint": "Os produtos ficam livres e a outra pessoa verá seu motivo.",
+    "dispute": "Pedir ajuda à EKORU",
+    "disputeHint": "Vamos analisar o que aconteceu. Enquanto isso, a negociação fica em pausa.",
+    "send": "Enviar",
+    "cancelDone": "Você cancelou a negociação",
+    "disputeDone": "Vamos analisar seu caso"
+  }
 }

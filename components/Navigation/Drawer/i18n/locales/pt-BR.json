@@ -1,0 +1,26 @@
+{
+  "header": "Menu",
+  "sections": {
+    "account": "Conta",
+    "explore": "Explorar",
+    "support": "Suporte"
+  },
+  "home": "Início",
+  "marketplace": "Marketplace",
+  "stores": "Lojas",
+  "services": "Serviços",
+  "community": "Comunidade",
+  "blog": "Blog",
+  "upload": "Anunciar",
+  "contact": "Contato",
+  "profile": "Perfil",
+  "settings": "Configurações",
+  "orders": "Minhas compras",
+  "environmentalImpact": "Impacto ambiental",
+  "logOut": "Sair",
+  "logIn": "Entrar",
+  "notifications": "Notificações",
+  "deals": "Minhas negociações",
+  "messages": "Mensagens",
+  "sales": "Minhas vendas"
+}

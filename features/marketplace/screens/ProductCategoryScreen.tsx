@@ -1,102 +1,51 @@
-import { NAMESPACE } from "@/features/marketplace/i18n";
-import { router, useLocalSearchParams } from "expo-router";
+import { MarketplaceCard } from "@/components/Cards/ProductCards";
+import { CategoryPage } from "@/components/Patterns/Catalog";
+import useCategoryListing from "@/hooks/useCategoryListing";
+import { routes } from "@/utils/routes";
+import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import Breadcrumb from "../../../components/Patterns/BreadCrumbs/Breadcrumb";
-import useProductsByProductCategory from "../hooks/useProductsByProductCategory";
-import CategoryProductsSection from "../ui/CategoryProductsSection";
-import Header from "../ui/header/Header";
-import { ContentContainer, OuterContainer, ScrollContainer } from "../ui/layout/Container";
+import { PRODUCT_FILTERS } from "../constants/filters";
+import { NAMESPACE } from "../i18n";
 
-const wallpaperImage = require("@/assets/images/wallpaper-4.jpg");
+const WALLPAPER = require("@/assets/images/wallpaper-4.jpg");
+
+type Params = {
+  slug: string;
+  name?: string;
+  deptCatSlug: string;
+  deptCatName?: string;
+  deptSlug: string;
+  deptName?: string;
+};
 
 export default function ProductCategoryScreen() {
-  const { t, i18n } = useTranslation(NAMESPACE);
-  const { slug, name, deptCatSlug, deptCatName, deptSlug, deptName } =
-    useLocalSearchParams<{
-      slug: string;
-      name: string;
-      deptCatSlug: string;
-      deptCatName: string;
-      deptSlug: string;
-      deptName: string;
-    }>();
-
-  const {
-    products,
-    pageInfo,
-    filters,
-    hasActiveFilters,
-    applyFilters,
-    pageSize,
-    setPage,
-    setPageSize,
-  } = useProductsByProductCategory({ slug: slug ?? "", language: i18n.language });
-
-  const categoryName = name ?? t("products");
-
-  const breadcrumbItems = [
-    {
-      label: t("marketplace"),
-      onPress: () => router.push("/(marketplace)"),
-    },
-    ...(deptName
-      ? [
-          {
-            label: deptName,
-            onPress: () =>
-              router.push({
-                pathname: "/(marketplace)/department" as const,
-                params: { slug: deptSlug, name: deptName },
-              }),
-          },
-        ]
-      : []),
-    ...(deptCatName
-      ? [
-          {
-            label: deptCatName,
-            onPress: () =>
-              router.push({
-                pathname: "/(marketplace)/department-category" as const,
-                params: {
-                  slug: deptCatSlug,
-                  name: deptCatName,
-                  deptSlug,
-                  deptName,
-                },
-              }),
-          },
-        ]
-      : []),
-    { label: categoryName },
-  ];
+  const { t } = useTranslation(NAMESPACE);
+  const { slug, name, deptCatSlug, deptCatName, deptSlug, deptName } = useLocalSearchParams<Params>();
+  const { items, ...list } = useCategoryListing("productCategory", slug);
+  const title = name ?? list.category?.translation.name ?? t("products");
+  const department = deptName ? { slug: deptSlug, name: deptName } : null;
+  const category = deptCatName ? { slug: deptCatSlug, name: deptCatName } : null;
 
   return (
-    <OuterContainer enableBottomInset>
-      <ScrollContainer>
-        <Header
-          wallpaperImage={wallpaperImage}
-          title={categoryName}
-          subtitle={t("productCategorySubtitle")}
-        />
-        <ContentContainer>
-          {/* ── Breadcrumb ─────────────────────────────────────────── */}
-          <Breadcrumb items={breadcrumbItems} />
-
-          {/* ── Products (live) ───────────────────────────────────── */}
-          <CategoryProductsSection
-            categoryName={categoryName}
-            products={products}
-            pageInfo={pageInfo}
-            filters={filters}
-            hasActiveFilters={hasActiveFilters}
-            onApplyFilters={applyFilters}
-            pageSize={pageSize}
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-          />
-        </ContentContainer>
-      </ScrollContainer>
-    </OuterContainer>
+    <CategoryPage
+      list={list}
+      title={title}
+      subtitle={t("productCategorySubtitle")}
+      wallpaper={WALLPAPER}
+      parents={[
+        { label: t("marketplace"), href: "/(marketplace)" },
+        ...(department ? [{ label: department.name, href: routes.department(department) }] : []),
+        ...(department && category
+          ? [{ label: category.name, href: routes.departmentCategory(category, department) }]
+          : []),
+      ]}
+      listTitle={t("products")}
+      filterFields={PRODUCT_FILTERS}
+      empty={t("noProductsSubtitle", { categoryName: title })}
+    >
+      {items.map((product) => (
+        <MarketplaceCard key={product.id} product={product} />
+      ))}
+    </CategoryPage>
   );
 }

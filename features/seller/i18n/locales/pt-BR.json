@@ -1,7 +1,62 @@
 {
-  "storefront": "Loja",
-  "products": "Produtos",
-  "noProducts": "Este vendedor ainda não tem produtos",
-  "verified": "Verificado",
-  "itemsListed": "produtos anunciados"
+  "catalog": {
+    "title": "Anúncios",
+    "empty": "Este vendedor não tem anúncios no momento.",
+    "emptyHint": "Volte mais tarde para ver novos produtos."
+  },
+  "storeCatalog": {
+    "title": "Produtos"
+  },
+  "serviceCatalog": {
+    "title": "Serviços"
+  },
+  "tabs": {
+    "listings": "Anúncios",
+    "info": "Informações"
+  },
+  "stats": {
+    "listings_one": "Anúncio",
+    "listings_other": "Anúncios",
+    "categories_one": "Categoria",
+    "categories_other": "Categorias",
+    "memberFor": "Membro há"
+  },
+  "memberFor": {
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "months_one": "{{count}} mês",
+    "months_other": "{{count}} meses",
+    "years_one": "{{count}} ano",
+    "years_other": "{{count}} anos"
+  },
+  "details": {
+    "title": "Detalhes do vendedor",
+    "sellerType": "Tipo de conta",
+    "businessType": "Tipo de negócio",
+    "location": "Localização",
+    "email": "E-mail",
+    "website": "Site",
+    "links": "Encontre-o em"
+  },
+  "businessTypes": {
+    "RETAIL": "Varejo",
+    "SERVICES": "Serviços",
+    "MIXED": "Misto"
+  },
+  "policies": {
+    "title": "Comprar nesta loja",
+    "shipping": "Envios",
+    "returns": "Devoluções"
+  },
+  "services": {
+    "title": "Serviços",
+    "area": "Área de atendimento",
+    "radius": "Raio de deslocamento",
+    "experience": "Experiência",
+    "certifications": "Certificações"
+  },
+  "hours": {
+    "title": "Horário de atendimento",
+    "closed": "Fechado"
+  }
 }

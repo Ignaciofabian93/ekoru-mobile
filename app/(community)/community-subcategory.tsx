@@ -1,5 +1,1 @@
-import CommunitySubcategory from "@/features/community/screens/CommunitySubcategory";
-
-export default function CommunitySubcategoryPage() {
-  return <CommunitySubcategory />;
-}
+export { default } from "@/features/community/screens/CommunitySubcategoryScreen";

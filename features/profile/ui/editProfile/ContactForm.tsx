@@ -1,14 +1,17 @@
+import SectionCard from "@/components/Patterns/SectionCard/SectionCard";
+import Field from "@/components/Primitives/Field/Field";
 import Input from "@/components/Primitives/Input/Input";
-import Select, { type Option } from "@/components/Primitives/Select/Select";
+import Select from "@/components/Primitives/Select/Select";
+import { Text } from "@/components/Primitives/Text/Text";
 import { Title } from "@/components/Primitives/Title/Title";
-import { PHONE_PREFIXES, isoToFlag } from "@/constants/phonePrefixes";
-import { colors } from "@/design/tokens";
+import { isoToFlag, PHONE_PREFIXES } from "@/constants/phonePrefixes";
+import { useSeller } from "@/store/useAuthStore";
 import type { ContactMethod } from "@/types/enums";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { View } from "react-native";
 import { NAMESPACE } from "./i18n";
 
-export type ContactFormValues = {
+export interface ContactFormValues {
   phone: string;
   phonePrefix: string;
   website: string;
@@ -17,14 +20,14 @@ export type ContactFormValues = {
   facebook: string;
   tiktok: string;
   linkedin: string;
-};
+}
 
 interface ContactFormProps {
   values: ContactFormValues;
-  onChange: <K extends keyof ContactFormValues>(key: K, value: string) => void;
+  onChange: (key: keyof ContactFormValues, value: string) => void;
 }
 
-const CONTACT_METHOD_VALUES: ContactMethod[] = [
+const CONTACT_METHODS: ContactMethod[] = [
   "EMAIL",
   "WHATSAPP",
   "PHONE",
@@ -34,157 +37,86 @@ const CONTACT_METHOD_VALUES: ContactMethod[] = [
   "TIKTOK",
 ];
 
-const PREFIX_OPTIONS: Option[] = PHONE_PREFIXES.map((p) => ({
-  label: `${isoToFlag(p.iso)} (${p.dialCode})`,
-  value: p.dialCode,
+const PREFIX_OPTIONS = PHONE_PREFIXES.map(({ iso, dialCode }) => ({
+  label: `${isoToFlag(iso)} (${dialCode})`,
+  value: dialCode,
 }));
+
+const SOCIAL_NETWORKS = [
+  { name: "instagram", label: "Instagram", placeholder: "@username" },
+  { name: "facebook", label: "Facebook", placeholder: "@page" },
+  { name: "tiktok", label: "TikTok", placeholder: "@username" },
+  { name: "linkedin", label: "LinkedIn", placeholder: "profile-name" },
+] as const;
 
 export default function ContactForm({ values, onChange }: ContactFormProps) {
   const { t } = useTranslation(NAMESPACE);
-
-  const contactMethodOptions: Option[] = CONTACT_METHOD_VALUES.map((m) => ({
-    label: t(`contactMethod_${m}`),
-    value: m,
-  }));
+  const areSocialsShown = useSeller()?.preferences?.showMySocials ?? false;
 
   return (
-    <>
-      <Title level="h6" weight="semibold" style={styles.sectionTitle}>
-        {t("contact")}
-      </Title>
-      <View style={styles.card}>
-        {/* ── Phone ──────────────────────────────────────────────────────────── */}
-        <View style={styles.phoneFieldWrap}>
-          <Text style={styles.phoneLabel}>{t("phone")}</Text>
-          <View style={styles.phoneRow}>
-            <View style={styles.phonePrefixWrap}>
-              <Select
-                options={PREFIX_OPTIONS}
-                value={values.phonePrefix}
-                onChange={(v) => onChange("phonePrefix", v as string)}
-                placeholder="+?"
-                width="full"
-                searchEnabled
-                noResultsText={t("noResults") ?? "No results"}
-              />
-            </View>
-            <View style={styles.phoneInputWrap}>
-              <Input
-                value={values.phone}
-                onChangeText={(v) => onChange("phone", v)}
-                placeholder={t("phonePlaceholder")}
-                type="number"
-                width="full"
-              />
-            </View>
+    <SectionCard title={t("contact")}>
+      <Field label={t("phone")}>
+        <View className="flex flex-row items-start gap-2">
+          <View className="w-30">
+            <Select
+              options={PREFIX_OPTIONS}
+              value={values.phonePrefix}
+              onChange={(value) => onChange("phonePrefix", String(value))}
+              placeholder="+?"
+              searchEnabled
+            />
+          </View>
+          <View className="flex-1">
+            <Input
+              value={values.phone}
+              onChangeText={(value) => onChange("phone", value)}
+              placeholder={t("phonePlaceholder")}
+              accessibilityLabel={t("phone")}
+              type="number"
+            />
           </View>
         </View>
+      </Field>
+      <Input
+        label={t("website")}
+        placeholder={t("websitePlaceholder")}
+        value={values.website}
+        onChangeText={(value) => onChange("website", value)}
+        autoCapitalize="none"
+        keyboardType="url"
+      />
+      <Select
+        label={t("preferredContactMethod")}
+        placeholder={t("preferredContactMethodPlaceholder")}
+        options={CONTACT_METHODS.map((value) => ({ value, label: t(`contactMethod_${value}`) }))}
+        value={values.preferredContactMethod || undefined}
+        onChange={(value) => onChange("preferredContactMethod", String(value))}
+        searchEnabled={false}
+      />
 
-        <Input
-          label={t("website")}
-          value={values.website}
-          onChangeText={(v) => onChange("website", v)}
-          placeholder={t("websitePlaceholder")}
-        />
-        <Select
-          label={t("preferredContactMethod")}
-          options={contactMethodOptions}
-          value={values.preferredContactMethod || undefined}
-          placeholder={t("preferredContactMethodPlaceholder")}
-          onChange={(v) => onChange("preferredContactMethod", v as string)}
-          searchEnabled={false}
-        />
-
-        {/* ── Social media ─────────────────────────────────────────────────── */}
-        <Title level="h6" weight="semibold" style={styles.subSectionTitle}>
+      <View className="mt-1 flex flex-col">
+        <Title level="h3" size="h6" weight="semibold">
           {t("socialMedia")}
         </Title>
-        <View style={styles.socialGrid}>
-          <View style={styles.socialItem}>
-            <Input
-              label="Instagram"
-              value={values.instagram}
-              onChangeText={(v) => onChange("instagram", v)}
-              placeholder="@username"
-              autoCapitalize="none"
-            />
-          </View>
-          <View style={styles.socialItem}>
-            <Input
-              label="Facebook"
-              value={values.facebook}
-              onChangeText={(v) => onChange("facebook", v)}
-              placeholder="@page"
-              autoCapitalize="none"
-            />
-          </View>
-        </View>
-        <View style={styles.socialGrid}>
-          <View style={styles.socialItem}>
-            <Input
-              label="TikTok"
-              value={values.tiktok}
-              onChangeText={(v) => onChange("tiktok", v)}
-              placeholder="@username"
-              autoCapitalize="none"
-            />
-          </View>
-          <View style={styles.socialItem}>
-            <Input
-              label="LinkedIn"
-              value={values.linkedin}
-              onChangeText={(v) => onChange("linkedin", v)}
-              placeholder="profile-name"
-              autoCapitalize="none"
-            />
-          </View>
-        </View>
+        {areSocialsShown ? null : (
+          <Text size="sm" color="secondary">
+            {t("socialMediaHidden")}
+          </Text>
+        )}
       </View>
-    </>
+      <View className="flex flex-row flex-wrap justify-between gap-y-4">
+        {SOCIAL_NETWORKS.map(({ name, label, placeholder }) => (
+          <View key={name} className="w-[48%]">
+            <Input
+              label={label}
+              placeholder={placeholder}
+              value={values[name]}
+              onChangeText={(value) => onChange(name, value)}
+              autoCapitalize="none"
+            />
+          </View>
+        ))}
+      </View>
+    </SectionCard>
   );
 }
-
-const styles = StyleSheet.create({
-  sectionTitle: {
-    marginBottom: 8,
-    marginHorizontal: 20,
-  },
-  subSectionTitle: {
-    marginTop: 4,
-    fontSize: 14,
-  },
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    marginHorizontal: 20,
-    marginBottom: 20,
-    padding: 16,
-    gap: 16,
-  },
-  phoneFieldWrap: {
-    gap: 6,
-  },
-  phoneLabel: {
-    fontSize: 14,
-    fontFamily: "Cabin_500Medium",
-    color: colors.foreground,
-  },
-  phoneRow: {
-    flexDirection: "row",
-    gap: 8,
-    alignItems: "flex-start",
-  },
-  phonePrefixWrap: {
-    width: 120,
-  },
-  phoneInputWrap: {
-    flex: 1,
-  },
-  socialGrid: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  socialItem: {
-    flex: 1,
-  },
-});

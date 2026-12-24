@@ -1,10 +1,7 @@
 import { gql } from "@apollo/client";
 import { CONVERSATION_FIELDS, CONVERSATION_MESSAGE_FIELDS } from "./fragments";
 
-/**
- * Opens (or reopens) the thread about an item. The item's owner passes
- * `counterpartId` to open it from a deal or booking with that person.
- */
+/** Opens the thread about an item; its owner says with whom (`counterpartId`). */
 export const START_CONVERSATION = gql`
   mutation StartConversation(
     $itemType: ConversationItemType!

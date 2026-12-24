@@ -1,22 +1,11 @@
-/**
- * Native / official languages per country (ISO 3166-1 alpha-2 → ISO 639-1).
- *
- * This is the source of truth for which languages are *culturally consistent*
- * with a country — it is intentionally geographic and NOT limited to the
- * languages the app UI ships. Most of these codes aren't served yet; locale
- * negotiation (`i18n/locale.ts`) only falls back on this table when nothing in
- * the visitor's own language preferences is shipped.
- *
- * When a country has several official languages, the most widely used one is
- * listed first.
- */
+/** Official languages by country, the most spoken first: geography, not what the app ships. */
 export const LANGUAGES_BY_COUNTRY: Record<string, string[]> = {
-  // ── North America ───────────────────────────────────────────────
+  // North America
   CA: ["en", "fr"], // Canada
   US: ["en", "es"], // United States
   MX: ["es"], // Mexico
 
-  // ── Central America ─────────────────────────────────────────────
+  // Central America
   BZ: ["en"], // Belize
   CR: ["es"], // Costa Rica
   SV: ["es"], // El Salvador
@@ -25,7 +14,7 @@ export const LANGUAGES_BY_COUNTRY: Record<string, string[]> = {
   NI: ["es"], // Nicaragua
   PA: ["es"], // Panama
 
-  // ── Caribbean ───────────────────────────────────────────────────
+  // Caribbean
   AG: ["en"], // Antigua and Barbuda
   BS: ["en"], // Bahamas
   BB: ["en"], // Barbados
@@ -41,7 +30,7 @@ export const LANGUAGES_BY_COUNTRY: Record<string, string[]> = {
   TT: ["en"], // Trinidad and Tobago
   PR: ["es", "en"], // Puerto Rico (territory)
 
-  // ── South America ───────────────────────────────────────────────
+  // South America
   AR: ["es"], // Argentina
   BO: ["es"], // Bolivia
   BR: ["pt"], // Brazil
@@ -55,7 +44,7 @@ export const LANGUAGES_BY_COUNTRY: Record<string, string[]> = {
   UY: ["es"], // Uruguay
   VE: ["es"], // Venezuela
 
-  // ── Europe ──────────────────────────────────────────────────────
+  // Europe
   AL: ["sq"], // Albania
   AD: ["ca"], // Andorra
   AT: ["de"], // Austria
@@ -103,7 +92,7 @@ export const LANGUAGES_BY_COUNTRY: Record<string, string[]> = {
   GB: ["en"], // United Kingdom
   VA: ["it"], // Vatican City
 
-  // ── Africa ──────────────────────────────────────────────────────
+  // Africa
   DZ: ["ar"], // Algeria
   AO: ["pt"], // Angola
   BJ: ["fr"], // Benin
@@ -159,7 +148,7 @@ export const LANGUAGES_BY_COUNTRY: Record<string, string[]> = {
   ZM: ["en"], // Zambia
   ZW: ["en"], // Zimbabwe
 
-  // ── Middle East / West Asia ─────────────────────────────────────
+  // Middle East / West Asia
   AM: ["hy"], // Armenia
   AZ: ["az"], // Azerbaijan
   BH: ["ar"], // Bahrain
@@ -179,7 +168,7 @@ export const LANGUAGES_BY_COUNTRY: Record<string, string[]> = {
   AE: ["ar"], // United Arab Emirates
   YE: ["ar"], // Yemen
 
-  // ── Central & South Asia ────────────────────────────────────────
+  // Central & South Asia
   AF: ["fa", "ps"], // Afghanistan
   BD: ["bn"], // Bangladesh
   BT: ["dz"], // Bhutan
@@ -194,7 +183,7 @@ export const LANGUAGES_BY_COUNTRY: Record<string, string[]> = {
   TM: ["tk"], // Turkmenistan
   UZ: ["uz"], // Uzbekistan
 
-  // ── East & Southeast Asia ───────────────────────────────────────
+  // East & Southeast Asia
   BN: ["ms"], // Brunei
   KH: ["km"], // Cambodia
   CN: ["zh"], // China
@@ -215,7 +204,7 @@ export const LANGUAGES_BY_COUNTRY: Record<string, string[]> = {
   TL: ["pt"], // Timor-Leste
   VN: ["vi"], // Vietnam
 
-  // ── Oceania ─────────────────────────────────────────────────────
+  // Oceania
   AU: ["en"], // Australia
   FJ: ["en"], // Fiji
   KI: ["en"], // Kiribati

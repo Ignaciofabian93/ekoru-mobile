@@ -1,81 +1,34 @@
-/** GraphQL `Language` enum value. */
-export type { ApiLanguage as Language } from "@/i18n/locale";
+import type { NamedSlug } from "@/types/general";
+import type { SellerLike } from "@/types/user";
 
-/* ---- Catalog (getServiceCatalog) ---- */
+export interface ServiceCatalogItem extends NamedSlug {
+  subCategoryItems: NamedSlug[];
+}
 
-export type ServiceCatalogSubItem = {
-  id: number;
-  name: string;
-  slug: string;
-};
-
-export type ServiceCatalogItem = {
-  id: number;
-  name: string;
-  slug: string;
-  subCategoryItems: ServiceCatalogSubItem[];
-};
-
-/* ---- Category / subcategory detail (by slug) ---- */
-
-export type ServiceSubCategory = {
-  id: number;
+export interface ServiceSubCategoryDetail {
   subCategory: string;
-  serviceCount: number;
-  translation: { subCategory: string; slug: string } | null;
-};
+  translation: { subCategory: string } | null;
+}
 
-export type ServiceCategoryDetail = {
-  id: number;
+export interface ServiceCategoryDetail {
   category: string;
-  translation: {
-    category: string;
-    slug: string;
-    metaDescription: string | null;
-  } | null;
-  subcategories: ServiceSubCategory[];
-};
+  translation: { category: string } | null;
+  subcategories: { translation: { subCategory: string; slug: string } | null }[];
+}
 
-export type ServiceSubCategoryDetail = {
-  id: number;
-  subCategory: string;
-  serviceCount: number;
-  translation: {
-    subCategory: string;
-    slug: string;
-    metaDescription: string | null;
-  } | null;
-};
-
-/* ---- Services list (getServicesBySubCategory) ---- */
-
-export type ServiceNode = {
+/** What a service's card shows. */
+export interface ServiceNode {
   id: string;
   name: string;
   description: string | null;
   basePrice: number | null;
-  /** Minutes (GraphQL Int). */
+  /** In minutes. */
   duration: number | null;
-  images: string[] | null;
+  /** Its first photo, or the provider's logo when it has none. */
+  displayImage?: string | null;
   averageRating: number | null;
   reviewCount: number | null;
   isLiked?: boolean;
-  // Fetched by the service fragment; drives the seller's active/drafts split in
-  // their own listings dashboard.
-  isActive?: boolean;
-  seller: {
-    isVerified: boolean;
-    profile: { businessName?: string | null; logo?: string | null } | null;
-  } | null;
-  serviceCategory: { subCategory: string } | null;
-};
-
-export type ServicesConnection = {
-  pageInfo: {
-    currentPage: number;
-    totalPages: number;
-    totalCount: number;
-    hasNextPage: boolean;
-  };
-  nodes: ServiceNode[];
-};
+  serviceCategory: { subCategory: string | null } | null;
+  seller: SellerLike;
+}

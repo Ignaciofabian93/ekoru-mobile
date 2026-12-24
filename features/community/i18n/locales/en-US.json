@@ -2,10 +2,34 @@
   "community": "Community",
   "headerSubtitle": "Connect with people who share your values.",
   "browseCategories": "Browse categories",
-  "available": "available",
   "subcategories": "Subcategories",
-  "noSubcategories": "No subcategories yet",
-  "communityCategorySubtitle": "Explore community topics.",
-  "communitySubcategorySubtitle": "Community content for this topic.",
-  "comingSoon": "Posts and events coming soon."
+  "communityCategorySubtitle": "Explore its topics and upcoming events.",
+  "communitySubcategorySubtitle": "Events and workshops on this topic.",
+  "notFound": "Not found",
+  "events": {
+    "title": "Events and workshops",
+    "subtitle": "Run by Ekoru businesses. Reserve a place. It is free.",
+    "empty": "No upcoming events right now. Check back soon.",
+    "places": "{{left}} of {{total}} places left",
+    "attending_one": "{{count}} person going",
+    "attending_other": "{{count}} people going",
+    "reserve": "Reserve a place",
+    "full": "Fully booked",
+    "youAreIn": "Your place is reserved",
+    "cancel": "Cancel my place",
+    "join": "Join online",
+    "online": "Online",
+    "reserveIntro": "The organizer needs a name and an email to expect you.",
+    "registered": "Your place is reserved.",
+    "cancelled": "Your place was released.",
+    "form": {
+      "name": "Full name",
+      "email": "Email",
+      "confirm": "Confirm reservation"
+    },
+    "errors": {
+      "register": "We could not reserve your place",
+      "cancel": "We could not cancel your place."
+    }
+  }
 }

@@ -1,29 +1,5 @@
 import { gql } from "@apollo/client";
 
-/**
- * The static plan cards render by plan key (FREEMIUM/BASIC/…), but the
- * subscription payment needs the real DB membership id. These list the active
- * memberships with just `id` + `membershipType` so the UI can map a card's plan
- * key to the id to charge. (Price + term are resolved server-side at payment.)
- */
-export const PERSON_MEMBERSHIPS = gql`
-  query PersonMemberships {
-    personMemberships {
-      id
-      membershipType
-    }
-  }
-`;
-
-export const BUSINESS_MEMBERSHIPS = gql`
-  query BusinessMemberships {
-    businessMemberships {
-      id
-      membershipType
-    }
-  }
-`;
-
 /** The caller's active membership term, or null on the free plan. */
 export const MY_SUBSCRIPTION = gql`
   query MySubscription {
@@ -31,11 +7,48 @@ export const MY_SUBSCRIPTION = gql`
       id
       membershipId
       plan
-      isBusiness
-      startDate
       endDate
-      isActive
-      autoRenew
+    }
+  }
+`;
+
+/** Every plan for people, once per number of months, with the price of one country. */
+export const PERSON_MEMBERSHIPS = gql`
+  query PersonMemberships($language: Language, $countryId: Int) {
+    personMemberships(language: $language, countryId: $countryId) {
+      id
+      membershipType
+      durationMonths
+      pricing {
+        id
+        currency
+        price
+      }
+      translation {
+        id
+        name
+        description
+      }
+    }
+  }
+`;
+
+export const BUSINESS_MEMBERSHIPS = gql`
+  query BusinessMemberships($language: Language, $countryId: Int) {
+    businessMemberships(language: $language, countryId: $countryId) {
+      id
+      membershipType
+      durationMonths
+      pricing {
+        id
+        currency
+        price
+      }
+      translation {
+        id
+        name
+        description
+      }
     }
   }
 `;

@@ -24,6 +24,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The types of the routes and of the CSS imports, which git does not keep
+      - name: Generate types
+        run: npx expo customize tsconfig.json
+
       - name: Type check
         run: npx tsc --noEmit
 

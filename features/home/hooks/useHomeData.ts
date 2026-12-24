@@ -2,160 +2,100 @@ import { useQuery } from "@apollo/client/react";
 import type { DocumentNode } from "graphql";
 import { useMemo } from "react";
 
-import type { StoreProductCardProduct } from "@/components/Cards/ProductCards/StoreProductCard";
 import type { Product } from "@/features/marketplace/types";
-import {
-  GET_HOME_BUSINESSES,
-  GET_HOME_EXCHANGEABLE_PRODUCTS,
-  GET_HOME_NEARBY_MARKETPLACE_PRODUCTS,
-  GET_HOME_SALE_PRODUCTS,
-  GET_HOME_SERVICE_PROVIDER_COUNTS,
-  GET_HOME_STORE_SELLER_COUNTS,
-} from "@/graphql/home/queries";
+import type { StoreListProduct } from "@/features/stores/types";
+import { GET_HOME_BUSINESSES, GET_HOME_PUBLISHED_COUNTS } from "@/graphql/home/queries";
 import { GET_COUNTIES_NEAR } from "@/graphql/location/queries";
+import { GET_PRODUCTS } from "@/graphql/marketplace/queries";
 import { GET_STORE_PRODUCTS } from "@/graphql/stores/queries";
-import { apiLanguage } from "@/i18n/locale";
+import useApiLanguage from "@/hooks/useApiLanguage";
+import useStableQuery from "@/hooks/useStableQuery";
 import type { ExploreLocation } from "@/store/useExploreLocationStore";
-import type { Seller } from "@/types/user";
+import type { PublicSeller } from "@/types/user";
+import countPublished, { type PublishedCounts } from "../utils/countPublished";
 
-const RAIL_SIZE = 8;
+interface RailQueryOptions {
+  variables?: Record<string, unknown>;
+  skip?: boolean;
+}
 
-type ProductPage = { nodes: Product[] };
-
-/**
- * One rail's worth of marketplace products. Keeps the previous page on screen
- * while a refetch runs so the rail doesn't flash empty.
- */
-function useProductRail<K extends string>(
+/** The first page of a list, with the props of the rail that shows it. */
+function useRailQuery<T>(
   query: DocumentNode,
-  root: K,
-  { variables, skip = false }: { variables?: Record<string, unknown>; skip?: boolean } = {},
+  root: string,
+  { variables, skip = false }: RailQueryOptions = {},
 ) {
-  const { data, previousData, loading, error } = useQuery<Record<K, ProductPage>>(query, {
-    variables: { page: 1, pageSize: RAIL_SIZE, ...variables },
+  const { data, loading, error, refetch } = useStableQuery<Record<string, { nodes: T[] }>>(query, {
+    variables: { page: 1, ...variables },
     skip,
-    fetchPolicy: "cache-and-network",
   });
-  const payload = data?.[root] ?? previousData?.[root];
-  return { products: payload?.nodes ?? [], loading, error };
+  // One that is skipped still waits for the comunas around.
+  return { nodes: data?.[root]?.nodes ?? [], loading: loading || skip, error, onRetry: refetch };
 }
 
-/** Products their sellers are willing to swap. */
-export function useExchangeableProducts() {
-  return useProductRail(GET_HOME_EXCHANGEABLE_PRODUCTS, "getExchangeableProducts");
+interface NearbyOptions {
+  /** Only from these comunas. */
+  countyIds?: number[];
+  skip?: boolean;
 }
 
-/** Products listed for sale only — the ones the swap rail leaves out. */
-export function useSaleProducts() {
-  return useProductRail(GET_HOME_SALE_PRODUCTS, "getProducts");
-}
-
-/**
- * Marketplace products from sellers in the given comunas — one "near you" rail
- * for sale only, one open to swaps. Skipped until the comunas are known:
- * without countyIds the query would list the whole marketplace.
- */
-export function useNearbyMarketplaceProducts(countyIds: number[] | undefined, isExchangeable: boolean) {
-  return useProductRail(GET_HOME_NEARBY_MARKETPLACE_PRODUCTS, "getProducts", {
-    variables: { pageSize: 12, filter: { countyIds, isExchangeable } },
-    skip: !countyIds,
+/** Second-hand products: the ones open to a swap, or the ones only for sale. */
+export function useHomeProducts(isExchangeable: boolean, { countyIds, skip }: NearbyOptions = {}) {
+  const { nodes: products, ...rail } = useRailQuery<Product>(GET_PRODUCTS, "getProducts", {
+    variables: { pageSize: countyIds ? 12 : 8, filter: { countyIds, isExchangeable } },
+    skip,
   });
+  return { products, ...rail };
 }
 
-/**
- * Active stores (RETAIL) or service providers (SERVICES), with each one's
- * catalogue count joined in by id from its subgraph — `Seller` carries none.
- * The counts land after the cards render, and the footer fills in then.
- */
+/** Sustainable store products. */
+export function useHomeStoreProducts({ countyIds, skip }: NearbyOptions = {}) {
+  const { nodes: products, ...rail } = useRailQuery<StoreListProduct>(
+    GET_STORE_PRODUCTS,
+    "getStoreProducts",
+    { variables: { pageSize: 12, filter: { countyIds } }, skip },
+  );
+  return { products, ...rail };
+}
+
+/** Active stores or service providers, with how many items each one has published. */
 export function useHomeBusinesses(
   kind: "store" | "provider",
-  language: string,
-  /** Only businesses located in these comunas (the "near you" rails). */
-  { countyIds, skip = false }: { countyIds?: number[]; skip?: boolean } = {},
+  { countyIds, skip = false }: NearbyOptions = {},
 ) {
+  const language = useApiLanguage();
   const isStore = kind === "store";
-  const { data, previousData, loading, error } = useQuery<{ getSellers: { nodes: Seller[] } }>(
-    GET_HOME_BUSINESSES,
-    {
-      variables: {
-        language: apiLanguage(language),
-        page: 1,
-        pageSize: 20,
-        isActive: true,
-        // Sent as the enum's name: the local `BusinessType` enum is numeric.
-        businessType: isStore ? "RETAIL" : "SERVICES",
-        countyIds,
-      },
-      skip,
-      fetchPolicy: "cache-and-network",
-    },
-  );
 
-  const { data: storeCounts } = useQuery<{
-    getStoreSellers: { sellerId: string; productCount: number }[];
-  }>(GET_HOME_STORE_SELLER_COUNTS, { skip: skip || !isStore, fetchPolicy: "cache-first" });
-
-  const { data: providerCounts } = useQuery<{
-    getServiceProviders: { sellerId: string; serviceCount: number }[];
-  }>(GET_HOME_SERVICE_PROVIDER_COUNTS, { skip: skip || isStore, fetchPolicy: "cache-first" });
-
-  const counts = useMemo(() => {
-    const rows = isStore
-      ? (storeCounts?.getStoreSellers ?? []).map((r) => [r.sellerId, r.productCount] as const)
-      : (providerCounts?.getServiceProviders ?? []).map((r) => [r.sellerId, r.serviceCount] as const);
-    return Object.fromEntries(rows) as Record<string, number>;
-  }, [isStore, storeCounts, providerCounts]);
-
-  const payload = data?.getSellers ?? previousData?.getSellers;
-  return { businesses: payload?.nodes ?? [], counts, loading, error };
-}
-
-/** Sustainable store products for the home rail; with `countyIds`, only from stores there. */
-export function useHomeStoreProducts({
-  countyIds,
-  skip = false,
-}: { countyIds?: number[]; skip?: boolean } = {}) {
-  const { data, previousData, loading, error } = useQuery<{
-    getStoreProducts: { nodes: (StoreProductCardProduct & { id: string | number })[] };
-  }>(GET_STORE_PRODUCTS, {
+  const { nodes: businesses, ...rail } = useRailQuery<PublicSeller>(GET_HOME_BUSINESSES, "getSellers", {
     variables: {
-      page: 1,
-      pageSize: 12,
-      enablePagination: false,
-      filter: countyIds ? { countyIds } : undefined,
+      language,
+      pageSize: 20,
+      isActive: true,
+      // The enum's name: the local `BusinessType` enum is numeric.
+      businessType: isStore ? "RETAIL" : "SERVICES",
+      countyIds,
     },
     skip,
-    fetchPolicy: "cache-and-network",
   });
-  const payload = data?.getStoreProducts ?? previousData?.getStoreProducts;
-  return { products: payload?.nodes ?? [], loading, error };
+
+  const sellerIds = businesses.map(({ id }) => id);
+  const { data: published } = useQuery<PublishedCounts>(GET_HOME_PUBLISHED_COUNTS, {
+    variables: { sellerIds },
+    skip: sellerIds.length === 0,
+  });
+  const counts = useMemo(() => countPublished(published), [published]);
+
+  return { businesses, counts, ...rail };
 }
 
-export type NearbyCounty = { id: number; county: string; cityId: number; distanceKm: number };
-
-/**
- * The comunas within `radiusKm` of where the user explores, as the ids the
- * listings filter by. Keeps the previous radius's comunas while the next ones
- * load, so the rails don't drop to their skipped (empty) state in between.
- */
-export function useNearbyCounties(
-  location: ExploreLocation | null,
-  radiusKm: number,
-  language: string,
-) {
-  const { data, previousData, loading, error } = useQuery<{ countiesNear: NearbyCounty[] }>(
-    GET_COUNTIES_NEAR,
-    {
-      variables: {
-        radiusKm,
-        latitude: location?.latitude,
-        longitude: location?.longitude,
-        language: apiLanguage(language),
-      },
-      skip: !location,
-    },
-  );
-  const counties = (data ?? previousData)?.countiesNear;
-  const countyIds = useMemo(() => counties?.map((c) => c.id), [counties]);
-  return { countyIds, loading, error };
+/** Ids of the comunas within `radiusKm` of a position; the previous ones stay while new ones load. */
+export function useNearbyCounties({ latitude, longitude }: ExploreLocation, radiusKm: number) {
+  const language = useApiLanguage();
+  const { data, error, refetch } = useStableQuery<{ countiesNear: { id: number }[] }>(GET_COUNTIES_NEAR, {
+    variables: { radiusKm, latitude, longitude, language },
+    fetchPolicy: "cache-first",
+  });
+  const counties = data?.countiesNear;
+  const countyIds = useMemo(() => counties?.map((county) => county.id), [counties]);
+  return { countyIds, error, refetch };
 }

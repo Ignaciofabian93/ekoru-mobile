@@ -8,10 +8,6 @@ export const MY_CONVERSATIONS = gql`
       nodes {
         ...ConversationFields
       }
-      pageInfo {
-        totalCount
-        hasNextPage
-      }
     }
   }
 `;
@@ -29,18 +25,8 @@ export const CONVERSATION = gql`
 /** Newest first. `after` polls for what arrived; `before` pages back. */
 export const CONVERSATION_MESSAGES = gql`
   ${CONVERSATION_MESSAGE_FIELDS}
-  query ConversationMessages(
-    $conversationId: Int!
-    $before: Int
-    $after: Int
-    $limit: Int
-  ) {
-    conversationMessages(
-      conversationId: $conversationId
-      before: $before
-      after: $after
-      limit: $limit
-    ) {
+  query ConversationMessages($conversationId: Int!, $before: Int, $after: Int, $limit: Int) {
+    conversationMessages(conversationId: $conversationId, before: $before, after: $after, limit: $limit) {
       nodes {
         ...ConversationMessageFields
       }

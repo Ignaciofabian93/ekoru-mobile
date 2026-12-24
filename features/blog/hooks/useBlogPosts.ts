@@ -1,40 +1,23 @@
-import { useQuery } from "@apollo/client/react";
-import { useState } from "react";
-
 import { GET_BLOG_POSTS_BY_CATEGORY } from "@/graphql/blog/queries";
-import { apiLanguage } from "@/i18n/locale";
+import useApiLanguage from "@/hooks/useApiLanguage";
+import useListFilters from "@/hooks/useListFilters";
+import useStableQuery from "@/hooks/useStableQuery";
+import type { PageInfo } from "@/types/general";
 
-import type { BlogPost, PageInfo } from "../types";
+import type { BlogPost } from "../types";
 
-export default function useBlogPosts({
-  categorySlug,
-  language,
-}: {
-  categorySlug: string;
-  language: string;
-}) {
-  const [page, setPage] = useState(1);
-
-  const { data, loading, error, previousData } = useQuery<{
+/** A page of the posts on a topic. */
+export default function useBlogPosts(categorySlug = "") {
+  const language = useApiLanguage();
+  const { variables, ...list } = useListFilters();
+  const { page, pageSize } = variables;
+  const { data, loading, error, refetch } = useStableQuery<{
     getBlogPostsByCategory: { nodes: BlogPost[]; pageInfo: PageInfo };
   }>(GET_BLOG_POSTS_BY_CATEGORY, {
-    variables: { categorySlug, language: apiLanguage(language), page, pageSize: 12 },
+    variables: { categorySlug, language, page, pageSize },
     skip: !categorySlug,
-    fetchPolicy: "cache-and-network",
-    notifyOnNetworkStatusChange: true,
   });
+  const { nodes: posts = [], pageInfo } = data?.getBlogPostsByCategory ?? {};
 
-  return {
-    posts:
-      data?.getBlogPostsByCategory.nodes ??
-      previousData?.getBlogPostsByCategory.nodes ??
-      [],
-    pageInfo:
-      data?.getBlogPostsByCategory.pageInfo ??
-      previousData?.getBlogPostsByCategory.pageInfo,
-    loading,
-    error,
-    page,
-    setPage,
-  };
+  return { ...list, posts, pageInfo, loading, error, refetch };
 }

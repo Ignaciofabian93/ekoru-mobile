@@ -1,79 +1,52 @@
+import EmptyState from "@/components/Feedback/EmptyState/EmptyState";
 import MainButton from "@/components/Primitives/Button/MainButton";
 import Input from "@/components/Primitives/Input/Input";
-import { colors } from "@/design/tokens";
+import { Text } from "@/components/Primitives/Text/Text";
 import { isEmailValid } from "@/utils/regexValidations";
 import { ArrowRight, Mail, MailCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { View } from "react-native";
 import useForgotPassword from "../hooks/useForgotPassword";
+import { NAMESPACE } from "../i18n";
 
 export default function ForgotPasswordForm() {
+  const { t } = useTranslation(NAMESPACE);
   const { email, sent, loading, handleFieldChange, handleSubmit } = useForgotPassword();
-  const { t } = useTranslation("auth");
 
-  // Deliberately the same confirmation for every address: saying "no account
-  // with that email" here would leak which addresses are registered.
+  // The same answer for every address: saying "no such account" would tell who has one.
   if (sent) {
     return (
-      <View style={styles.sent} accessibilityRole="alert">
-        <MailCheck size={40} color={colors.primary} />
-        <Text style={styles.sentTitle}>{t("resetSentTitle")}</Text>
-        <Text style={styles.sentBody}>{t("resetSentBody")}</Text>
-      </View>
+      <EmptyState
+        icon={MailCheck}
+        title={t("resetSentTitle")}
+        description={t("resetSentBody")}
+        className="px-0 py-4"
+      />
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.intro}>{t("forgotPasswordIntro")}</Text>
+    <View className="flex flex-col gap-5">
+      <Text color="secondary" className="leading-5.5">
+        {t("forgotPasswordIntro")}
+      </Text>
       <Input
-        name="email"
         label={t("email")}
         placeholder={t("emailPlaceholder")}
         value={email}
         onChangeText={handleFieldChange}
         type="email"
         leftIcon={Mail}
-        isInvalid={email.length > 0 && !isEmailValid(email)}
-        errorMessage={email.length > 0 && !isEmailValid(email) ? t("emailError") : undefined}
+        errorMessage={email && !isEmailValid(email) ? t("emailError") : undefined}
       />
       <MainButton
         text={t("sendResetLink")}
         onPress={handleSubmit}
-        style={{ marginTop: 20 }}
         rightIcon={ArrowRight}
         loading={loading}
+        size="lg"
+        fullWidth
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: 20,
-  },
-  intro: {
-    fontSize: 15,
-    fontFamily: "Cabin_500Medium",
-    color: "#5c5c5c",
-    lineHeight: 22,
-  },
-  sent: {
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 16,
-  },
-  sentTitle: {
-    fontSize: 17,
-    fontFamily: "Cabin_700Bold",
-    color: "#2c2c2c",
-    textAlign: "center",
-  },
-  sentBody: {
-    fontSize: 15,
-    fontFamily: "Cabin_500Medium",
-    color: "#5c5c5c",
-    textAlign: "center",
-    lineHeight: 22,
-  },
-});

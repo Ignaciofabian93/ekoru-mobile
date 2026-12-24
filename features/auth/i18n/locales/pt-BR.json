@@ -46,16 +46,12 @@
   "passwordMismatch": "As senhas não coincidem",
   "invalidCredentials": "E-mail ou senha incorretos",
   "userNotFound": "Usuário não encontrado. Tente novamente.",
-  "networkError": "Erro de rede. Verifique sua conexão e tente novamente.",
   "successTitle": "Sucesso",
   "registerSuccess": "Conta criada com sucesso. Entre para continuar.",
   "termsAcceptLabel": "Li e aceito os",
   "termsAcceptLink": "Termos e Políticas",
   "termsRequired": "Você precisa aceitar os Termos e Políticas para continuar",
   "passwordError": "A senha deve ter pelo menos 8 caracteres",
-  "continue": "Continuar",
-  "back": "Voltar",
-  "step": "Etapa {{current}} de {{total}}",
   "accountTypeTitle": "Que tipo de conta você quer criar?",
   "accountTypeSubtitle": "Escolha a opção que melhor descreve você",
   "detailsTitle": "Seus dados",
@@ -83,5 +79,13 @@
     "resend": "Enviar outro código",
     "resendIn": "Enviar outro código em {{seconds}} s",
     "biometricPrompt": "Confirme que é você para entrar na EKORU"
+  },
+  "lock": {
+    "welcome": "Olá de novo",
+    "body": "Confirme que é você para continuar na EKORU.",
+    "prompt": "Confirme que é você",
+    "unlock": "Desbloquear",
+    "failed": "Não conseguimos confirmar que é você. Tente novamente ou entre com sua senha.",
+    "usePassword": "Entrar com minha senha"
   }
 }

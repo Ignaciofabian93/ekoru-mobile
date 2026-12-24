@@ -3,20 +3,19 @@
     "title": "Settings",
     "subtitle": "Customize your experience and manage your preferences."
   },
-  "about": {
-    "title": "About",
-    "version": "Version",
-    "termsOfService": "Terms and Policies"
-  },
-  "currency": "Currency",
-  "language": "Language",
+  "saveFailed": "We couldn't save the change. Please try again.",
   "notifications": {
     "title": "Notifications",
-    "push": "Push Notifications",
     "email": "Email notifications",
-    "permissionDenied": "Permission denied. Turn notifications on in your system settings.",
-    "saveFailed": "We couldn't save that. Please try again.",
-    "hint": "These control what Ekoru sends you. In-app notifications always appear."
+    "hint": "This controls the e-mails Ekoru sends you. In-app notifications always appear."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "hint": "Control what other people see on your profile.",
+    "socials": "Show my social links",
+    "socialsDescription": "Your profile will show the links to your networks.",
+    "address": "Show my address",
+    "addressDescription": "Your profile will show your address."
   },
   "security": {
     "title": "Security",
@@ -24,13 +23,40 @@
     "twoFactorDescription": "When you sign in, we ask for a code we email you.",
     "biometric": "Use fingerprint or face on this phone",
     "biometricDescription": "On this phone you confirm with your fingerprint or face instead of the code.",
-    "biometricUnavailable": "This phone has no fingerprint or face set up, so you will use the emailed code.",
+    "biometricUnavailable": "This phone can't use your fingerprint or face instead of the code, so we'll email it to you.",
     "biometricPrompt": "Confirm it's you",
     "twoFactorOn": "Verification on",
     "twoFactorOnMessage": "Next time you sign in, we will ask for a code from your email.",
     "twoFactorOff": "Verification off",
     "twoFactorOffMessage": "We will no longer ask for a code when you sign in.",
-    "saveFailed": "We could not save the change. Try again.",
-    "biometricFailed": "We could not set up your fingerprint or face. Try again."
+    "biometricFailed": "We could not set up your fingerprint or face. Try again.",
+    "appLock": "Lock the app",
+    "appLockDescription": "We ask for your fingerprint or face to open EKORU on this phone."
+  },
+  "language": "Language",
+  "account": {
+    "title": "Your account",
+    "pause": "Deactivate account",
+    "pauseDescription": "Hides your profile and your listings until you come back.",
+    "pauseTitle": "Deactivate your account?",
+    "pauseMessage": "Nobody will see your profile or your listings. You can reactivate it here whenever you want.",
+    "pauseConfirm": "Deactivate",
+    "paused": "Your account is deactivated",
+    "pausedMessage": "Nobody sees your profile or your listings. You can reactivate it in settings.",
+    "resume": "Reactivate account",
+    "resumeDescription": "Your profile and your listings will be visible again.",
+    "resumed": "Your account is active again",
+    "delete": "Delete account",
+    "deleteDescription": "Erases your account and your data for good.",
+    "deleteTitle": "Delete your account for good?",
+    "deleteMessage": "We'll erase your data and your listings will no longer be available. This can't be undone.",
+    "deleteConfirm": "Delete",
+    "deleteFailed": "We couldn't delete your account",
+    "deleted": "Your account has been deleted"
+  },
+  "about": {
+    "title": "About",
+    "version": "Version",
+    "termsOfService": "Terms and Policies"
   }
 }

@@ -37,7 +37,7 @@ The list is `SUPPORTED_LANGUAGES` in `constants/settings.ts`.
   languages. The phone's region only picks the variant, so `es` in Argentina is
   `es-AR`, and an unshipped one such as `es-MX` is `es-CL`. A bare language
   stored by an older version (`es`) is upgraded the same way.
-- **The API speaks languages, not locales.** Pass `apiLanguage(i18n.language)`
+- **The API speaks languages, not locales.** Pass `useApiLanguage()`
   (`"es-AR"` → `"ES"`) to GraphQL `language` arguments, never
   `i18n.language.toUpperCase()`.
 - **Formatting** uses the locale directly: `Intl.DateTimeFormat(i18n.language, …)`.
@@ -69,31 +69,40 @@ i18n/
     └── pt-BR.json
 ```
 
-The root namespace covers app-wide UI strings:
+The root namespace holds what several features or the shared components say. `useTranslation()`, without a namespace, reads it:
 
-- Tab bar labels: `home`, `marketplace`, `stores`, `publish`, `services`, `education`, `notifications`, `recycle`, `profile`
-- Screen titles and generic navigation labels
-- Location confirmation dialog: `detectedTitle`, `detectedSubtitle`, `confirm`, `notMyLocation`
+| Group | Texts |
+|---|---|
+| `common` | Buttons and states: retry, close, continue, "Próximamente"… |
+| `tabs` | The tab bar |
+| `seller` | Types of account, and the name of someone without one |
+| `condition` | The condition of a product |
+| `chat` | Conversations, which have no namespace of their own |
+| `listing` | What the three kinds of listing share: stock, units, prices, and the notices of its owner |
+| `locationNotice` | The notice to a seller without a full address, whom search leaves out |
+| `errorScreen`, `camera` | A crash, an unknown page, and the camera without permission |
 
 ---
 
-## Feature-Scoped Namespaces
+## Scoped Namespaces
 
-Each feature maintains its own translation namespace, separate from the root. This keeps translation files small and co-located with their feature.
+Each feature keeps its texts in a namespace of its own, separate from the root. This keeps translation files small and next to what uses them.
+
+- Most features have one: `features/<name>/i18n/`.
+- The bigger screens of the profile have their own: `features/profile/ui/<screen>/i18n/`.
+- So do the shared components with texts, such as the drawer or the cards: `components/<Group>/<Name>/i18n/`.
 
 ### How it works
 
-Each feature has an `i18n/` directory:
-
 ```
 features/
-└── profile/
+└── blog/
     └── i18n/
         ├── index.ts       ← registers the namespace
         └── locales/       ← one JSON per supported locale
 ```
 
-**File:** `features/profile/i18n/index.ts`
+**File:** `features/blog/i18n/index.ts`
 
 ```typescript
 import { registerTranslations } from "@/i18n";
@@ -104,7 +113,7 @@ import esCL from "./locales/es-CL.json";
 import frCA from "./locales/fr-CA.json";
 import ptBR from "./locales/pt-BR.json";
 
-const NAMESPACE = "profile";
+const NAMESPACE = "blog";
 
 registerTranslations(NAMESPACE, {
   "es-CL": esCL,
@@ -118,29 +127,37 @@ registerTranslations(NAMESPACE, {
 export { NAMESPACE };
 ```
 
-The call runs once, when the feature module loads. Leaving a locale out fails
+The call runs once, when the module loads. Leaving a locale out fails
 the type-check, and `i18n/locales.test.ts` fails when a file is missing or its
 keys or `{{placeholders}}` differ from `es-CL`.
 
-### Using translations inside a feature screen
+### Using translations in a component
 
 ```typescript
-import "@/features/profile/i18n"; // side-effect: registers the namespace
 import { useTranslation } from "react-i18next";
-import { NAMESPACE } from "../i18n";
+import { NAMESPACE } from "../i18n"; // also registers the namespace
 
 const { t } = useTranslation(NAMESPACE);
 
 // Basic key
-t("editProfile")
+t("noArticles")
 
-// Interpolation
-t("greenImpactSubtitle_other", { name: seller.profile.firstName })
+// Interpolation: "Version {{version}}"
+t("version", { version: terms.version })
 
-// Pluralization
-t("item", { count: order.itemCount })
+// Pluralization: item_one, item_other
+t("item", { count: units })
 // → "1 item" or "3 items"
 ```
+
+Always import `NAMESPACE` instead of writing its name: the import is what loads the texts.
+
+### Keys
+
+- Grouped by the part of the screen that shows them (`sales.filter.all`).
+- A text used by two features goes to the root, under `common` if it isn't about anything in particular.
+- **A text that nothing shows is deleted**, in the six files. The web's extra keys aren't copied.
+- A new text needs its six translations at once: `es-AR` with voseo ("elegí", "tenés"), and `en-CA` with its spelling.
 
 ---
 
@@ -152,67 +169,15 @@ The user can change language in Settings → Language:
 
 ```typescript
 // Changes UI language immediately
-i18n.changeLanguage(lang.code);
+i18n.changeLanguage(code);
 
 // Kept on the phone for the next launch
-storageSet(LANGUAGE_STORAGE_KEY, lang.code);
+storageSet(LANGUAGE_STORAGE_KEY, code);
 ```
 
 The change takes effect instantly across all components using `useTranslation`. No app restart is required.
 
 The options are `LANGUAGES_AVAILABLE` in `constants/settings.ts`.
-
----
-
-## Profile Feature Translation Keys
-
-The profile namespace (`features/profile/i18n/locales/`) covers:
-
-**Navigation & menu:**
-`editProfile`, `changePassword`, `orderHistory`, `favorites`, `environmentalImpact`, `subscription`, `settings`, `logOut`
-
-**Profile fields:**
-`firstName`, `lastName`, `displayName`, `bio`, `businessName`, `description`, `legalBusinessName`, `taxId`
-Plus placeholders for each field: `firstName_placeholder`, etc.
-
-**Address:**
-`phone`, `address`, `county`, `city`, `region`, `country`
-
-**Seller types:**
-`sellerType_PERSON`, `sellerType_STARTUP`, `sellerType_COMPANY`
-
-**Subscription plans:**
-`plan_FREEMIUM`, `plan_BASIC`, `plan_ADVANCED`, `plan_STARTUP`, `plan_EXPERT`
-
-**Password change:**
-`currentPassword`, `newPassword`, `confirmNewPassword`, `updatePassword`
-`error_fillFields`, `error_passwordMismatch`
-
-**Settings sections:**
-`pushNotifications`, `emailNotifications`, `orderUpdates`, `communityUpdates`, `securityAlerts`, `weeklySummary`, `twoFactorAuth`
-`language`, `currency`, `detectedCurrency`, `about`, `version`, `termsOfService`, `privacyPolicy`
-
-**Order history:**
-`noOrders`, `total`
-`item_one` (singular), `item_other` (plural) — used with `{ count }` interpolation
-`status_Delivered`, `status_Shipped`, `status_Processing`, `status_Cancelled`
-
-**Favorites:**
-`noFavorites`, `browseMarketplace`
-
-**Environmental impact:**
-`yourGreenImpact`, `greenImpactSubtitle_other` (with `{{name}}` interpolation)
-`co2Saved`, `itemsRecycled`, `waterSaved`, `equivalentTrees`
-`howCalculated`, `calculationExplanation`
-
-**Guest screen:**
-`joinCommunity`, `guestSubtitle`
-`perk_points_title`, `perk_points_desc`
-`perk_impact_title`, `perk_impact_desc`
-`perk_badge_title`, `perk_badge_desc`
-`perk_deals_title`, `perk_deals_desc`
-`perk_trees_title`, `perk_trees_desc`
-`createAccount`, `signIn`
 
 ---
 
@@ -232,6 +197,5 @@ web app too, so both ship the same locales.
 ## Adding a New Feature with Translations
 
 1. Create `features/<name>/i18n/locales/<locale>.json`, one per supported locale
-2. Create `features/<name>/i18n/index.ts` following the profile pattern
-3. Import the i18n side-effect at the top of each screen: `import "@/features/<name>/i18n";`
-4. Use `useTranslation(NAMESPACE)` in components
+2. Create `features/<name>/i18n/index.ts` following the pattern above
+3. Use `useTranslation(NAMESPACE)` in components, with `NAMESPACE` from `../i18n`

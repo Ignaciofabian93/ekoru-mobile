@@ -1,5 +1,1 @@
-import MainScreen from "@/features/home/screens/MainScreen";
-
-export default function HomeScreen() {
-  return <MainScreen />;
-}
+export { default } from "@/features/home/screens/HomeScreen";

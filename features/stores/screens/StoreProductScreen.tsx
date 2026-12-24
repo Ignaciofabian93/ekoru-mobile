@@ -1,296 +1,164 @@
-import MainButton from "@/components/Primitives/Button/MainButton";
-import { colors } from "@/design/tokens";
-import useAddToCart from "@/features/cart/hooks/useAddToCart";
-import { useStartConversation } from "@/features/chat/hooks/useChatQueries";
-import useTrackItemView from "@/features/tracking/hooks/useTrackItemView";
-import useAppRouter from "@/hooks/useAppRouter";
-import { useSeller } from "@/store/useAuthStore";
-import { useIsInCart } from "@/store/useCartStore";
-import { displaySellerName } from "@/utils/displaySellerName";
-import { formatPrice } from "@/utils/formatPrice";
-import { getImageUrl } from "@/utils/getImageUrl";
-import { Stack, useLocalSearchParams } from "expo-router";
+import Notice from "@/components/Feedback/Notice/Notice";
+import { MainLayout, PageBody } from "@/components/Layout";
 import {
-  Check,
-  ImageOff,
-  Info,
-  Layers,
-  MessageCircle,
-  Minus,
-  PackageCheck,
-  Plus,
-  ShoppingCart,
-  User,
-} from "lucide-react-native";
+  DetailRows,
+  ItemFallback,
+  ItemHeading,
+  ItemImage,
+  OwnerNotice,
+  SellerCard,
+  type DetailRow,
+} from "@/components/Patterns/ItemDetail";
+import SectionCard from "@/components/Patterns/SectionCard/SectionCard";
+import Badge from "@/components/Primitives/Badge/Badge";
+import QuantityStepper from "@/components/Primitives/QuantityStepper/QuantityStepper";
+import { Text } from "@/components/Primitives/Text/Text";
+import useAddToCart from "@/features/cart/hooks/useAddToCart";
+import BuyBar from "@/features/cart/ui/BuyBar";
+import { unitPriceOf } from "@/features/cart/utils/price";
+import ContactButton from "@/features/chat/ui/ContactButton";
+import ReportLink from "@/features/contact/ui/ReportLink";
+import RatingSummary from "@/features/reviews/ui/RatingSummary";
+import ReviewsSection from "@/features/reviews/ui/ReviewsSection";
+import useTrackItemView from "@/features/tracking/hooks/useTrackItemView";
+import useIsOwner from "@/hooks/useIsOwner";
+import { useIsInCart } from "@/store/useCartStore";
+import { formatPrice } from "@/utils/formatPrice";
+import { formatMeasure, formatNumber } from "@/utils/formatters";
+import { isPaused } from "@/utils/listing";
+import { useLocalSearchParams } from "expo-router";
+import type { TFunction } from "i18next";
+import { Info, Layers, Sparkles } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import useStoreProduct, { type StoreProductDetail } from "../hooks/useStoreProduct";
 import { NAMESPACE } from "../i18n";
 
-/** A store product (MOB-3): what it is, what it is made of, who sells it, and buying it. */
 export default function StoreProductScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { product, loading } = useStoreProduct(id ?? "");
-  useTrackItemView({
-    itemType: "STORE_PRODUCT",
-    itemId: product?.id,
-    sellerId: product?.sellerId,
-  });
   const { t } = useTranslation(NAMESPACE);
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { product, ...query } = useStoreProduct(id ?? "");
+  useTrackItemView({ itemType: "STORE_PRODUCT", itemId: product?.id, sellerId: product?.sellerId });
 
-  if (loading && !product) {
-    return (
-      <>
-        <Stack.Screen options={{ title: t("product.title") }} />
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.primary} size="large" />
-        </View>
-      </>
-    );
-  }
   if (!product) {
     return (
-      <>
-        <Stack.Screen options={{ title: t("product.title") }} />
-        <View style={styles.center}>
-          <Text style={styles.muted}>{t("product.notFound")}</Text>
-        </View>
-      </>
+      <ItemFallback query={query} title={t("product.notFound")} description={t("product.notFoundHint")} />
     );
   }
-  return <StoreProductDetailView product={product} />;
+  return <StoreProduct product={product} />;
 }
 
-function StoreProductDetailView({ product }: { product: StoreProductDetail }) {
+/** Only the rows the store has filled in. */
+function detailRows(product: StoreProductDetail, t: TFunction, tCommon: TFunction): DetailRow[] {
+  const { color, weight, weightUnit, length, width, height, dimensionUnit, recycledContent } = product;
+  const measures = [length, width, height].flatMap((side) => (side ? [formatMeasure(side)] : []));
+  const warranty = product.warrantyDuration
+    ? t("product.warrantyMonths", { count: product.warrantyDuration })
+    : t("product.warrantyIncluded");
+  const rows: [label: string, value: string | false | null | undefined][] = [
+    ["color", color],
+    ["weight", weight ? `${formatMeasure(weight)} ${tCommon(`listing.units.${weightUnit ?? "KG"}`)}` : null],
+    [
+      "dimensions",
+      measures.length > 0 && `${measures.join(" × ")} ${tCommon(`listing.units.${dimensionUnit ?? "CM"}`)}`,
+    ],
+    ["recycledContent", recycledContent ? `${formatNumber(recycledContent)}%` : null],
+    ["warranty", product.warranty && warranty],
+  ];
+  return rows.flatMap(([label, value]) => (value ? [{ label: t(`product.${label}`), value }] : []));
+}
+
+function StoreProduct({ product }: { product: StoreProductDetail }) {
   const { t } = useTranslation(NAMESPACE);
-  const { t: tRoot } = useTranslation();
-  const [imageError, setImageError] = useState(false);
+  const { t: tCommon } = useTranslation();
   const [quantity, setQuantity] = useState(1);
-  const me = useSeller();
-  const { navigate } = useAppRouter();
-  const { start, loading: contacting } = useStartConversation();
-  const { addStoreProduct } = useAddToCart();
-  const inCart = useIsInCart("store", Number(product.id));
-  const isOwnProduct = Boolean(me && product.sellerId === me.id);
-  const stock = product.stock ?? 0;
-  // As on the web (TRX-4): a store that hasn't connected Cobros can't be paid
-  // yet, so it can't be bought from; buyers can still write to it.
-  const sellerCanBePaid = product.seller?.canReceivePayments !== false;
-  const canBuy = sellerCanBePaid && stock > 0;
-  const imageUri = getImageUrl(product.images?.[0]);
-  const onOffer = Boolean(product.hasOffer && product.offerPrice != null);
-  // Largest share first, as on the web (STO-4, D3: a new product shows what it
-  // is made of, never a "you saved" figure).
+  const addToCart = useAddToCart();
+  const inCart = useIsInCart(Number(product.id));
+  const isOwn = useIsOwner(product.sellerId);
+  const { brand, description, features, images, name, price, seller, stock = 0 } = product;
+  const rows = detailRows(product, t, tCommon);
+  const paused = isPaused(product);
+  const isAvailable = stock > 0 && !paused;
+  const stockLabel = stock > 0 ? tCommon("listing.stock", { count: stock }) : tCommon("listing.outOfStock");
+
+  const unitPrice = unitPriceOf(product);
+  // Until the store connects Cobros nobody can pay it, but buyers can still write to it.
+  const isPayable = seller?.canReceivePayments !== false;
   const materials = [...(product.materials ?? [])].sort((a, b) => b.percentage - a.percentage);
 
+  const add = () => {
+    if (addToCart(product, quantity)) setQuantity(1);
+  };
+
   return (
-    <>
-      <Stack.Screen options={{ title: product.name }} />
-      <ScrollView style={styles.root} contentContainerStyle={styles.content}>
-        <View style={styles.imageBox}>
-          {imageUri && !imageError ? (
-            <Image
-              source={{ uri: imageUri }}
-              style={styles.image}
-              resizeMode="cover"
-              onError={() => setImageError(true)}
-            />
-          ) : (
-            <View style={styles.center}>
-              <ImageOff size={56} color="#9ca3af" strokeWidth={1.5} />
-            </View>
-          )}
-        </View>
-
-        <View style={styles.body}>
-          <View style={styles.titleRow}>
-            <View style={styles.titleBlock}>
-              {product.brand ? <Text style={styles.muted}>{product.brand}</Text> : null}
-              <Text style={styles.name}>{product.name}</Text>
-            </View>
-            <View style={styles.priceBlock}>
-              <Text style={styles.price}>
-                {formatPrice(onOffer ? (product.offerPrice as number) : product.price)}
-              </Text>
-              {onOffer ? <Text style={styles.oldPrice}>{formatPrice(product.price)}</Text> : null}
-            </View>
-          </View>
-
-          <Text style={styles.muted}>
-            {(product.stock ?? 0) > 0
-              ? t("product.inStock", { count: product.stock ?? 0 })
-              : t("product.outOfStock")}
+    <MainLayout
+      footer={
+        !isOwn && isAvailable && isPayable ? (
+          <BuyBar inCart={inCart} onAdd={add}>
+            <QuantityStepper value={quantity} max={stock} onChange={setQuantity} />
+          </BuyBar>
+        ) : null
+      }
+    >
+      <ItemImage path={images?.[0]} />
+      <PageBody>
+        <ItemHeading
+          eyebrow={brand}
+          title={name}
+          price={formatPrice(unitPrice)}
+          oldPrice={unitPrice < price ? formatPrice(price) : undefined}
+        >
+          <Badge
+            tone={isAvailable ? "emerald" : "wine"}
+            label={paused ? tCommon("listing.unavailable") : stockLabel}
+            className="mt-1"
+          />
+          <RatingSummary average={product.averageRating} count={product.reviewsNumber} />
+        </ItemHeading>
+        <OwnerNotice type="STORE_PRODUCT" listing={product} />
+        {!isOwn && !isPayable ? (
+          <Notice icon={Info} tone="amber" description={t("product.sellerNotPayable")} />
+        ) : null}
+        {description ? (
+          <Text color="secondary" className="leading-5.5">
+            {description}
           </Text>
-
-          {product.description ? <Text style={styles.description}>{product.description}</Text> : null}
-
-          {materials.length > 0 && (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Layers size={18} color={colors.primary} strokeWidth={2} />
-                <Text style={styles.sectionTitle}>{t("product.materials")}</Text>
-              </View>
-              <Text style={styles.muted}>{t("product.materialsSubtitle")}</Text>
-              {materials.map((m) => (
-                <View key={m.id} style={styles.row}>
-                  <Text style={styles.rowLabel}>{m.label}</Text>
-                  <Text style={styles.rowValue}>{Number(m.percentage.toFixed(1))}%</Text>
-                </View>
-              ))}
-            </View>
-          )}
-
-          {product.seller ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>{t("product.seller")}</Text>
-              <View style={styles.sellerRow}>
-                <User size={16} color={colors.foregroundSecondary} strokeWidth={1.5} />
-                <Text style={styles.rowLabel}>{displaySellerName(product.seller)}</Text>
-              </View>
-            </View>
-          ) : null}
-
-          <View style={styles.section}>
-            {isOwnProduct ? (
-              <Notice icon={PackageCheck} text={t("product.ownListing")} />
-            ) : (
-              <>
-                {!sellerCanBePaid ? (
-                  <Notice icon={Info} text={t("product.sellerNotPayable")} />
-                ) : stock <= 0 ? null : inCart ? (
-                  <MainButton
-                    text={t("product.inCart")}
-                    leftIcon={Check}
-                    variant="secondary"
-                    onPress={() => navigate("/(cart)")}
-                  />
-                ) : (
-                  <>
-                    <View style={styles.stepperRow}>
-                      <Text style={styles.rowLabel}>{t("product.quantity")}</Text>
-                      <View style={styles.stepper}>
-                        <Pressable
-                          style={styles.stepperBtn}
-                          onPress={() => setQuantity((q) => Math.max(1, q - 1))}
-                          disabled={quantity <= 1}
-                          accessibilityLabel={t("product.less")}
-                          hitSlop={6}
-                        >
-                          <Minus size={16} color={colors.foreground} strokeWidth={2} />
-                        </Pressable>
-                        <Text style={styles.stepperValue}>{quantity}</Text>
-                        <Pressable
-                          style={styles.stepperBtn}
-                          onPress={() => setQuantity((q) => Math.min(stock, q + 1))}
-                          disabled={quantity >= stock}
-                          accessibilityLabel={t("product.more")}
-                          hitSlop={6}
-                        >
-                          <Plus size={16} color={colors.foreground} strokeWidth={2} />
-                        </Pressable>
-                      </View>
-                    </View>
-                    <MainButton
-                      text={t("product.addToCart")}
-                      leftIcon={ShoppingCart}
-                      onPress={() => {
-                        if (addStoreProduct(product, quantity) === "added") setQuantity(1);
-                      }}
-                    />
-                  </>
-                )}
-                {/* Questions go through EKORU's chat (MOB-5). */}
-                <MainButton
-                  text={tRoot("chat.contactSeller")}
-                  leftIcon={MessageCircle}
-                  variant={canBuy ? "ghost" : "outline"}
-                  loading={contacting}
-                  onPress={() => void start({ itemType: "STORE_PRODUCT", itemId: Number(product.id) })}
-                />
-              </>
-            )}
-          </View>
-        </View>
-      </ScrollView>
-    </>
+        ) : null}
+        {features?.length ? (
+          <SectionCard icon={Sparkles} title={t("product.features")} className="gap-2">
+            {features.map((feature) => (
+              <Text key={feature} size="sm">
+                {`•  ${feature}`}
+              </Text>
+            ))}
+          </SectionCard>
+        ) : null}
+        {rows.length > 0 ? (
+          <SectionCard title={t("product.details")}>
+            <DetailRows rows={rows} />
+          </SectionCard>
+        ) : null}
+        {materials.length > 0 ? (
+          <SectionCard icon={Layers} title={t("product.materials")}>
+            <Text size="sm" color="secondary">
+              {t("product.materialsSubtitle")}
+            </Text>
+            <DetailRows
+              rows={materials.map(({ label, percentage }) => ({
+                label,
+                value: `${formatNumber(percentage)}%`,
+              }))}
+            />
+          </SectionCard>
+        ) : null}
+        <ReviewsSection kind="STORE_PRODUCT" id={product.id} />
+        {seller ? (
+          <SellerCard title={t("product.seller")} seller={seller}>
+            {isOwn ? null : <ContactButton itemType="STORE_PRODUCT" itemId={product.id} />}
+          </SellerCard>
+        ) : null}
+        {isOwn ? null : <ReportLink type="STORE_PRODUCT" id={product.id} name={name} />}
+      </PageBody>
+    </MainLayout>
   );
 }
-
-function Notice({ icon: Icon, text }: { icon: typeof Info; text: string }) {
-  return (
-    <View style={styles.notice}>
-      <Icon size={18} color={colors.primary} strokeWidth={2} />
-      <Text style={styles.noticeText}>{text}</Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
-  content: { paddingBottom: 32 },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 200 },
-  imageBox: { width: "100%", aspectRatio: 4 / 3, backgroundColor: "#f5f5f5" },
-  image: { width: "100%", height: "100%" },
-  body: { padding: 16, gap: 18 },
-  titleRow: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
-  titleBlock: { flex: 1, gap: 2 },
-  priceBlock: { alignItems: "flex-end" },
-  name: { fontSize: 22, fontFamily: "Cabin_700Bold", color: colors.foreground, lineHeight: 28 },
-  price: { fontSize: 22, fontFamily: "Cabin_700Bold", color: colors.primary },
-  oldPrice: {
-    fontSize: 14,
-    fontFamily: "Cabin_400Regular",
-    color: colors.foregroundSecondary,
-    textDecorationLine: "line-through",
-  },
-  muted: { fontSize: 14, fontFamily: "Cabin_400Regular", color: colors.foregroundSecondary },
-  description: {
-    fontSize: 15,
-    fontFamily: "Cabin_400Regular",
-    color: colors.foregroundSecondary,
-    lineHeight: 22,
-  },
-  section: { gap: 10 },
-  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
-  sectionTitle: { fontSize: 16, fontFamily: "Cabin_600SemiBold", color: colors.foreground },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
-  },
-  rowLabel: { fontSize: 14, fontFamily: "Cabin_500Medium", color: colors.foreground },
-  rowValue: { fontSize: 14, fontFamily: "Cabin_600SemiBold", color: colors.primary },
-  sellerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  stepperRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 12 },
-  stepperBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepperValue: {
-    minWidth: 24,
-    textAlign: "center",
-    fontSize: 16,
-    fontFamily: "Cabin_600SemiBold",
-    color: colors.foreground,
-  },
-  notice: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    backgroundColor: colors.backgroundSecondary,
-    padding: 12,
-  },
-  noticeText: { flex: 1, fontSize: 14, fontFamily: "Cabin_500Medium", color: colors.foregroundSecondary },
-});

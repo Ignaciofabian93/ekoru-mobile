@@ -1,199 +1,39 @@
 {
   "settings": {
     "title": "Paramètres",
-    "language": "Langue",
-    "currency": "Devise",
-    "detectedCurrency": "Devise détectée",
-    "saveSettings": "Enregistrer les paramètres",
-    "savedTitle": "Paramètres enregistrés",
-    "savedMessage": "Vos préférences ont été mises à jour.",
-    "errorTitle": "Impossible d'enregistrer les paramètres",
-    "about": "À propos",
-    "version": "Version",
-    "termsOfService": "Conditions et politiques",
-    "privacyPolicy": "Politique de confidentialité",
     "logOut": "Se déconnecter"
   },
-  "notifications": {
-    "title": "Notifications",
-    "push": "Notifications push",
-    "email": "Notifications par courriel",
-    "orderUpdates": "Mises à jour des commandes",
-    "communityUpdates": "Mises à jour de la communauté",
-    "securityAlerts": "Alertes de sécurité",
-    "weeklySummary": "Résumé hebdomadaire"
-  },
-  "security": {
-    "title": "Sécurité",
-    "twoFactorAuth": "Authentification à deux facteurs",
-    "twoFaTitle": "Authentification à deux facteurs",
-    "twoFaSubtitle": "Ajoutez une couche de sécurité supplémentaire à votre compte.",
-    "twoFaEnableTitle": "Activer la 2FA",
-    "twoFaEnabled": "L'authentification à deux facteurs est activée.",
-    "twoFaDisabled": "L'authentification à deux facteurs est désactivée.",
-    "twoFaUsesBiometric": "Ekoru utilise la biométrie de votre appareil (Face ID / empreinte digitale) comme second facteur.",
-    "twoFaNotAvailable": "L'authentification biométrique n'est pas disponible sur cet appareil.",
-    "twoFaEnable": "Activer la 2FA",
-    "twoFaDisable": "Désactiver la 2FA",
-    "twoFaActivated": "2FA activée",
-    "twoFaActivatedMessage": "L'authentification à deux facteurs est maintenant activée.",
-    "twoFaDeactivated": "2FA désactivée",
-    "twoFaDeactivatedMessage": "L'authentification à deux facteurs a été désactivée.",
-    "twoFaError": "Impossible de mettre à jour les paramètres 2FA. Veuillez réessayer."
-  },
   "password": {
-    "changePassword": "Changer le mot de passe",
-    "hint": "Choisissez un mot de passe fort que vous n'avez pas utilisé auparavant.",
-    "current": "Mot de passe actuel",
-    "new": "Nouveau mot de passe",
-    "confirm": "Confirmer le nouveau mot de passe",
-    "currentPlaceholder": "Entrez votre mot de passe actuel",
-    "newPlaceholder": "Entrez le nouveau mot de passe",
-    "confirmPlaceholder": "Confirmez le nouveau mot de passe",
-    "update": "Mettre à jour le mot de passe",
-    "successMessage": "Mot de passe mis à jour avec succès.",
-    "errorMessage": "Impossible de mettre à jour le mot de passe. Vérifiez votre mot de passe actuel et réessayez.",
-    "error_fillFields": "Veuillez remplir tous les champs",
-    "error_passwordMismatch": "Les nouveaux mots de passe ne correspondent pas",
-    "confirmPasswordError": "Les mots de passe ne correspondent pas"
+    "changePassword": "Changer le mot de passe"
   },
   "account": {
-    "title": "Compte",
-    "editProfile": "Modifier le profil",
-    "details": "Détails",
-    "phone": "Téléphone",
-    "address": "Adresse",
-    "county": "Municipalité",
-    "city": "Ville",
-    "region": "Province",
-    "country": "Pays",
-    "sellerType_PERSON": "Compte personnel",
-    "sellerType_STARTUP": "Startup",
-    "sellerType_COMPANY": "Entreprise"
-  },
-  "photo": {
-    "change": "Changer la photo",
-    "chooseFromLibrary": "Choisir dans la bibliothèque",
-    "takePhoto": "Prendre une photo",
-    "cancel": "Annuler",
-    "uploadError": "Impossible de télécharger l'image. Veuillez réessayer.",
-    "permissionDenied": "Permission refusée",
-    "galleryPermission": "Veuillez autoriser l'accès à votre photothèque dans les Paramètres.",
-    "cameraPermission": "Veuillez autoriser l'accès à la caméra dans les Paramètres."
-  },
-  "editProfile": {
-    "title": "Modifier le profil",
-    "personalInformation": "Informations personnelles",
-    "firstName": "Prénom",
-    "lastName": "Nom(s)",
-    "displayName": "Nom d'affichage",
-    "bio": "Biographie",
-    "firstNamePlaceholder": "Votre prénom",
-    "lastNamePlaceholder": "Votre (vos) nom(s)",
-    "displayNamePlaceholder": "Comment les autres vous verront",
-    "bioPlaceholder": "Parlez-nous de vous",
-    "businessInformation": "Informations sur l'entreprise",
-    "businessName": "Nom de l'entreprise",
-    "description": "Description",
-    "legalBusinessName": "Raison sociale",
-    "taxId": "Numéro fiscal",
-    "businessNamePlaceholder": "Nom de votre entreprise",
-    "descriptionPlaceholder": "Décrivez votre entreprise",
-    "legalNamePlaceholder": "Nom enregistré officiel",
-    "taxIdPlaceholder": "ex. 123456789",
-    "contact": "Contact",
-    "website": "Site web",
-    "saveChanges": "Enregistrer les modifications",
-    "saving": "Enregistrement…"
+    "editProfile": "Modifier le profil"
   },
   "subscription": {
-    "title": "Abonnement",
-    "plan_FREEMIUM": "Freemium",
-    "plan_BASIC": "Basique",
-    "plan_ADVANCED": "Avancé",
-    "plan_STARTUP": "Startup",
-    "plan_EXPERT": "Expert"
+    "title": "Abonnement"
   },
   "orders": {
-    "title": "Mes achats",
-    "noOrders": "Aucune commande pour l'instant",
-    "noOrdersSubtitle": "Votre historique d'achats apparaîtra ici.",
-    "total": "Total",
-    "item_one": "article",
-    "item_other": "articles",
-    "status_Delivered": "Livré",
-    "status_Shipped": "Expédié",
-    "status_Processing": "En cours",
-    "status_Cancelled": "Annulé"
+    "title": "Mes achats"
   },
   "favorites": {
-    "title": "Favoris",
-    "noFavorites": "Aucun favori pour l'instant",
-    "noFavoritesSubtitle": "Sauvegardez les produits et magasins que vous aimez et ils apparaîtront ici.",
-    "browseMarketplace": "Explorer le marché"
+    "title": "Favoris"
   },
   "impact": {
-    "title": "Impact environnemental",
-    "yourGreenImpact": "Votre impact vert",
-    "subtitle_other": "{{name}}, voici le changement positif que vous avez apporté en choisissant Ekoru.",
-    "memberSince": "depuis {{date}}",
-    "ecoActions": "{{count}} actions éco",
-    "co2Total": "{{value}} kg CO₂ économisés",
-    "ecoLevel": "Champion Éco · Niveau {{level}}",
-    "yourTotalImpact": "Votre impact total",
-    "carbonSaved": "Carbone économisé",
-    "waterSaved": "Eau économisée",
-    "wasteDiverted": "Déchets évités",
-    "co2Unit": "kg CO₂",
-    "waterUnit": "litres",
-    "wasteUnit": "kg",
-    "co2Sub": "= {{trees}} arbres/an",
-    "waterSub": "= {{days}} jours d'eau potable",
-    "wasteSub": "de la décharge",
-    "impactByActivity": "Impact par activité",
-    "tapToCompare": "Appuyez pour comparer",
-    "metricCO2": "CO₂",
-    "metricWater": "Eau",
-    "metricWaste": "Déchets",
-    "activity_purchases": "Achats",
-    "activity_selling": "Ventes",
-    "activity_exchanges": "Échanges",
-    "transactions_one": "{{count}} transaction",
-    "transactions_other": "{{count}} transactions",
-    "co2Trend": "Tendance CO₂",
-    "kgSavedPerMonth": "Kg économisés par mois",
-    "lastSixMonths": "6 derniers mois",
-    "trendVsLastMonth": "+{{pct}}% vs mois dernier",
-    "sustainableMaterials": "Matériaux durables",
-    "acrossYourProducts": "Sur tous vos produits",
-    "realWorldEquivalents": "Équivalences concrètes",
-    "equivTrees": "Arbres en CO₂",
-    "equivWaterDays": "Jours d'eau potable",
-    "equivWasteKg": "Kg de déchets évités",
-    "co2Saved": "CO₂ économisé",
-    "itemsRecycled": "Articles recyclés",
-    "equivalentTrees": "Arbres équivalents",
-    "realWorldEquivalences": "Équivalences concrètes",
-    "co2EquivalenceText": "≈ {{km}} km non parcourus",
-    "waterEquivalenceText": "≈ {{showers}} douches économisées",
-    "co2EquivalenceLabel": "Économies de CO₂",
-    "waterEquivalenceLabel": "Économies d'eau",
-    "howCalculated": "Comment est-ce calculé ?",
-    "calculationExplanation": "Nous estimons votre impact environnemental en fonction des produits que vous avez échangés, recyclés ou achetés d'occasion via Ekoru, comparé à l'achat d'articles neufs."
+    "title": "Impact environnemental"
   },
   "community": {
     "joinCommunity": "Rejoignez la communauté Ekoru",
     "subtitle": "Inscription gratuite. Gagnez des points, suivez votre impact et achetez ou vendez des produits écologiques.",
-    "perk_points_title": "Points EKORU et récompenses",
-    "perk_points_desc": "Gagnez des points à chaque achat et échangez-les contre des réductions.",
+    "perk_points_title": "Points EKORU et niveaux",
+    "perk_points_desc": "Gagnez des points quand vous achetez, vendez ou échangez, et montez de niveau.",
     "perk_impact_title": "Impact environnemental",
-    "perk_impact_desc": "Suivez le CO₂ économisé et les arbres plantés via Ekoru.",
-    "perk_badge_title": "Acheter, vendre et échanger",
-    "perk_badge_desc": "Publiez des articles à vendre, achetez d'occasion ou échangez avec d'autres membres.",
-    "perk_deals_title": "Boutiques et services éco",
-    "perk_deals_desc": "Découvrez des boutiques et services durables certifiés près de chez vous.",
-    "perk_trees_title": "Blog et communauté",
-    "perk_trees_desc": "Lisez des histoires inspirantes, des conseils et rejoignez une communauté éco engagée.",
+    "perk_impact_desc": "Voyez combien de CO₂ et d'eau vous avez économisés avec EKORU.",
+    "perk_trade_title": "Acheter, vendre et échanger",
+    "perk_trade_desc": "Publiez des articles à vendre, achetez d'occasion ou échangez avec d'autres membres.",
+    "perk_stores_title": "Boutiques et services éco",
+    "perk_stores_desc": "Découvrez près de chez vous des boutiques et services durables approuvés par EKORU.",
+    "perk_chat_title": "Messages dans EKORU",
+    "perk_chat_desc": "Écrivez aux vendeurs et aux prestataires sans donner votre numéro.",
     "createAccount": "Créer un compte gratuit",
     "signIn": "Se connecter à mon compte"
   },
@@ -214,7 +54,8 @@
     "commission": "Commission d'EKORU : {{percent}} de chaque vente, prélevée par Mercado Pago au paiement.",
     "connectOnWeb": "Connecter sur le web",
     "manageOnWeb": "Gérer sur le web",
-    "webNote": "La connexion se fait sur le site d'EKORU. Si on vous le demande, connectez-vous avec le même compte."
+    "webNote": "La connexion se fait sur le site d'EKORU. Si on vous le demande, connectez-vous avec le même compte.",
+    "subtitle": "Le compte Mercado Pago sur lequel vous recevez l'argent de vos ventes sur EKORU."
   },
   "bookings": {
     "title": "Mes réservations",
@@ -224,8 +65,14 @@
       "received": "Reçues"
     },
     "empty": {
-      "made": "Vous n'avez encore réservé aucun service.",
-      "received": "Vous n'avez encore reçu aucune réservation."
+      "made": {
+        "title": "Aucune réservation",
+        "description": "Les services que vous réservez apparaîtront ici avec leur statut."
+      },
+      "received": {
+        "title": "Aucune réservation reçue pour le moment",
+        "description": "Quand quelqu'un réserve l'un de vos services, il apparaît ici pour que vous le confirmiez."
+      }
     },
     "unknownService": "Service",
     "paidOnSite": "payé sur place",
@@ -248,7 +95,6 @@
       "CANCEL": "Annuler"
     },
     "dialog": {
-      "back": "Retour",
       "yes": "Oui",
       "cancelTitle": "Annuler la réservation ?",
       "cancelMessage": "L'autre partie sera prévenue.",
@@ -259,7 +105,9 @@
       "NO_SHOWTitle": "Le client ne s'est pas présenté ?",
       "NO_SHOWMessage": "La réservation sera clôturée comme absence."
     },
-    "servicesProvided": "Services rendus"
+    "servicesProvided": "Services rendus",
+    "loadError": "Impossible de charger vos réservations",
+    "subtitle": "Les services que vous avez réservés et ceux qu'on a réservés chez vous"
   },
   "quotes": {
     "title": "Mes devis",
@@ -270,8 +118,14 @@
       "received": "À répondre"
     },
     "empty": {
-      "sent": "Demandez un prix à un prestataire et il apparaîtra ici.",
-      "received": "Les demandes pour vos services apparaîtront ici."
+      "sent": {
+        "title": "Aucune demande de devis",
+        "description": "Demandez un prix à un prestataire et il apparaîtra ici."
+      },
+      "received": {
+        "title": "Rien à répondre",
+        "description": "Les demandes pour vos services apparaîtront ici."
+      }
     },
     "status": {
       "PENDING": "En attente",
@@ -298,16 +152,18 @@
       "notes": "Conditions et notes",
       "notesPlaceholder": "Ce que le prix comprend, disponibilité, conditions…",
       "submit": "Envoyer le devis"
-    }
+    },
+    "loadError": "Impossible de charger vos devis",
+    "subtitle": "Les prix que vous avez demandés et ceux qu'on vous a demandés"
   },
   "sales": {
     "title": "Mes ventes",
-    "moveError": "L'envoi n'a pas pu être mis à jour",
+    "moveError": "La commande n'a pas pu être mise à jour",
     "order": "Commande n° {{id}}",
     "receivedOn": "Reçue le {{date}}",
     "stage": {
       "PENDING_PAYMENT": "Paiement en attente",
-      "PREPARING": "À expédier",
+      "PREPARING": "À livrer",
       "SHIPPED": "Expédiée",
       "DELIVERED": "Livrée",
       "RETURNED": "Retournée",
@@ -345,23 +201,29 @@
       "description": "Ne confirmez qu'une fois que l'acheteur l'a reçue. Cela clôt la vente et le prévient.",
       "confirm": "Oui, elle a été livrée"
     },
-    "cancel": "Annuler",
     "stats": {
       "revenue": "Ventes du mois",
       "paidOrders": "Paiements reçus",
-      "toShip": "À expédier"
+      "toDeliver": "À livrer"
     },
     "filter": {
-      "toShip": "À expédier",
+      "toDeliver": "À livrer",
       "shipped": "Expédiées",
       "delivered": "Livrées",
       "pending": "Paiement en attente",
       "canceled": "Annulées",
       "all": "Toutes"
     },
-    "empty": "Quand quelqu'un achète un de vos produits, la commande apparaîtra ici.",
-    "emptyFiltered": "Aucune vente dans cet état.",
-    "error": "Impossible de charger vos ventes. Tirez vers le bas pour réessayer.",
-    "showMore": "Voir plus"
+    "empty": {
+      "title": "Pas encore de ventes",
+      "filteredTitle": "Aucune vente dans cet état",
+      "description": "Quand quelqu'un achète un de vos produits, la commande apparaîtra ici."
+    },
+    "showMore": "Voir plus",
+    "subtitle": "Les commandes que vous avez reçues. Marquez-les comme livrées pour que l'acheteur sache où elles en sont.",
+    "loadError": "Impossible de charger vos ventes"
+  },
+  "listings": {
+    "title": "Mes annonces"
   }
 }

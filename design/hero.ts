@@ -1,22 +1,19 @@
-import { useWindowDimensions, type ViewStyle } from "react-native";
-import { borderRadius } from "./tokens";
+import { useWindowDimensions } from "react-native";
 
-export const HERO_WIDTH_RATIO = 0.98;
-export const HERO_MIN_HEIGHT = 240;
-export const HERO_HEIGHT_RATIO = 0.3;
+const WIDTH_RATIO = 0.98;
+const HEIGHT_RATIO = 0.3;
+const MIN_HEIGHT = 240;
+/** How much of the growth of large text the height follows. */
+const TEXT_RATIO = 0.3;
 
-export const heroFrameStyle: ViewStyle = {
-  width: `${HERO_WIDTH_RATIO * 100}%`,
-  alignSelf: "center",
-  marginTop: 8,
-  borderRadius: borderRadius.lg,
-  overflow: "hidden",
-};
+/** Frame of the hero a page opens with, wallpaper or carousel. */
+export const heroFrameClass = "mt-2 self-center overflow-hidden rounded-lg";
 
 export function useHeroSize() {
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
+  const growth = 1 + Math.max(0, fontScale - 1) * TEXT_RATIO;
   return {
-    width: Math.round(width * HERO_WIDTH_RATIO),
-    height: Math.max(HERO_MIN_HEIGHT, Math.round(height * HERO_HEIGHT_RATIO)),
+    width: Math.round(width * WIDTH_RATIO),
+    height: Math.round(Math.max(MIN_HEIGHT, height * HEIGHT_RATIO) * growth),
   };
 }

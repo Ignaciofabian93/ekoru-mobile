@@ -3,20 +3,19 @@
     "title": "Paramètres",
     "subtitle": "Personnalisez votre expérience et gérez vos préférences."
   },
-  "about": {
-    "title": "À propos",
-    "version": "Version",
-    "termsOfService": "Conditions et politiques"
-  },
-  "currency": "Devise",
-  "language": "Langue",
+  "saveFailed": "Impossible d'enregistrer la modification. Réessayez.",
   "notifications": {
     "title": "Notifications",
-    "push": "Notifications push",
     "email": "Notifications par courriel",
-    "permissionDenied": "Permission refusée. Activez-la dans les réglages du système.",
-    "saveFailed": "Impossible d'enregistrer. Réessayez.",
-    "hint": "Elles contrôlent ce qu'Ekoru vous envoie. Les notifications dans l'app apparaissent toujours."
+    "hint": "Contrôle les courriels qu'Ekoru vous envoie. Les notifications dans l'app apparaissent toujours."
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "hint": "Contrôlez ce que les autres voient sur votre profil.",
+    "socials": "Afficher mes réseaux sociaux",
+    "socialsDescription": "Votre profil affichera les liens vers vos réseaux.",
+    "address": "Afficher mon adresse",
+    "addressDescription": "Votre profil affichera votre adresse."
   },
   "security": {
     "title": "Sécurité",
@@ -24,13 +23,40 @@
     "twoFactorDescription": "À la connexion, nous vous demandons un code envoyé par courriel.",
     "biometric": "Utiliser l'empreinte ou le visage sur ce téléphone",
     "biometricDescription": "Sur ce téléphone, vous confirmez avec votre empreinte ou votre visage au lieu du code.",
-    "biometricUnavailable": "Aucune empreinte ni aucun visage n'est configuré sur ce téléphone : vous utiliserez le code reçu par courriel.",
+    "biometricUnavailable": "Ce téléphone ne peut pas utiliser votre empreinte ou votre visage au lieu du code : vous le recevrez par courriel.",
     "biometricPrompt": "Confirmez votre identité",
     "twoFactorOn": "Validation activée",
     "twoFactorOnMessage": "À votre prochaine connexion, nous vous demanderons un code reçu par courriel.",
     "twoFactorOff": "Validation désactivée",
     "twoFactorOffMessage": "Nous ne vous demanderons plus de code à la connexion.",
-    "saveFailed": "Impossible d'enregistrer la modification. Réessayez.",
-    "biometricFailed": "Impossible de configurer votre empreinte ou votre visage. Réessayez."
+    "biometricFailed": "Impossible de configurer votre empreinte ou votre visage. Réessayez.",
+    "appLock": "Verrouiller l'application",
+    "appLockDescription": "Nous vous demandons votre empreinte ou votre visage pour ouvrir EKORU sur ce téléphone."
+  },
+  "language": "Langue",
+  "account": {
+    "title": "Votre compte",
+    "pause": "Désactiver le compte",
+    "pauseDescription": "Masque votre profil et vos annonces jusqu'à votre retour.",
+    "pauseTitle": "Désactiver votre compte ?",
+    "pauseMessage": "Personne ne verra votre profil ni vos annonces. Vous pourrez le réactiver ici quand vous voudrez.",
+    "pauseConfirm": "Désactiver",
+    "paused": "Votre compte est désactivé",
+    "pausedMessage": "Personne ne voit votre profil ni vos annonces. Vous pouvez le réactiver dans les paramètres.",
+    "resume": "Réactiver le compte",
+    "resumeDescription": "Votre profil et vos annonces seront de nouveau visibles.",
+    "resumed": "Votre compte est de nouveau actif",
+    "delete": "Supprimer le compte",
+    "deleteDescription": "Efface votre compte et vos données définitivement.",
+    "deleteTitle": "Supprimer votre compte définitivement ?",
+    "deleteMessage": "Nous effacerons vos données et vos annonces ne seront plus disponibles. Cette action est irréversible.",
+    "deleteConfirm": "Supprimer",
+    "deleteFailed": "Impossible de supprimer votre compte",
+    "deleted": "Votre compte a été supprimé"
+  },
+  "about": {
+    "title": "À propos",
+    "version": "Version",
+    "termsOfService": "Conditions et politiques"
   }
 }

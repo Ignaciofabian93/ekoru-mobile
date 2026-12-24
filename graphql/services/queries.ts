@@ -1,197 +1,15 @@
 import { gql } from "@apollo/client";
 
-import {
-  SERVICE_CATALOG_ITEM_FIELDS_FRAGMENT,
-  SERVICE_CATEGORY_FIELDS_FRAGMENT,
-  SERVICE_DETAIL_FIELDS_FRAGMENT,
-  SERVICE_PAGE_INFO_FIELDS_FRAGMENT,
-  SERVICE_SUB_CATEGORY_FIELDS_FRAGMENT,
-} from "./fragments";
+import { SELLER_HEADER_FRAGMENT } from "../users/fragments";
+import { SERVICE_CARD_FIELDS_FRAGMENT } from "./fragments";
 
 export const GET_SERVICES_CATALOG = gql`
-  ${SERVICE_CATALOG_ITEM_FIELDS_FRAGMENT}
   query GetServiceCatalog($language: Language = ES) {
-    getServiceCatalog(language: $language) {
-      ...ServiceCatalogItemFields
-    }
-  }
-`;
-
-export const GET_SERVICE_CATEGORIES = gql`
-  ${SERVICE_CATEGORY_FIELDS_FRAGMENT}
-  query GetServiceCategories(
-    $page: Int = 1
-    $pageSize: Int = 20
-    $language: Language = ES
-  ) {
-    getServiceCategories(page: $page, pageSize: $pageSize, language: $language) {
-      ...ServiceCategoryFields
-    }
-  }
-`;
-
-export const GET_SERVICE_SUBCATEGORIES = gql`
-  ${SERVICE_SUB_CATEGORY_FIELDS_FRAGMENT}
-  query GetServiceSubCategories(
-    $page: Int = 1
-    $pageSize: Int = 20
-    $language: Language = ES
-  ) {
-    getServiceSubCategories(page: $page, pageSize: $pageSize, language: $language) {
-      ...ServiceSubCategoryFields
-    }
-  }
-`;
-
-export const GET_SERVICE_CATEGORY_BY_SLUG = gql`
-  ${SERVICE_CATEGORY_FIELDS_FRAGMENT}
-  query GetServiceCategoryBySlug($slug: String!, $language: Language!) {
-    getServiceCategoryBySlug(slug: $slug, language: $language) {
-      ...ServiceCategoryFields
-    }
-  }
-`;
-
-export const GET_SERVICE_SUBCATEGORY_BY_SLUG = gql`
-  ${SERVICE_SUB_CATEGORY_FIELDS_FRAGMENT}
-  query GetServiceSubCategoryBySlug($slug: String!, $language: Language) {
-    getServiceSubCategoryBySlug(slug: $slug, language: $language) {
-      ...ServiceSubCategoryFields
-    }
-  }
-`;
-
-export const GET_SERVICE_BY_ID = gql`
-  ${SERVICE_DETAIL_FIELDS_FRAGMENT}
-  query GetService($id: ID!) {
-    getService(id: $id) {
-      ...ServiceDetailFields
-      # Resolved by transactions: a provider without Cobros takes no quote
-      # requests, since an accepted quote is paid to them. Detail only, so
-      # lists don't pay for the lookup.
-      seller {
-        id
-        canReceivePayments
-      }
-    }
-  }
-`;
-
-export const GET_MY_FAVORITE_SERVICES = gql`
-  ${SERVICE_DETAIL_FIELDS_FRAGMENT}
-  ${SERVICE_PAGE_INFO_FIELDS_FRAGMENT}
-  query GetMyFavoriteServices($page: Int = 1, $pageSize: Int = 12) {
-    getMyFavoriteServices(page: $page, pageSize: $pageSize) {
-      pageInfo {
-        ...ServicePageInfoFields
-      }
-      nodes {
-        ...ServiceDetailFields
-      }
-    }
-  }
-`;
-
-export const GET_SERVICES = gql`
-  ${SERVICE_DETAIL_FIELDS_FRAGMENT}
-  ${SERVICE_PAGE_INFO_FIELDS_FRAGMENT}
-  query GetServices($page: Int = 1, $pageSize: Int = 10, $isActive: Boolean) {
-    getServices(page: $page, pageSize: $pageSize, isActive: $isActive) {
-      pageInfo {
-        ...ServicePageInfoFields
-      }
-      nodes {
-        ...ServiceDetailFields
-      }
-    }
-  }
-`;
-
-export const GET_SERVICES_BY_SELLER = gql`
-  ${SERVICE_DETAIL_FIELDS_FRAGMENT}
-  ${SERVICE_PAGE_INFO_FIELDS_FRAGMENT}
-  query GetServicesBySeller(
-    $sellerId: ID!
-    $page: Int = 1
-    $pageSize: Int = 10
-    $isActive: Boolean
-  ) {
-    getServicesBySeller(
-      sellerId: $sellerId
-      page: $page
-      pageSize: $pageSize
-      isActive: $isActive
-    ) {
-      pageInfo {
-        ...ServicePageInfoFields
-      }
-      nodes {
-        ...ServiceDetailFields
-      }
-    }
-  }
-`;
-
-export const GET_SERVICES_BY_SUBCATEGORY = gql`
-  ${SERVICE_DETAIL_FIELDS_FRAGMENT}
-  ${SERVICE_PAGE_INFO_FIELDS_FRAGMENT}
-  query GetServicesBySubCategory(
-    $subcategoryId: ID!
-    $page: Int = 1
-    $pageSize: Int = 10
-    $isActive: Boolean
-  ) {
-    getServicesBySubCategory(
-      subcategoryId: $subcategoryId
-      page: $page
-      pageSize: $pageSize
-      isActive: $isActive
-    ) {
-      pageInfo {
-        ...ServicePageInfoFields
-      }
-      nodes {
-        ...ServiceDetailFields
-      }
-    }
-  }
-`;
-
-export const GET_SERVICES_BY_PRICING_TYPE = gql`
-  ${SERVICE_DETAIL_FIELDS_FRAGMENT}
-  ${SERVICE_PAGE_INFO_FIELDS_FRAGMENT}
-  query GetServicesByPricingType(
-    $pricingType: ServicePricing!
-    $page: Int = 1
-    $pageSize: Int = 10
-    $isActive: Boolean
-  ) {
-    getServicesByPricingType(
-      pricingType: $pricingType
-      page: $page
-      pageSize: $pageSize
-      isActive: $isActive
-    ) {
-      pageInfo {
-        ...ServicePageInfoFields
-      }
-      nodes {
-        ...ServiceDetailFields
-      }
-    }
-  }
-`;
-
-export const GET_SERVICE_CATALOG = gql`
-  query GetServiceCatalog(
-    $language: Language = ES
-    $enableSubCategories: Boolean = true
-  ) {
     getServiceCatalog(language: $language) {
       id
       name
       slug
-      subCategoryItems @include(if: $enableSubCategories) {
+      subCategoryItems {
         id
         name
         slug
@@ -200,17 +18,131 @@ export const GET_SERVICE_CATALOG = gql`
   }
 `;
 
+export const GET_SERVICE_BY_ID = gql`
+  ${SELLER_HEADER_FRAGMENT}
+  query GetService($id: ID!) {
+    getService(id: $id) {
+      id
+      name
+      description
+      sellerId
+      pricingType
+      basePrice
+      priceRange
+      duration
+      displayImage
+      isActive
+      isCurrentlyAvailable
+      advanceBookingDays
+      serviceRadius
+      serviceLocations
+      isRemoteService
+      averageRating
+      reviewCount
+      serviceCategory {
+        id
+        subCategory
+      }
+      faqs {
+        id
+        question
+        answer
+      }
+      packages {
+        id
+        name
+        description
+        totalPrice
+        discountPercentage
+        validityDays
+        items {
+          id
+          quantity
+          serviceName
+        }
+      }
+      seller {
+        ...SellerHeader
+        phone
+        # Resolved by transactions: an accepted quote is paid to the provider, who needs Cobros for it.
+        canReceivePayments
+      }
+    }
+  }
+`;
+
+export const GET_MY_FAVORITE_SERVICES = gql`
+  ${SERVICE_CARD_FIELDS_FRAGMENT}
+  query GetMyFavoriteServices($page: Int = 1, $pageSize: Int = 12) {
+    getMyFavoriteServices(page: $page, pageSize: $pageSize) {
+      nodes {
+        ...ServiceCardFields
+      }
+      pageInfo {
+        currentPage
+        totalPages
+        totalCount
+      }
+    }
+  }
+`;
+
+export const GET_SERVICES_BY_SELLER = gql`
+  ${SERVICE_CARD_FIELDS_FRAGMENT}
+  query GetServicesBySeller($sellerId: ID!, $page: Int = 1, $pageSize: Int = 100, $isActive: Boolean) {
+    getServicesBySeller(sellerId: $sellerId, page: $page, pageSize: $pageSize, isActive: $isActive) {
+      nodes {
+        ...ServiceCardFields
+      }
+    }
+  }
+`;
+
+/** Its provider also gets the paused ones. */
+export const GET_MY_SERVICES = gql`
+  query GetMyServices($sellerId: ID!, $pageSize: Int!) {
+    listings: getServicesBySeller(sellerId: $sellerId, pageSize: $pageSize) {
+      nodes {
+        id
+        name
+        price: basePrice
+        images
+        isActive
+      }
+    }
+  }
+`;
+
+export const GET_SERVICE_TO_EDIT = gql`
+  query GetServiceToEdit($id: ID!) {
+    listing: getService(id: $id) {
+      id
+      sellerId
+      name
+      description
+      images
+      subcategoryId
+      serviceCategory {
+        id
+        serviceCategoryId
+      }
+      tags
+      pricingType
+      basePrice
+      priceRange
+      duration
+    }
+  }
+`;
+
 export const GET_SERVICE_CATEGORY_SERVICES_BY_SLUG = gql`
-  ${SERVICE_DETAIL_FIELDS_FRAGMENT}
-  ${SERVICE_PAGE_INFO_FIELDS_FRAGMENT}
-  ${SERVICE_CATEGORY_FIELDS_FRAGMENT}
+  ${SERVICE_CARD_FIELDS_FRAGMENT}
   query GetServiceCategoryServicesBySlug(
     $slug: String!
     $language: Language!
     $page: Int = 1
     $pageSize: Int = 12
     $isActive: Boolean
-    $requireServiceCategoryFetch: Boolean! = true
   ) {
     getServiceCategoryServicesBySlug(
       slug: $slug
@@ -221,30 +153,42 @@ export const GET_SERVICE_CATEGORY_SERVICES_BY_SLUG = gql`
     ) {
       services {
         nodes {
-          ...ServiceDetailFields
+          ...ServiceCardFields
         }
         pageInfo {
-          ...ServicePageInfoFields
+          currentPage
+          totalPages
+          totalCount
         }
       }
-      serviceCategory @include(if: $requireServiceCategoryFetch) {
-        ...ServiceCategoryFields
+      serviceCategory {
+        id
+        category
+        translation {
+          id
+          category
+        }
+        subcategories {
+          id
+          translation {
+            id
+            subCategory
+            slug
+          }
+        }
       }
     }
   }
 `;
 
 export const GET_SERVICE_SUB_CATEGORY_SERVICES_BY_SLUG = gql`
-  ${SERVICE_DETAIL_FIELDS_FRAGMENT}
-  ${SERVICE_PAGE_INFO_FIELDS_FRAGMENT}
-  ${SERVICE_SUB_CATEGORY_FIELDS_FRAGMENT}
+  ${SERVICE_CARD_FIELDS_FRAGMENT}
   query GetServiceSubCategoryServicesBySlug(
     $slug: String!
     $language: Language!
     $page: Int = 1
     $pageSize: Int = 12
     $isActive: Boolean
-    $requireServiceSubCategoryFetch: Boolean! = true
   ) {
     getServiceSubCategoryServicesBySlug(
       slug: $slug
@@ -255,14 +199,21 @@ export const GET_SERVICE_SUB_CATEGORY_SERVICES_BY_SLUG = gql`
     ) {
       services {
         nodes {
-          ...ServiceDetailFields
+          ...ServiceCardFields
         }
         pageInfo {
-          ...ServicePageInfoFields
+          currentPage
+          totalPages
+          totalCount
         }
       }
-      serviceSubCategory @include(if: $requireServiceSubCategoryFetch) {
-        ...ServiceSubCategoryFields
+      serviceSubCategory {
+        id
+        subCategory
+        translation {
+          id
+          subCategory
+        }
       }
     }
   }

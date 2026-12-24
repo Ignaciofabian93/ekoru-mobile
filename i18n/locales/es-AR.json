@@ -1,55 +1,10 @@
 {
   "tabs": {
     "home": "Inicio",
-    "marketplace": "Mercado",
-    "stores": "Tiendas",
     "publish": "Publicar",
-    "services": "Servicios",
-    "education": "Educación",
-    "notifications": "Alertas",
     "recycle": "Reciclar",
     "cart": "Carrito",
     "profile": "Perfil"
-  },
-  "profile": {
-    "profile": "Perfil",
-    "settings": "Configuración",
-    "editProfile": "Editar Perfil",
-    "changePassword": "Cambiar Contraseña",
-    "orderHistory": "Historial de Pedidos",
-    "orders": "Pedidos",
-    "environmentalImpact": "Impacto Ambiental",
-    "menu": "Menú"
-  },
-  "location": {
-    "detectedTitle": "Encontramos tu ubicación",
-    "detectedSubtitle": "Usaremos esto para mostrar productos cercanos y configurar tu idioma. Podés cambiarlo en cualquier momento en ajustes.",
-    "confirm": "Sí, es correcta",
-    "notMyLocation": "Esta no es mi ubicación"
-  },
-  "screens": {
-    "profile": {
-      "index": "Perfil",
-      "settings": "Configuración",
-      "editProfile": "Editar Perfil",
-      "changePassword": "Cambiar Contraseña",
-      "orderHistory": "Historial de Pedidos",
-      "favorites": "Favoritos",
-      "environmentalImpact": "Impacto Ambiental",
-      "subscription": "Suscripción",
-      "payments": "Cobros",
-      "bookings": "Reservas",
-      "messages": "Mensajes",
-      "thread": "Conversación",
-      "quotes": "Presupuestos",
-      "sales": "Mis ventas"
-    },
-    "legal": {
-      "termsAndPolicies": "Términos y Políticas"
-    },
-    "contact": {
-      "title": "Contactanos"
-    }
   },
   "locationNotice": {
     "title": "Completá tu ubicación para aparecer en la búsqueda",
@@ -60,6 +15,7 @@
     "title": "Mensajes",
     "contactSeller": "Escribir al vendedor",
     "contactProvider": "Escribir al proveedor",
+    "contactParty": "Enviar un mensaje",
     "emptyTitle": "Todavía no tenés conversaciones",
     "emptyBody": "Cuando escribas a un vendedor o alguien te escriba por una publicación, la conversación aparecerá acá.",
     "roles": {
@@ -81,15 +37,90 @@
     "report": "Reportar",
     "reportConfirm": "El equipo de EKORU revisará este mensaje.",
     "reported": "Mensaje reportado",
-    "cancel": "Cancelar",
     "startFailed": "No pudimos abrir la conversación",
     "sendFailed": "No pudimos enviar el mensaje",
     "loadFailed": "No pudimos cargar la conversación.",
-    "actionFailed": "No pudimos completar la acción"
+    "actionFailed": "No pudimos completar la acción",
+    "subtitle": "Conversá con compradores, vendedores y proveedores sin salir de EKORU.",
+    "inboxFailed": "No pudimos cargar tus conversaciones"
   },
-  "publishBusiness": {
-    "title": "Publicá desde la web",
-    "body": "El marketplace es para artículos de segunda mano entre personas. Los productos de tu tienda y tus servicios se publican desde la web de EKORU.",
-    "cta": "Abrir la web"
+  "seller": {
+    "unnamed": "Vendedor",
+    "type": {
+      "PERSON": "Cuenta personal",
+      "STARTUP": "Startup",
+      "COMPANY": "Empresa"
+    },
+    "viewPhoto": "Ver la foto de {{name}}"
+  },
+  "common": {
+    "select": "Selecciona…",
+    "search": "Buscar…",
+    "noResults": "Sin resultados",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "decrease": "Disminuir cantidad",
+    "increase": "Aumentar cantidad",
+    "loading": "Cargando…",
+    "goHome": "Ir al inicio",
+    "stepProgress": "Paso {{current}} de {{total}}",
+    "back": "Atrás",
+    "continue": "Continuar",
+    "cancel": "Cancelar",
+    "tryLater": "Algo falló de nuestro lado. Intentalo de nuevo en un momento.",
+    "networkError": "Error de red. Por favor, verificá tu conexión e intentalo de nuevo.",
+    "photoRefused": "No pudimos usar esta foto; puede estar dañada. Probá con otra.",
+    "loadFailed": "No pudimos cargar esta información",
+    "loadFailedHint": "Revisá tu conexión a internet o intentalo de nuevo en un momento.",
+    "comingSoon": "Próximamente"
+  },
+  "condition": {
+    "NEW": "Nuevo",
+    "LIKE_NEW": "Como nuevo",
+    "OPEN_BOX": "Caja abierta",
+    "REFURBISHED": "Reacondicionado",
+    "GOOD": "Bueno",
+    "FAIR": "Aceptable",
+    "POOR": "Deficiente",
+    "FOR_PARTS": "Para piezas"
+  },
+  "errorScreen": {
+    "crashTitle": "Algo salió mal",
+    "crashBody": "Ocurrió un error inesperado. Puedes intentarlo de nuevo o volver al inicio.",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundBody": "La pantalla que buscas no existe o cambió de lugar."
+  },
+  "camera": {
+    "deniedTitle": "Permiso denegado",
+    "deniedBody": "Por favor permití el acceso a la cámara en Configuración."
+  },
+  "listing": {
+    "own": "Esta publicación es tuya.",
+    "ownPaused": "Esta publicación es tuya y está en borradores: nadie más la encuentra en EKORU.",
+    "edit": "Editar",
+    "unavailable": "No disponible por ahora",
+    "stock_one": "{{count}} disponible",
+    "stock_other": "{{count}} disponibles",
+    "outOfStock": "Sin stock",
+    "pricing": {
+      "FIXED": "Precio fijo",
+      "QUOTATION": "Con presupuesto",
+      "HOURLY": "Por hora",
+      "PACKAGE": "Por paquete"
+    },
+    "units": {
+      "KG": "kg",
+      "G": "g",
+      "LB": "lb",
+      "OZ": "oz",
+      "CM": "cm",
+      "M": "m",
+      "MM": "mm",
+      "INCH": "in",
+      "FOOT": "ft"
+    }
   }
 }

@@ -1,0 +1,105 @@
+{
+  "title": "Your cart",
+  "splitNotice": "Your cart has items from {{count}} sellers. Each seller is paid separately, with its own checkout button.",
+  "empty": {
+    "title": "Your cart is empty",
+    "subtitle": "Browse the marketplace and add products to get started.",
+    "cta": "Go to marketplace"
+  },
+  "item": {
+    "remove": "Remove"
+  },
+  "actions": {
+    "clear": "Clear cart",
+    "checkout": "Checkout",
+    "add": "Add to cart",
+    "inCart": "In your cart · View cart"
+  },
+  "toast": {
+    "added": "Added to cart",
+    "loginRequired": "Please log in to add items to your cart",
+    "outOfStock": "This product is out of stock"
+  },
+  "checkout": {
+    "sellerSubtitle": "Paying {{seller}}. Choose how to get your order and how to pay.",
+    "steps": {
+      "shipping": "Pickup or delivery",
+      "payment": "Payment",
+      "review": "Review"
+    },
+    "shipping": {
+      "methodTitle": "How would you like to get it?",
+      "addressTitle": "Delivery address",
+      "free": "Free",
+      "methods": {
+        "DELIVERED_TO_HOME": "Home delivery",
+        "DELIVERED_TO_HOME_desc": "Receive your order at your address.",
+        "IN_HOUSE_PICKUP": "In-store pickup",
+        "IN_HOUSE_PICKUP_desc": "Pick up for free at the seller's address.",
+        "IN_MID_POINT_PICKUP": "Mid-point pickup",
+        "IN_MID_POINT_PICKUP_desc": "Mid-point pickup is coordinated by message, not by online payment.",
+        "CARRIER": "Carrier (Chilexpress / Starken)",
+        "CARRIER_desc": "A shipping company brings it to you."
+      },
+      "form": {
+        "recipientName": "Recipient name",
+        "address": "Address",
+        "addressPlaceholder": "Street and number, apt/house",
+        "addressReference": "Reference (optional)",
+        "addressReferencePlaceholder": "Apt, floor, delivery instructions",
+        "phone": "Contact phone",
+        "phonePlaceholder": "+1 ..."
+      }
+    },
+    "payment": {
+      "sectionTitle": "Payment method",
+      "redirectNotice": "You'll be redirected to {{provider}} to complete the payment securely. Your card details never pass through Ekoru.",
+      "providers": {
+        "WEBPAY": "Webpay Plus",
+        "WEBPAY_desc": "Credit, debit and prepaid cards. Processed by Transbank.",
+        "KHIPU": "Khipu",
+        "KHIPU_desc": "Bank transfer from your Chilean bank.",
+        "MERCADOPAGO": "MercadoPago",
+        "MERCADOPAGO_desc": "Cards and digital wallet."
+      }
+    },
+    "summary": {
+      "title": "Order summary",
+      "subtotal": "Subtotal",
+      "total": "Total"
+    },
+    "pay": "Pay {{amount}}",
+    "errors": {
+      "missingAddress": "Please complete the address before continuing.",
+      "missingShipping": "Choose how to get your order.",
+      "missingPayment": "Select a payment method.",
+      "createPaymentFailed": "We couldn't start the payment. Please try again."
+    }
+  },
+  "confirmation": {
+    "title": {
+      "PAID": "Payment confirmed!",
+      "PENDING": "Confirming your payment",
+      "FAILED": "Payment didn't go through",
+      "UNKNOWN": "Payment confirmation"
+    },
+    "order": {
+      "PAID": "Your order #{{orderId}} was confirmed. You'll receive an email with the details.",
+      "UNKNOWN": "We couldn't find the payment information. If you believe this is a mistake, contact us.",
+      "PENDING": "This can take a few seconds. If you closed the payment before finishing, your cart is still there.",
+      "FAILED": "You were not charged. You can try again from your cart."
+    },
+    "quote": {
+      "PAID": "You paid quote #{{quotationId}}. We let the provider know and emailed you the details.",
+      "UNKNOWN": "We couldn't find the payment information. If you believe this is a mistake, contact us.",
+      "PENDING": "This can take a few seconds. If you closed the payment before finishing, you can pay from your quotes.",
+      "FAILED": "You were not charged. You can try again from your quotes."
+    },
+    "viewQuotes": "View my quotes",
+    "orderNumber": "Order number",
+    "quoteNumber": "Quote",
+    "amount": "Amount",
+    "viewOrders": "View my orders",
+    "checkAgain": "Check again"
+  }
+}

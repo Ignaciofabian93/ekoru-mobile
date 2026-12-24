@@ -1,33 +1,34 @@
-import AdBanner, { type AdBannerVariant } from "@/components/Patterns/AdBanner/AdBanner";
-import { router, type Href } from "expo-router";
-import { BookOpen, Package, Recycle, Store, Toolbox, UsersRound, type LucideIcon } from "lucide-react-native";
-import React from "react";
+import AdBanner from "@/components/Patterns/AdBanner/AdBanner";
+import type { AdBannerVariant } from "@/design/tokens";
+import useAppRouter from "@/hooks/useAppRouter";
+import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n";
 
-type Domain = "marketplace" | "stores" | "services" | "community" | "blog" | "recycle";
+const ROUTES = {
+  marketplace: "/(marketplace)",
+  stores: "/(stores)",
+  services: "/(services)",
+  blog: "/(blog)",
+  recycle: "/recycle",
+} as const satisfies Record<string, Href>;
 
-const DOMAIN: Record<Domain, { icon: LucideIcon; route: Href }> = {
-  marketplace: { icon: Package, route: "/(marketplace)" },
-  stores: { icon: Store, route: "/(stores)" },
-  services: { icon: Toolbox, route: "/(services)" },
-  community: { icon: UsersRound, route: "/(community)" },
-  blog: { icon: BookOpen, route: "/(blog)" },
-  recycle: { icon: Recycle, route: "/recycle" },
-};
+interface AdBannerSectionProps {
+  domain: keyof typeof ROUTES;
+  variant: AdBannerVariant;
+}
 
-export default function AdBannerSection({ domain, variant }: { domain: Domain; variant: AdBannerVariant }) {
+export default function AdBannerSection({ domain, variant }: AdBannerSectionProps) {
   const { t } = useTranslation(NAMESPACE);
-  const { icon, route } = DOMAIN[domain];
+  const { navigate } = useAppRouter();
 
   return (
     <AdBanner
       variant={variant}
-      icon={icon}
       title={t(`adSections.${domain}.title`)}
       description={t(`adSections.${domain}.description`)}
       ctaText={t(`adSections.${domain}.cta`)}
-      onPress={() => router.push(route)}
+      onPress={() => navigate(ROUTES[domain])}
     />
   );
 }

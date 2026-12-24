@@ -63,35 +63,18 @@
       "text": "Tente uma distância maior para ver mais.",
       "textAtMax": "Volte em breve: todo dia chegam novos produtos, lojas e serviços.",
       "widen": "Ampliar para {{radius}} km"
-    },
-    "error": "Não conseguimos carregar o que há por perto. Tente novamente mais tarde."
-  },
-  "stats": {
-    "title": "Isso já está acontecendo",
-    "subtitle": "Uma comunidade ativa mudando a forma como consumimos.",
-    "caption": "Produtos, lojas e serviços que já fazem parte da economia circular.",
-    "items": {
-      "activeUsers": "Usuários ativos",
-      "productsListed": "Produtos anunciados",
-      "ecoStores": "Eco Lojas",
-      "ecoServices": "Eco Serviços",
-      "activeInitiatives": "Iniciativas ativas"
     }
   },
   "stores": {
     "title": "Eco Lojas",
     "subtitle": "Lojas sustentáveis verificadas",
     "seeAll": "Ver todas",
-    "noStores": "Não há lojas disponíveis",
-    "seeStore": "Ver loja",
-    "verified": "Verificada"
+    "noStores": "Não há lojas disponíveis"
   },
   "storeProducts": {
     "title": "Produtos Sustentáveis",
     "subtitle": "Itens sustentáveis e de qualidade",
     "seeAll": "Ver todos",
-    "addToCart": "Adicionar ao carrinho",
-    "outOfStock": "Esgotado",
     "noProducts": "Não há produtos disponíveis"
   },
   "services": {
@@ -113,15 +96,6 @@
     },
     "seeAll": "Ver todos"
   },
-  "blog": {
-    "title": "Do blog",
-    "subtitle": "Temas para aprender, compartilhar e viver de forma mais sustentável",
-    "seeAll": "Ver todos",
-    "explore": "Ler artigos",
-    "noTopics": "Não há temas disponíveis",
-    "scrollPrevious": "Rolar para a esquerda",
-    "scrollNext": "Rolar para a direita"
-  },
   "adSections": {
     "marketplace": {
       "title": "Junte-se à economia circular",
@@ -137,11 +111,6 @@
       "title": "Conserte e reutilize",
       "description": "Dê uma segunda vida às suas coisas com serviços de conserto e reciclagem.",
       "cta": "Ver serviços"
-    },
-    "community": {
-      "title": "Troque e compartilhe",
-      "description": "Participe da economia colaborativa e reduza o desperdício.",
-      "cta": "Ver trocas"
     },
     "blog": {
       "title": "Ideias que vale a pena compartilhar",

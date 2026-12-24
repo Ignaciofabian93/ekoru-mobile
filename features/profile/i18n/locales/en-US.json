@@ -1,199 +1,39 @@
 {
   "settings": {
     "title": "Settings",
-    "language": "Language",
-    "currency": "Currency",
-    "detectedCurrency": "Detected Currency",
-    "saveSettings": "Save Settings",
-    "savedTitle": "Settings Saved",
-    "savedMessage": "Your preferences have been updated.",
-    "errorTitle": "Could not save settings",
-    "about": "About",
-    "version": "Version",
-    "termsOfService": "Terms and Policies",
-    "privacyPolicy": "Privacy Policy",
-    "logOut": "Log Out"
-  },
-  "notifications": {
-    "title": "Notifications",
-    "push": "Push Notifications",
-    "email": "Email Notifications",
-    "orderUpdates": "Order Updates",
-    "communityUpdates": "Community Updates",
-    "securityAlerts": "Security Alerts",
-    "weeklySummary": "Weekly Summary"
-  },
-  "security": {
-    "title": "Security",
-    "twoFactorAuth": "Two-Factor Auth",
-    "twoFaTitle": "Two-Factor Authentication",
-    "twoFaSubtitle": "Add an extra layer of security to your account.",
-    "twoFaEnableTitle": "Enable 2FA",
-    "twoFaEnabled": "Two-factor authentication is enabled.",
-    "twoFaDisabled": "Two-factor authentication is disabled.",
-    "twoFaUsesBiometric": "Ekoru uses your device biometrics (Face ID / fingerprint) as the second factor.",
-    "twoFaNotAvailable": "Biometric authentication is not available on this device.",
-    "twoFaEnable": "Enable 2FA",
-    "twoFaDisable": "Disable 2FA",
-    "twoFaActivated": "2FA Activated",
-    "twoFaActivatedMessage": "Two-factor authentication is now enabled.",
-    "twoFaDeactivated": "2FA Disabled",
-    "twoFaDeactivatedMessage": "Two-factor authentication has been turned off.",
-    "twoFaError": "Could not update 2FA settings. Please try again."
+    "logOut": "Sign out"
   },
   "password": {
-    "changePassword": "Change Password",
-    "hint": "Choose a strong password that you haven't used before.",
-    "current": "Current Password",
-    "new": "New Password",
-    "confirm": "Confirm New Password",
-    "currentPlaceholder": "Enter current password",
-    "newPlaceholder": "Enter new password",
-    "confirmPlaceholder": "Confirm new password",
-    "update": "Update Password",
-    "successMessage": "Password updated successfully.",
-    "errorMessage": "Could not update password. Please check your current password and try again.",
-    "error_fillFields": "Please fill in all fields",
-    "error_passwordMismatch": "New passwords do not match",
-    "confirmPasswordError": "Passwords do not match"
+    "changePassword": "Change Password"
   },
   "account": {
-    "title": "Account",
-    "editProfile": "Edit Profile",
-    "details": "Details",
-    "phone": "Phone",
-    "address": "Address",
-    "county": "County",
-    "city": "City",
-    "region": "State",
-    "country": "Country",
-    "sellerType_PERSON": "Personal Account",
-    "sellerType_STARTUP": "Startup",
-    "sellerType_COMPANY": "Company"
-  },
-  "photo": {
-    "change": "Change Photo",
-    "chooseFromLibrary": "Choose from Library",
-    "takePhoto": "Take Photo",
-    "cancel": "Cancel",
-    "uploadError": "Could not upload image. Please try again.",
-    "permissionDenied": "Permission Denied",
-    "galleryPermission": "Please allow access to your photo library in Settings.",
-    "cameraPermission": "Please allow camera access in Settings."
-  },
-  "editProfile": {
-    "title": "Edit Profile",
-    "personalInformation": "Personal Information",
-    "firstName": "First Name",
-    "lastName": "Last Name(s)",
-    "displayName": "Display Name",
-    "bio": "Bio",
-    "firstNamePlaceholder": "Your first name",
-    "lastNamePlaceholder": "Your last name(s)",
-    "displayNamePlaceholder": "How others will see you",
-    "bioPlaceholder": "Tell us about yourself",
-    "businessInformation": "Business Information",
-    "businessName": "Business Name",
-    "description": "Description",
-    "legalBusinessName": "Legal Business Name",
-    "taxId": "Tax ID",
-    "businessNamePlaceholder": "Your business name",
-    "descriptionPlaceholder": "Describe your business",
-    "legalNamePlaceholder": "Official registered name",
-    "taxIdPlaceholder": "e.g. 12-3456789",
-    "contact": "Contact",
-    "website": "Website",
-    "saveChanges": "Save Changes",
-    "saving": "Saving…"
+    "editProfile": "Edit Profile"
   },
   "subscription": {
-    "title": "Subscription",
-    "plan_FREEMIUM": "Freemium",
-    "plan_BASIC": "Basic",
-    "plan_ADVANCED": "Advanced",
-    "plan_STARTUP": "Startup",
-    "plan_EXPERT": "Expert"
+    "title": "Subscription"
   },
   "orders": {
-    "title": "My purchases",
-    "noOrders": "No orders yet",
-    "noOrdersSubtitle": "Your purchase history will appear here.",
-    "total": "Total",
-    "item_one": "item",
-    "item_other": "items",
-    "status_Delivered": "Delivered",
-    "status_Shipped": "Shipped",
-    "status_Processing": "Processing",
-    "status_Cancelled": "Canceled"
+    "title": "My purchases"
   },
   "favorites": {
-    "title": "Favorites",
-    "noFavorites": "No favorites yet",
-    "noFavoritesSubtitle": "Save products and stores you love and they will appear here.",
-    "browseMarketplace": "Browse Marketplace"
+    "title": "Favorites"
   },
   "impact": {
-    "title": "Environmental Impact",
-    "yourGreenImpact": "Your Green Impact",
-    "subtitle_other": "{{name}}, here's the positive change you've made by choosing Ekoru.",
-    "memberSince": "since {{date}}",
-    "ecoActions": "{{count}} eco-actions",
-    "co2Total": "{{value}} kg CO₂ saved",
-    "ecoLevel": "Eco Champion · Level {{level}}",
-    "yourTotalImpact": "Your total impact",
-    "carbonSaved": "Carbon saved",
-    "waterSaved": "Water saved",
-    "wasteDiverted": "Waste diverted",
-    "co2Unit": "kg CO₂",
-    "waterUnit": "liters",
-    "wasteUnit": "kg",
-    "co2Sub": "= {{trees}} trees/year",
-    "waterSub": "= {{days}} days drinking water",
-    "wasteSub": "from landfill",
-    "impactByActivity": "Impact by activity",
-    "tapToCompare": "Tap to compare metrics",
-    "metricCO2": "CO₂",
-    "metricWater": "Water",
-    "metricWaste": "Waste",
-    "activity_purchases": "Purchases",
-    "activity_selling": "Selling",
-    "activity_exchanges": "Exchanges",
-    "transactions_one": "{{count}} transaction",
-    "transactions_other": "{{count}} transactions",
-    "co2Trend": "CO₂ trend",
-    "kgSavedPerMonth": "Kg saved per month",
-    "lastSixMonths": "Last 6 months",
-    "trendVsLastMonth": "+{{pct}}% vs last month",
-    "sustainableMaterials": "Sustainable materials",
-    "acrossYourProducts": "Across all your products",
-    "realWorldEquivalents": "Real-world equivalents",
-    "equivTrees": "Trees worth of CO₂",
-    "equivWaterDays": "Days of drinking water",
-    "equivWasteKg": "Kg of waste diverted",
-    "co2Saved": "CO₂ Saved",
-    "itemsRecycled": "Items Recycled",
-    "equivalentTrees": "Equivalent Trees",
-    "realWorldEquivalences": "Real-world equivalences",
-    "co2EquivalenceText": "≈ {{km}} km not driven",
-    "waterEquivalenceText": "≈ {{showers}} showers saved",
-    "co2EquivalenceLabel": "CO₂ Savings",
-    "waterEquivalenceLabel": "Water Savings",
-    "howCalculated": "How is this calculated?",
-    "calculationExplanation": "We estimate your environmental impact based on the products you've exchanged, recycled, or bought second-hand through Ekoru, compared to buying new items."
+    "title": "Environmental Impact"
   },
   "community": {
     "joinCommunity": "Join the Ekoru community",
     "subtitle": "Free to join. Earn points, track your impact, and buy or sell eco-friendly goods.",
-    "perk_points_title": "EKORU points & rewards",
-    "perk_points_desc": "Earn points on every purchase and redeem them for discounts.",
+    "perk_points_title": "EKORU points & levels",
+    "perk_points_desc": "Earn points when you buy, sell or swap, and move up a level.",
     "perk_impact_title": "Environmental impact",
-    "perk_impact_desc": "Track the CO₂ you've saved and the trees planted through Ekoru.",
-    "perk_badge_title": "Buy, sell & exchange",
-    "perk_badge_desc": "List items for sale, buy second-hand goods, or swap with other members.",
-    "perk_deals_title": "Eco stores & services",
-    "perk_deals_desc": "Discover certified eco-friendly stores and sustainable services near you.",
-    "perk_trees_title": "Blog & community",
-    "perk_trees_desc": "Read inspiring stories, tips, and connect with a like-minded eco community.",
+    "perk_impact_desc": "See how much CO₂ and water you've saved with EKORU.",
+    "perk_trade_title": "Buy, sell & exchange",
+    "perk_trade_desc": "List items for sale, buy second-hand goods, or swap with other members.",
+    "perk_stores_title": "Eco stores & services",
+    "perk_stores_desc": "Discover sustainable stores and services near you, approved by EKORU.",
+    "perk_chat_title": "Messages inside EKORU",
+    "perk_chat_desc": "Write to sellers and service providers without giving out your number.",
     "createAccount": "Create free account",
     "signIn": "Sign in to my account"
   },
@@ -214,7 +54,8 @@
     "commission": "EKORU's commission: {{percent}} of each sale, deducted by Mercado Pago when the buyer pays.",
     "connectOnWeb": "Connect on the web",
     "manageOnWeb": "Manage on the web",
-    "webNote": "The connection happens on EKORU's website. If asked, sign in with the same account."
+    "webNote": "The connection happens on EKORU's website. If asked, sign in with the same account.",
+    "subtitle": "The Mercado Pago account where you receive the money from your sales on EKORU."
   },
   "bookings": {
     "title": "My bookings",
@@ -224,8 +65,14 @@
       "received": "Received"
     },
     "empty": {
-      "made": "You haven't booked any services yet.",
-      "received": "You haven't received any bookings yet."
+      "made": {
+        "title": "No bookings yet",
+        "description": "Services you book will show up here with their status."
+      },
+      "received": {
+        "title": "No bookings received yet",
+        "description": "When someone books one of your services, it shows up here for you to confirm."
+      }
     },
     "unknownService": "Service",
     "paidOnSite": "paid on site",
@@ -248,7 +95,6 @@
       "CANCEL": "Cancel"
     },
     "dialog": {
-      "back": "Back",
       "yes": "Yes",
       "cancelTitle": "Cancel the booking?",
       "cancelMessage": "The other side will be notified.",
@@ -259,7 +105,9 @@
       "NO_SHOWTitle": "The client didn't show up?",
       "NO_SHOWMessage": "The booking will be closed as a no-show."
     },
-    "servicesProvided": "Services provided"
+    "servicesProvided": "Services provided",
+    "loadError": "We couldn't load your bookings",
+    "subtitle": "The services you booked and the ones booked with you"
   },
   "quotes": {
     "title": "My quotes",
@@ -270,8 +118,14 @@
       "received": "To answer"
     },
     "empty": {
-      "sent": "Ask a provider for a price and it will appear here.",
-      "received": "Requests for your services will show up here."
+      "sent": {
+        "title": "No quote requests",
+        "description": "Ask a provider for a price and it will appear here."
+      },
+      "received": {
+        "title": "Nothing to answer",
+        "description": "Requests for your services will show up here."
+      }
     },
     "status": {
       "PENDING": "Pending",
@@ -298,16 +152,18 @@
       "notes": "Terms and notes",
       "notesPlaceholder": "What the price includes, availability, conditions…",
       "submit": "Send quote"
-    }
+    },
+    "loadError": "We couldn't load your quotes",
+    "subtitle": "The prices you asked for and the ones asked of you"
   },
   "sales": {
     "title": "My sales",
-    "moveError": "The shipment couldn't be updated",
+    "moveError": "The order couldn't be updated",
     "order": "Order #{{id}}",
     "receivedOn": "Received on {{date}}",
     "stage": {
       "PENDING_PAYMENT": "Awaiting payment",
-      "PREPARING": "To ship",
+      "PREPARING": "To deliver",
       "SHIPPED": "Shipped",
       "DELIVERED": "Delivered",
       "RETURNED": "Returned",
@@ -345,23 +201,29 @@
       "description": "Only confirm once the buyer has it. This closes the sale and notifies them.",
       "confirm": "Yes, it was delivered"
     },
-    "cancel": "Cancel",
     "stats": {
       "revenue": "Sales this month",
       "paidOrders": "Payments received",
-      "toShip": "To ship"
+      "toDeliver": "To deliver"
     },
     "filter": {
-      "toShip": "To ship",
+      "toDeliver": "To deliver",
       "shipped": "Shipped",
       "delivered": "Delivered",
       "pending": "Awaiting payment",
       "canceled": "Canceled",
       "all": "All"
     },
-    "empty": "When someone buys one of your products, the order will show up here.",
-    "emptyFiltered": "No sales in this state.",
-    "error": "We couldn't load your sales. Pull down to try again.",
-    "showMore": "Show more"
+    "empty": {
+      "title": "No sales yet",
+      "filteredTitle": "No sales in this state",
+      "description": "When someone buys one of your products, the order will show up here."
+    },
+    "showMore": "Show more",
+    "subtitle": "Orders you received. Mark them delivered so the buyer knows where they stand.",
+    "loadError": "We couldn't load your sales"
+  },
+  "listings": {
+    "title": "My listings"
   }
 }

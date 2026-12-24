@@ -1,17 +1,19 @@
-import React from "react";
-import ChangePasswordForm from "../ui/changePassword/Form";
-import Header from "../ui/changePassword/Header";
-import { Content, OuterContainer, ScrollContainer } from "../ui/layout/Container";
+import { MainLayout, PageBody } from "@/components/Layout";
+import GradientHeader from "@/components/Patterns/GradientHeader/GradientHeader";
+import { ShieldCheck } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
+import ChangePasswordForm from "../ui/changePassword/ChangePasswordForm";
+import { NAMESPACE } from "../ui/changePassword/i18n";
 
 export default function ChangePasswordScreen() {
+  const { t } = useTranslation(NAMESPACE);
+
   return (
-    <OuterContainer enableBottomInset>
-      <ScrollContainer enableContentContainerStyle>
-        <Header />
-        <Content>
-          <ChangePasswordForm />
-        </Content>
-      </ScrollContainer>
-    </OuterContainer>
+    <MainLayout>
+      <GradientHeader icon={ShieldCheck} title={t("header.title")} subtitle={t("header.subtitle")} />
+      <PageBody>
+        <ChangePasswordForm />
+      </PageBody>
+    </MainLayout>
   );
 }

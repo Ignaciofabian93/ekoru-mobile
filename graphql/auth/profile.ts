@@ -46,141 +46,37 @@ export const UPDATE_PASSWORD = gql`
   mutation UpdatePassword($currentPassword: String!, $newPassword: String!, $language: Language) {
     updatePassword(currentPassword: $currentPassword, newPassword: $newPassword, language: $language) {
       id
-      email
     }
   }
 `;
 
-/**
- * Emails a one-time reset link. Always succeeds, whether or not the address has
- * an account — the answer must not reveal which addresses are registered.
- *
- * The link itself opens the web app (`/{lang}/reset-password?token=…`); the app
- * only asks for the link, it does not consume the token.
- */
+/** Emails a reset link that opens the web; it never says whether the address has an account. */
 export const REQUEST_PASSWORD_RESET = gql`
   mutation RequestPasswordReset($email: String!, $language: Language = ES) {
     requestPasswordReset(email: $email, language: $language)
   }
 `;
 
+/** Hides the seller and everything they published until they come back. */
 export const DEACTIVATE_ACCOUNT = gql`
-  mutation DeactivateAccount {
-    deactivateAccount {
+  mutation DeactivateAccount($language: Language!) {
+    deactivateAccount(language: $language) {
       id
-      isActive
     }
   }
 `;
 
 export const REACTIVATE_ACCOUNT = gql`
-  mutation ReactivateAccount {
-    reactivateAccount {
+  mutation ReactivateAccount($language: Language!) {
+    reactivateAccount(language: $language) {
       id
-      isActive
     }
   }
 `;
 
-
-export const GET_PERSON_MEMBERSHIPS = gql`
-  query PersonMemberships($language: Language, $countryId: Int) {
-    personMemberships(language: $language, countryId: $countryId) {
-      id
-      membershipType
-      durationMonths
-      isActive
-      pricing {
-        id
-        personMembershipId
-        countryId
-        currency
-        price
-        isActive
-      }
-      translation {
-        id
-        personMembershipId
-        language
-        name
-        description
-      }
-    }
-  }
-`;
-
-export const GET_BUSINESS_MEMBERSHIPS = gql`
-  query BusinessMemberships($language: Language, $countryId: Int) {
-    businessMemberships(language: $language, countryId: $countryId) {
-      id
-      membershipType
-      durationMonths
-      isActive
-      pricing {
-        id
-        businessMembershipId
-        countryId
-        currency
-        price
-        isActive
-      }
-      translation {
-        id
-        businessMembershipId
-        language
-        name
-        description
-      }
-    }
-  }
-`;
-
-export const ASSIGN_PERSON_MEMBERSHIP = gql`
-  mutation AssignPersonMembership($input: CreatePersonMembershipSubscriptionInput!, $language: Language) {
-    assignPersonMembership(input: $input, language: $language) {
-      id
-      sellerId
-      personMembershipId
-      startDate
-      endDate
-      isActive
-      autoRenew
-      paymentId
-      createdAt
-      updatedAt
-      personMembership {
-        id
-        membershipType
-        durationMonths
-        isActive
-        createdAt
-        updatedAt
-      }
-    }
-  }
-`;
-
-export const ASSIGN_BUSINESS_MEMBERSHIP = gql`
-  mutation AssignBusinessMembership($input: CreateBusinessMembershipSubscriptionInput!, $language: Language) {
-    assignBusinessMembership(input: $input, language: $language) {
-      id
-      sellerId
-      businessMembershipId
-      startDate
-      endDate
-      isActive
-      autoRenew
-      paymentId
-      createdAt
-      updatedAt
-      businessMembership {
-        id
-        membershipType
-        durationMonths
-        isActive
-        createdAt
-        updatedAt
-      }
-    }
+/** For good: the API refuses while an order, a payment, a booking or a deal is pending. */
+export const DELETE_ACCOUNT = gql`
+  mutation DeleteAccount($language: Language!) {
+    deleteAccount(language: $language)
   }
 `;

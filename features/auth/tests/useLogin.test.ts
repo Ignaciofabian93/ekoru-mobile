@@ -12,12 +12,10 @@ jest.mock("@/i18n", () => ({
   registerTranslations: jest.fn(),
 }));
 
-// Mock useAppRouter.
-// back() must invoke its onTransition callback — that's where setLoading(false)
-// lives in the success path, so without it loading stays true.
-const mockBack = jest.fn().mockImplementation(
-  (_fallback: string, onTransition?: () => void) => onTransition?.(),
-);
+// back() has to run its onTransition callback: that is where loading ends.
+const mockBack = jest
+  .fn()
+  .mockImplementation((_fallback: string, onTransition?: () => void) => onTransition?.());
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
 jest.mock("@/hooks/useAppRouter", () => ({
@@ -26,7 +24,6 @@ jest.mock("@/hooks/useAppRouter", () => ({
     back: mockBack,
     navigate: mockNavigate,
     replace: mockReplace,
-    isPending: false,
   }),
 }));
 
@@ -47,11 +44,14 @@ jest.mock("@/api/auth/twoFactor", () => ({
   verifyLoginCode: (...args: unknown[]) => mockVerifyCode(...args),
   verifyLoginDevice: (...args: unknown[]) => mockVerifyDevice(...args),
   resendLoginCode: (...args: unknown[]) => mockResend(...args),
-  readGatewayError: (err: { response?: { data?: { message?: string; code?: string } } }) => ({
+}));
+jest.mock("@/lib/errors", () => {
+  const readGatewayError = (err: { response?: { data?: { message?: string; code?: string } } }) => ({
     message: err?.response?.data?.message,
     code: err?.response?.data?.code,
-  }),
-}));
+  });
+  return { readGatewayError, errorMessage: (err: object) => readGatewayError(err).message ?? "ourText" };
+});
 
 const mockGetDeviceId = jest.fn();
 const mockReadSecret = jest.fn();
@@ -72,14 +72,11 @@ jest.mock("@apollo/client/react", () => ({
 const mockSetSession = jest.fn();
 jest.mock("@/store/useAuthStore", () => ({
   __esModule: true,
-  default: jest.fn(
-    (selector: (s: { setSession: typeof mockSetSession }) => unknown) =>
-      selector({ setSession: mockSetSession }),
+  default: jest.fn((selector: (s: { setSession: typeof mockSetSession }) => unknown) =>
+    selector({ setSession: mockSetSession }),
   ),
 }));
 
-// Mock logger — prevents @sentry/react-native from spinning up background
-// workers/timers that would keep Jest alive after the test run completes.
 jest.mock("@/lib/logger", () => ({
   logger: {
     info: jest.fn(),
@@ -104,9 +101,7 @@ describe("useLogin", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Restore the back mock implementation after clearAllMocks resets it
-    mockBack.mockImplementation(
-      (_fallback: string, onTransition?: () => void) => onTransition?.(),
-    );
+    mockBack.mockImplementation((_fallback: string, onTransition?: () => void) => onTransition?.());
     mockSetSession.mockResolvedValue(undefined);
     mockLogin.mockResolvedValue({
       token: "fake-token",
@@ -120,41 +115,40 @@ describe("useLogin", () => {
 
   // ── Initial state ──────────────────────────────────────────────────────────
 
-  it("initializes with empty fields and default state", () => {
-    const { result } = renderHook(() => useLogin());
+  it("initializes with empty fields and default state", async () => {
+    const { result } = await renderHook(() => useLogin());
 
     expect(result.current.email).toBe("");
     expect(result.current.password).toBe("");
-    expect(result.current.showPassword).toBe(false);
     expect(result.current.loading).toBe(false);
   });
 
   // ── handleFieldChange ──────────────────────────────────────────────────────
 
-  it("sanitizes email: trims whitespace and lowercases", () => {
-    const { result } = renderHook(() => useLogin());
+  it("sanitizes email: trims whitespace and lowercases", async () => {
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: "  TEST@EXAMPLE.COM  " });
     });
 
     expect(result.current.email).toBe("test@example.com");
   });
 
-  it("updates password unchanged via handleFieldChange", () => {
-    const { result } = renderHook(() => useLogin());
+  it("updates password unchanged via handleFieldChange", async () => {
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "password", value: "secret123" });
     });
 
     expect(result.current.password).toBe("secret123");
   });
 
-  it("ignores unknown field names", () => {
-    const { result } = renderHook(() => useLogin());
+  it("ignores unknown field names", async () => {
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "unknown", value: "something" });
     });
 
@@ -162,26 +156,18 @@ describe("useLogin", () => {
     expect(result.current.password).toBe("");
   });
 
-  it("toggles showPassword via setShowPassword", () => {
-    const { result } = renderHook(() => useLogin());
-
-    act(() => { result.current.setShowPassword(true); });
-    expect(result.current.showPassword).toBe(true);
-
-    act(() => { result.current.setShowPassword(false); });
-    expect(result.current.showPassword).toBe(false);
-  });
-
   // ── Validation: empty fields ───────────────────────────────────────────────
 
   it("shows fieldsRequired error and does not call REST when email is empty", async () => {
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockShowError).toHaveBeenCalledWith({
       title: "errorTitle",
@@ -192,13 +178,15 @@ describe("useLogin", () => {
   });
 
   it("shows fieldsRequired error and does not call REST when password is empty", async () => {
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockShowError).toHaveBeenCalledWith({
       title: "errorTitle",
@@ -210,21 +198,23 @@ describe("useLogin", () => {
 
   // ── REST error handling ────────────────────────────────────────────────────
 
-  it("shows networkError when REST login throws", async () => {
+  it("says it in our words when REST login throws", async () => {
     mockLogin.mockRejectedValueOnce(new Error("Network Error"));
 
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockShowError).toHaveBeenCalledWith({
       title: "errorTitle",
-      message: "networkError",
+      message: "ourText",
     });
     expect(mockSetSession).not.toHaveBeenCalled();
     expect(result.current.loading).toBe(false);
@@ -233,14 +223,16 @@ describe("useLogin", () => {
   it("shows invalidCredentials when REST login returns no token", async () => {
     mockLogin.mockResolvedValueOnce({ token: null, refreshToken: null, message: "bad" });
 
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockShowError).toHaveBeenCalledWith({
       title: "errorTitle",
@@ -252,21 +244,23 @@ describe("useLogin", () => {
 
   // ── GraphQL error handling ─────────────────────────────────────────────────
 
-  it("shows networkError when GraphQL GET_ME throws", async () => {
+  it("says it in our words when GraphQL GET_ME throws", async () => {
     mockQuery.mockRejectedValueOnce(new Error("GraphQL error"));
 
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockShowError).toHaveBeenCalledWith({
       title: "errorTitle",
-      message: "networkError",
+      message: "ourText",
     });
     expect(mockSetSession).not.toHaveBeenCalled();
     expect(result.current.loading).toBe(false);
@@ -275,14 +269,16 @@ describe("useLogin", () => {
   it("shows userNotFound when GET_ME returns no seller", async () => {
     mockQuery.mockResolvedValueOnce({ data: { me: null } });
 
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockShowError).toHaveBeenCalledWith({
       title: "errorTitle",
@@ -294,21 +290,23 @@ describe("useLogin", () => {
 
   // ── setSession error handling ──────────────────────────────────────────────
 
-  it("shows networkError when setSession throws", async () => {
+  it("says it in our words when setSession throws", async () => {
     mockSetSession.mockRejectedValueOnce(new Error("Storage error"));
 
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockShowError).toHaveBeenCalledWith({
       title: "errorTitle",
-      message: "networkError",
+      message: "ourText",
     });
     expect(result.current.loading).toBe(false);
   });
@@ -316,75 +314,79 @@ describe("useLogin", () => {
   // ── Happy path ─────────────────────────────────────────────────────────────
 
   it("calls setSession with token, seller, and refreshToken on success", async () => {
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
-    expect(mockSetSession).toHaveBeenCalledWith(
-      "fake-token",
-      { id: "seller-1" },
-      "fake-refresh",
-    );
+    expect(mockSetSession).toHaveBeenCalledWith("fake-token", { id: "seller-1" }, "fake-refresh");
     expect(mockShowError).not.toHaveBeenCalled();
   });
 
   it("calls back('/(tabs)') after a successful login", async () => {
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockBack).toHaveBeenCalledWith("/(tabs)", expect.any(Function));
   });
 
   it("resets loading via the back() onTransition callback on success", async () => {
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     // mockBack invokes its callback synchronously, so loading must be false
     expect(result.current.loading).toBe(false);
   });
 
   it("passes sanitized email to the REST API", async () => {
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       // deliberately messy input — sanitizeEmail lowercases + strips spaces
       result.current.handleFieldChange({ name: "email", value: "  TEST@EXAMPLE.COM  " });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
-    expect(mockLogin).toHaveBeenCalledWith(
-      expect.objectContaining({ email: "test@example.com" }),
-    );
+    expect(mockLogin).toHaveBeenCalledWith(expect.objectContaining({ email: "test@example.com" }));
   });
 
   it("does not show any error toast on a fully successful login", async () => {
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockShowError).not.toHaveBeenCalled();
   });
@@ -393,13 +395,15 @@ describe("useLogin", () => {
     mockLogin.mockRejectedValueOnce({
       response: { data: { message: "Tu cuenta usa verificación en dos pasos. Actualiza la app" } },
     });
-    const { result } = renderHook(() => useLogin());
-    act(() => {
+    const { result } = await renderHook(() => useLogin());
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
 
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
 
     expect(mockShowError).toHaveBeenCalledWith({
       title: "errorTitle",
@@ -427,18 +431,18 @@ describe("useLogin: two-step verification (WEB-20)", () => {
   const session = { token: "fake-token", refreshToken: "fake-refresh", message: "ok" };
 
   async function submitPassword(result: { current: ReturnType<typeof useLogin> }) {
-    act(() => {
+    await act(() => {
       result.current.handleFieldChange({ name: "email", value: VALID_EMAIL });
       result.current.handleFieldChange({ name: "password", value: VALID_PASSWORD });
     });
-    await act(async () => { await result.current.handleLogin(); });
+    await act(async () => {
+      await result.current.handleLogin();
+    });
   }
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockBack.mockImplementation(
-      (_fallback: string, onTransition?: () => void) => onTransition?.(),
-    );
+    mockBack.mockImplementation((_fallback: string, onTransition?: () => void) => onTransition?.());
     mockSetSession.mockResolvedValue(undefined);
     mockQuery.mockResolvedValue({ data: { me: { id: "seller-1" } } });
     mockGetDeviceId.mockResolvedValue(null);
@@ -454,7 +458,7 @@ describe("useLogin: two-step verification (WEB-20)", () => {
   it("tells the gateway it can show the step, with this phone's id", async () => {
     mockGetDeviceId.mockResolvedValue("device-1");
     mockLogin.mockResolvedValue(session);
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
     await submitPassword(result);
 
@@ -467,7 +471,7 @@ describe("useLogin: two-step verification (WEB-20)", () => {
 
   it("shows the code step when an emailed code is due, without signing in", async () => {
     mockLogin.mockResolvedValue(emailChallenge);
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
     await submitPassword(result);
 
@@ -481,12 +485,16 @@ describe("useLogin: two-step verification (WEB-20)", () => {
   it("signs in with the code", async () => {
     mockLogin.mockResolvedValue(emailChallenge);
     mockVerifyCode.mockResolvedValue(session);
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
     await submitPassword(result);
 
-    act(() => { result.current.setCode("123-456"); });
+    await act(() => {
+      result.current.setCode("123-456");
+    });
     expect(result.current.code).toBe("123456");
-    await act(async () => { await result.current.handleVerifyCode(); });
+    await act(async () => {
+      await result.current.handleVerifyCode();
+    });
 
     expect(mockVerifyCode).toHaveBeenCalledWith({ challengeToken: "challenge-1", code: "123456" });
     expect(mockSetSession).toHaveBeenCalledWith("fake-token", { id: "seller-1" }, "fake-refresh");
@@ -497,11 +505,15 @@ describe("useLogin: two-step verification (WEB-20)", () => {
     mockVerifyCode.mockRejectedValue({
       response: { data: { message: "Inicia sesión de nuevo.", code: "TWO_FACTOR_EXPIRED" } },
     });
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
     await submitPassword(result);
 
-    act(() => { result.current.setCode("123456"); });
-    await act(async () => { await result.current.handleVerifyCode(); });
+    await act(() => {
+      result.current.setCode("123456");
+    });
+    await act(async () => {
+      await result.current.handleVerifyCode();
+    });
 
     expect(mockShowError).toHaveBeenCalledWith({
       title: "errorTitle",
@@ -515,7 +527,7 @@ describe("useLogin: two-step verification (WEB-20)", () => {
     mockLogin.mockResolvedValue(biometricChallenge);
     mockReadSecret.mockResolvedValue({ status: "ok", secret: "phone-secret" });
     mockVerifyDevice.mockResolvedValue(session);
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
     await submitPassword(result);
 
@@ -533,7 +545,7 @@ describe("useLogin: two-step verification (WEB-20)", () => {
     mockGetDeviceId.mockResolvedValue("device-1");
     mockLogin.mockResolvedValue(biometricChallenge);
     mockReadSecret.mockResolvedValue({ status: "cancelled" });
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
     await submitPassword(result);
 
@@ -549,7 +561,7 @@ describe("useLogin: two-step verification (WEB-20)", () => {
     mockVerifyDevice.mockRejectedValue({
       response: { data: { message: "x", code: "TWO_FACTOR_DEVICE_REFUSED" } },
     });
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
     await submitPassword(result);
 
@@ -562,7 +574,7 @@ describe("useLogin: two-step verification (WEB-20)", () => {
     mockGetDeviceId.mockResolvedValue("device-1");
     mockLogin.mockResolvedValue(biometricChallenge);
     mockReadSecret.mockResolvedValue({ status: "gone" });
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
     await submitPassword(result);
 
@@ -574,7 +586,7 @@ describe("useLogin: two-step verification (WEB-20)", () => {
   it("forgets a local trust the gateway didn't offer", async () => {
     mockGetDeviceId.mockResolvedValue("device-1");
     mockLogin.mockResolvedValue(emailChallenge);
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
     await submitPassword(result);
 
@@ -589,7 +601,7 @@ describe("useLogin: two-step verification (WEB-20)", () => {
     mockVerifyDevice.mockRejectedValue({
       response: { data: { message: "La cuenta está bloqueada" } },
     });
-    const { result } = renderHook(() => useLogin());
+    const { result } = await renderHook(() => useLogin());
 
     await submitPassword(result);
 

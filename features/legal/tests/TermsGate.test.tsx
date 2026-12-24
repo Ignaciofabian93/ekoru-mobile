@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import React from "react";
 
 import TermsGate from "../ui/TermsGate";
 
@@ -17,13 +16,12 @@ const mockState: {
 } = { seller: { id: "s1" }, pathname: "/(tabs)", status: null };
 const mockAccept = jest.fn();
 const mockRefetch = jest.fn();
-const mockLogout = jest.fn();
+const mockSignOut = jest.fn();
 const mockPush = jest.fn();
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, vars?: Record<string, unknown>) =>
-      vars ? `${key} ${JSON.stringify(vars)}` : key,
+    t: (key: string, vars?: Record<string, unknown>) => (vars ? `${key} ${JSON.stringify(vars)}` : key),
     i18n: { language: "es" },
   }),
 }));
@@ -32,10 +30,10 @@ jest.mock("expo-router", () => ({
   usePathname: () => mockState.pathname,
   useRouter: () => ({ push: mockPush }),
 }));
-jest.mock("@/store/useAuthStore", () => ({
+jest.mock("@/store/useAuthStore", () => ({ useSeller: () => mockState.seller }));
+jest.mock("@/hooks/useSignOut", () => ({
   __esModule: true,
-  default: (pick: (s: { seller: unknown; logout: () => void }) => unknown) =>
-    pick({ seller: mockState.seller, logout: mockLogout }),
+  default: () => ({ signOut: mockSignOut, isSigningOut: false }),
 }));
 jest.mock("@/lib/toast", () => ({ showError: jest.fn() }));
 jest.mock("@/components/Primitives/Button/MainButton", () => {
@@ -69,45 +67,45 @@ describe("TermsGate (LEG-1)", () => {
     };
     mockAccept.mockReset().mockResolvedValue({});
     mockRefetch.mockReset();
-    mockLogout.mockReset();
+    mockSignOut.mockReset();
     mockPush.mockReset();
   });
 
   it("asks for the new version, with what changed, and records the acceptance", async () => {
-    render(<TermsGate />);
+    await render(<TermsGate />);
     expect(screen.getByText("gate.title")).toBeTruthy();
     expect(screen.getByText('gate.body {"version":2}')).toBeTruthy();
     expect(screen.getByText("Nueva cláusula 14")).toBeTruthy();
 
-    fireEvent.press(screen.getByText("gate.accept"));
+    await fireEvent.press(screen.getByText("gate.accept"));
     // A cold first run can take over a second to settle.
     await waitFor(() => expect(mockRefetch).toHaveBeenCalled(), { timeout: 5000 });
     expect(mockAccept).toHaveBeenCalledWith({ variables: { version: 2, language: "ES" } });
   });
 
-  it("opens the terms screen and lets the person sign out", () => {
-    render(<TermsGate />);
-    fireEvent.press(screen.getByText("gate.read"));
+  it("opens the terms screen and lets the person sign out", async () => {
+    await render(<TermsGate />);
+    await fireEvent.press(screen.getByText("gate.read"));
     expect(mockPush).toHaveBeenCalledWith("/(legal)/terms-and-policies");
-    fireEvent.press(screen.getByText("gate.signOut"));
-    expect(mockLogout).toHaveBeenCalled();
+    await fireEvent.press(screen.getByText("gate.signOut"));
+    expect(mockSignOut).toHaveBeenCalled();
   });
 
-  it("stays away from visitors, accounts up to date and the terms screen", () => {
+  it("stays away from visitors, accounts up to date and the terms screen", async () => {
     mockState.seller = null;
-    const first = render(<TermsGate />);
+    const first = await render(<TermsGate />);
     expect(screen.queryByText("gate.accept")).toBeNull();
-    first.unmount();
+    await first.unmount();
 
     mockState.seller = { id: "s1" };
     mockState.status = { currentVersion: 2, acceptedVersion: 2, mustAccept: false, summary: null };
-    const second = render(<TermsGate />);
+    const second = await render(<TermsGate />);
     expect(screen.queryByText("gate.accept")).toBeNull();
-    second.unmount();
+    await second.unmount();
 
     mockState.status = { currentVersion: 2, acceptedVersion: null, mustAccept: true, summary: null };
     mockState.pathname = "/terms-and-policies";
-    render(<TermsGate />);
+    await render(<TermsGate />);
     expect(screen.queryByText("gate.accept")).toBeNull();
   });
 });

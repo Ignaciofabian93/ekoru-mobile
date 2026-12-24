@@ -11,7 +11,6 @@
   },
   "loading": "Chargement…",
   "markAllRead": "Tout marquer comme lu",
-  "markRead": "Marquer comme lu",
   "filters": {
     "all": "Toutes",
     "unread": "Non lues"
@@ -24,11 +23,5 @@
     "days": "il y a {{count}} j",
     "weeks": "il y a {{count}} sem"
   },
-  "push": {
-    "title": "Notifications push",
-    "enable": "Activer les notifications push",
-    "denied": "Permission refusée. Activez-la dans les réglages du système.",
-    "failed": "Impossible d'activer les notifications. Réessayez."
-  },
-  "markReadAction": "Marquer comme lu"
+  "loadError": "Impossible de charger vos notifications"
 }

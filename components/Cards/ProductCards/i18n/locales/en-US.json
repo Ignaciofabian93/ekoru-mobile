@@ -1,14 +1,4 @@
 {
-  "condition": {
-    "NEW": "New",
-    "LIKE_NEW": "Like new",
-    "OPEN_BOX": "Open box",
-    "REFURBISHED": "Refurbished",
-    "GOOD": "Good",
-    "FAIR": "Fair",
-    "POOR": "Poor",
-    "FOR_PARTS": "For parts"
-  },
   "badges": {
     "acceptsExchange": "Accepts swaps",
     "discount": "-{{value}}%",
@@ -18,7 +8,8 @@
     "noDescription": "This listing has no description yet."
   },
   "price": {
-    "from": "From"
+    "from": "From",
+    "onQuote": "By quote"
   },
   "stock": {
     "lowStock": "Only {{value}} left"
@@ -38,21 +29,14 @@
   },
   "impact": {
     "saved": "Impact saved",
-    "viewImpact": "View impact",
     "composition": "Composition",
     "viewComposition": "View composition",
     "compositionDisclaimer": "Percentages are estimated averages for this type of product. We aim to keep them as close as possible to its actual composition.",
     "co2": "CO₂ saved",
     "water": "Water saved",
-    "co2Short": "CO₂",
-    "waterShort": "Water",
     "co2Unit": "kg",
     "waterUnit": "L",
     "noMaterials": "No materials declared"
-  },
-  "scroller": {
-    "previous": "See previous",
-    "next": "See more"
   },
   "errors": {
     "like": "We could not update your favorites. Please try again."

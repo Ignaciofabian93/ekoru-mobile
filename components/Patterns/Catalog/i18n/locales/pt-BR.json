@@ -1,0 +1,31 @@
+{
+  "results_one": "{{count}} resultado",
+  "results_other": "{{count}} resultados",
+  "available_one": "{{count}} disponível",
+  "available_other": "{{count}} disponíveis",
+  "subcategories_one": "{{count}} subcategoria",
+  "subcategories_other": "{{count}} subcategorias",
+  "notFound": "Não encontramos esta categoria",
+  "filters": {
+    "title": "Filtros",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar produtos...",
+    "price": "Faixa de preço",
+    "min": "Mín",
+    "max": "Máx",
+    "condition": "Condição",
+    "exchange": "Aceita troca",
+    "exchangeHint": "Mostrar somente itens disponíveis para troca",
+    "offer": "Só ofertas",
+    "offerHint": "Mostrar somente produtos em oferta",
+    "reset": "Redefinir",
+    "apply": "Aplicar filtros",
+    "noMatches": "Nenhum produto corresponde aos seus filtros"
+  },
+  "pages": {
+    "perPage": "Por página",
+    "page": "Página {{page}}",
+    "previous": "Página anterior",
+    "next": "Próxima página"
+  }
+}

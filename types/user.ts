@@ -1,114 +1,64 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import {
-  type AdminPermission,
-  type AdminRole,
-  type AdminType,
-  type BusinessSubscriptionPlan,
-  type BusinessType,
-  type ContactMethod,
-  type PersonSubscriptionPlan,
-  type SellerType,
-} from "./enums";
+import type { BusinessType, ContactMethod, SellerType } from "./enums";
 import type { City, Country, County, Region } from "./location";
 
-export type Admin = {
-  id: string;
-  email: string;
-  password: string;
-  name: string;
-  lastName?: string;
-
-  // Admin type and access control
-  adminType: AdminType;
-  role: AdminRole;
-  permissions: AdminPermission[];
-
-  // Location
-  countryId?: number;
-  country?: Country;
-  regionId?: number;
-  region?: Region;
-  cityId?: number;
-  city?: City;
-  countyId?: number;
-  county?: County;
-
-  // Business admin relation (null for platform admins)
-  sellerId?: string;
-  seller?: Seller;
-
-  // Account status and security
-  isActive: boolean;
-  isEmailVerified: boolean;
-  accountLocked: boolean;
-  loginAttempts: number;
-  lastLoginAt?: string;
-  lastLoginIp?: string;
-
-  // Timestamps
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type AdminActivityLog = {
-  id: number;
-  adminId: string;
-  action: string;
-  entityType?: string;
-  entityId?: string;
-  changes?: Record<string, unknown>;
-  ipAddress?: string;
-  userAgent?: string;
-  metadata?: Record<string, unknown>;
-  createdAt: string;
-};
-
+/** The account of the signed-in seller. */
 export type Seller = {
   id: string;
   email: string;
-  password: string;
   sellerType: SellerType;
-  isActive: boolean;
+  /** False while they keep their account paused: nobody sees them or what they published. */
+  isActive?: boolean;
   isVerified: boolean;
-  createdAt: string;
-  updatedAt: string;
-
-  // Profile Relations - Each seller has ONE profile based on sellerType
+  /** One or the other, by `sellerType`. */
   profile: PersonProfile | BusinessProfile;
 
-  // Location information
   address?: string;
-  cityId?: number;
-  countryId?: number;
-  countyId?: number;
-  regionId?: number;
   county?: County;
+  city?: City;
   region?: Region;
   country?: Country;
-  city?: City;
 
-  // Contact information
   phone?: string;
   website?: string;
   preferredContactMethod?: ContactMethod;
   socialMediaLinks?: Record<string, string>;
 
-  // Points and Level System
   points: number;
-  sellerLevelId?: number;
-  sellerLevel?: SellerLevel;
-  sellerCategoryId?: number;
-  sellerCategory?: SellerCategory;
-  /** Notification/privacy switches; absent until the seller saves once. */
+  sellerLevel?: { levelName: string };
+  /** Absent until the seller saves once. */
   preferences?: SellerPreferences;
-  /** Whether the seller connected Cobros, so EKORU can pay them; from transactions. */
-  canReceivePayments?: boolean;
 };
+
+type Nullable<T> = { [K in keyof T]?: T[K] | null };
+
+/** Any seller, with whatever of them a query asked for. */
+export type PublicSeller = {
+  id: string;
+  sellerType?: SellerType | null;
+  isVerified?: boolean | null;
+  profile?: Nullable<PersonProfile> | Nullable<BusinessProfile> | null;
+  address?: string | null;
+  county?: { county: string } | null;
+  region?: { region: string } | null;
+  country?: { country: string } | null;
+  createdAt?: string | null;
+  website?: string | null;
+  /** Only when they chose to show them. */
+  socialMediaLinks?: Record<string, string> | null;
+  /** Only the seller gets their own. */
+  preferences?: Partial<SellerPreferences> | null;
+  phone?: string | null;
+  /** Only whoever sold them something gets it. */
+  email?: string | null;
+  /** Whether they connected Cobros, so EKORU can pay them. */
+  canReceivePayments?: boolean | null;
+};
+
+export type SellerLike = PublicSeller | null | undefined;
 
 export type PersonProfile = {
   __typename: "PersonProfile";
-  id: string;
-  sellerId: string;
   firstName: string;
   lastName?: string;
   displayName?: string;
@@ -117,22 +67,18 @@ export type PersonProfile = {
   profileImage?: string;
   coverImage?: string;
   allowExchanges: boolean;
-  personSubscriptionPlan: PersonSubscriptionPlan;
 };
 
 export type BusinessProfile = {
   __typename: "BusinessProfile";
-  id: string;
-  sellerId: string;
-
-  // Basic Information
   businessName: string;
   description?: string;
   logo?: string;
   coverImage?: string;
   businessType: BusinessType;
+  /** Tag ids, e.g. "zeroWaste". */
+  tags?: string[];
 
-  // Chilean Legal Requirements
   legalBusinessName?: string;
   taxId?: string;
   businessStartDate?: string;
@@ -146,121 +92,17 @@ export type BusinessProfile = {
   // For SERVICES and MIXED
   serviceArea?: string;
   yearsOfExperience?: number;
-  certifications?: string[];
   travelRadius?: number;
+  certifications?: string[];
 
-  // Operating Hours
-  businessHours?: Record<string, unknown>;
-
-  /** Business tag ids (e.g. "zeroWaste"), first one shown on business cards. */
-  tags?: string[];
-
-  businessSubscriptionPlan: BusinessSubscriptionPlan;
-  createdAt: string;
-  updatedAt: string;
+  /** By day; the API doesn't fix its shape. */
+  businessHours?: unknown;
 };
 
-export type SellerCategory = {
-  id: number;
-  name: string;
-  categoryDiscountAmount: number;
-  pointsThreshold: number;
-  level: number;
-};
-
-/**
- * Mirrors `SellerPreferences` in the users subgraph. The older per-topic flags
- * (orderUpdates, weeklySummary, currency, preferredLanguage…) were dropped from
- * the schema in the August 2026 seller migration; these six are what exists.
- */
 export type SellerPreferences = {
-  id: number;
-  sellerId: string;
   enableEmailNotifications: boolean;
-  enablePushNotifications: boolean;
-  enableLoginAlerts: boolean;
   enableTwoFactorAuth: boolean;
   showMySocials: boolean;
+  /** Only matters for a person: a business's address is always public. */
   showMyAddress: boolean;
-};
-
-export type SellerLevel = {
-  id: number;
-  levelName: string;
-  minPoints: number;
-  maxPoints?: number;
-  benefits?: Record<string, unknown>;
-  badgeIcon?: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type MembershipPricing = {
-  id: string;
-  personMembershipId?: string;
-  businessMembershipId?: string;
-  countryId: number;
-  currency: string;
-  price: number;
-  isActive: boolean;
-};
-
-export type MembershipTranslation = {
-  id: string;
-  personMembershipId?: string;
-  businessMembershipId?: string;
-  language: string;
-  name: string;
-  description: string[];
-};
-
-export type PersonMembership = {
-  id: string;
-  membershipType: PersonSubscriptionPlan;
-  durationMonths: number;
-  isActive: boolean;
-  pricing: MembershipPricing | null;
-  translation: MembershipTranslation;
-};
-
-export type BusinessMembership = {
-  id: string;
-  membershipType: BusinessSubscriptionPlan;
-  durationMonths: number;
-  isActive: boolean;
-  pricing: MembershipPricing | null;
-  translation: MembershipTranslation;
-};
-
-type MembershipRef = {
-  id: string;
-  membershipType: string;
-  durationMonths: number;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type SellerMembershipSubscription = {
-  id: string;
-  sellerId: string;
-  personMembershipId?: string;
-  businessMembershipId?: string;
-  startDate: string;
-  endDate: string;
-  isActive: boolean;
-  autoRenew: boolean;
-  paymentId?: string;
-  createdAt: string;
-  updatedAt: string;
-  personMembership?: MembershipRef;
-  businessMembership?: MembershipRef;
-};
-
-export type Session = {
-  id: string;
-  token: string;
-  createdAt: string;
-  expiresAt: string;
-  sellerId: string; // Changed from userId to sellerId
 };

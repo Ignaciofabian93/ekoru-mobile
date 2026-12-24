@@ -7,14 +7,10 @@ import {
   type SupportedLanguage,
 } from "@/constants/settings";
 
-/**
- * Locale resolution, the same rules as the web app's `i18n/locale.ts`, so a
- * person lands on the same locale in both. Pure: `lib/locale.ts` feeds it the
- * phone's languages and region.
- */
+// Same rules as the web's `i18n/locale.ts`; see docs/translations.md.
 
 /** Values of the API's GraphQL `Language` enum. */
-export type ApiLanguage = "ES" | "EN" | "FR" | "PT";
+type ApiLanguage = "ES" | "EN" | "FR" | "PT";
 
 const API_LANGUAGE: Record<BaseLanguage, ApiLanguage> = {
   es: "ES",
@@ -38,11 +34,7 @@ export function languageOf(tag: string): string {
   return tag.trim().split(/[-_]/)[0]?.toLowerCase() ?? "";
 }
 
-/**
- * The API's `language` argument for an app locale: `es-AR` → `ES`. The API
- * speaks languages, not locales, so never send `i18n.language.toUpperCase()`.
- * Bare codes map too, and anything unrecognised gets the default's language.
- */
+/** The API speaks languages, not locales: `es-AR` → `ES`. */
 export function apiLanguage(tag: string | null | undefined): ApiLanguage {
   const language = languageOf(tag ?? "");
   return isBaseLanguage(language) ? API_LANGUAGE[language] : DEFAULT_API_LANGUAGE;
@@ -59,12 +51,7 @@ function localeForLanguage(language: BaseLanguage, country: string | null | unde
   return regional ?? DEFAULT_LOCALE_BY_LANGUAGE[language];
 }
 
-/**
- * The shipped locale one tag points at, or `null` when its language isn't
- * shipped at all. An exact match wins (`es-AR`); otherwise the language decides
- * and `country` picks the region, so `es` and `es-MX` land on `es-CL`, or on
- * `es-AR` for someone in Argentina.
- */
+/** The shipped locale a tag points at: `es-MX` is `es-CL`, or `es-AR` for someone in Argentina. */
 export function resolveLocale(tag: string, country?: string | null): SupportedLanguage | null {
   const exact = exactLocale(tag);
   if (exact) return exact;
@@ -72,18 +59,7 @@ export function resolveLocale(tag: string, country?: string | null): SupportedLa
   return isBaseLanguage(language) ? localeForLanguage(language, country) : null;
 }
 
-/**
- * The UI locale for someone, from their language preferences (most preferred
- * first) and, when known, their country:
- *
- *  1. The first preference whose language we ship decides the language. A tag
- *     we ship exactly is used as is (`es-AR`). A bare or unshipped one (`es`,
- *     `es-MX`) takes a more specific preference of the same language listed
- *     after it, else the country's variant, else the language's default.
- *  2. Nothing in the preferences is shipped: the country's first shipped
- *     language (a German phone in Brazil gets `pt-BR`).
- *  3. Otherwise {@link DEFAULT_LANGUAGE}.
- */
+/** The first preferred language we ship, else one of the country's, else the default. */
 export function negotiateLocale(preferences: readonly string[], country?: string | null): SupportedLanguage {
   for (let index = 0; index < preferences.length; index++) {
     const tag = preferences[index];

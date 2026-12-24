@@ -18,7 +18,6 @@
   },
   "info": {
     "title": "Other ways to reach us",
-    "email": "contacto@ekoru.cl",
     "responseTime": "We usually respond within 24 hours"
   },
   "success": {
@@ -28,5 +27,33 @@
   "error": {
     "title": "Something went wrong",
     "message": "We couldn't send your message. Please try again or email us directly."
+  },
+  "report": {
+    "link": "Report listing",
+    "linkSeller": "Report account",
+    "title": "What's wrong?",
+    "intro": "Our team will review it. The other person won't know who reported it.",
+    "reasons": {
+      "SCAM": "Possible scam",
+      "PROHIBITED": "Something that can't be sold",
+      "MISLEADING": "False information",
+      "INAPPROPRIATE": "Offensive content",
+      "SPAM": "Spam",
+      "OTHER": "Another reason"
+    },
+    "hints": {
+      "SCAM": "Asks for payment outside EKORU, or never delivers.",
+      "PROHIBITED": "Illegal, counterfeit or dangerous items.",
+      "MISLEADING": "The photos, price or description don't match.",
+      "INAPPROPRIATE": "Text or images that attack other people.",
+      "SPAM": "Advertising or repeated listings.",
+      "OTHER": "Tell us what's going on in the details."
+    },
+    "details": "Details",
+    "detailsPlaceholder": "Anything that helps us review it",
+    "send": "Send report",
+    "sent": "Thanks for letting us know",
+    "sentHint": "We'll review it soon.",
+    "error": "We couldn't send your report. Please try again."
   }
 }

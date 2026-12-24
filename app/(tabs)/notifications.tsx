@@ -1,5 +1,1 @@
-import Notifications from "@/features/notifications/screens/Notifications";
-
-export default function NotificationsPage() {
-  return <Notifications />;
-}
+export { default } from "@/features/notifications/screens/NotificationsScreen";

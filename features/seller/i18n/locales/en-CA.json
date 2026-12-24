@@ -1,7 +1,62 @@
 {
-  "storefront": "Storefront",
-  "products": "Products",
-  "noProducts": "This seller has no products yet",
-  "verified": "Verified",
-  "itemsListed": "items listed"
+  "catalog": {
+    "title": "Listings",
+    "empty": "This seller has no listings yet.",
+    "emptyHint": "Check back later for new products."
+  },
+  "storeCatalog": {
+    "title": "Products"
+  },
+  "serviceCatalog": {
+    "title": "Services"
+  },
+  "tabs": {
+    "listings": "Listings",
+    "info": "About"
+  },
+  "stats": {
+    "listings_one": "Listing",
+    "listings_other": "Listings",
+    "categories_one": "Category",
+    "categories_other": "Categories",
+    "memberFor": "Member for"
+  },
+  "memberFor": {
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years"
+  },
+  "details": {
+    "title": "Seller details",
+    "sellerType": "Account type",
+    "businessType": "Business type",
+    "location": "Location",
+    "email": "Email",
+    "website": "Website",
+    "links": "Find them on"
+  },
+  "businessTypes": {
+    "RETAIL": "Retail",
+    "SERVICES": "Services",
+    "MIXED": "Mixed"
+  },
+  "policies": {
+    "title": "Buying from this store",
+    "shipping": "Shipping",
+    "returns": "Returns"
+  },
+  "services": {
+    "title": "Services",
+    "area": "Service area",
+    "radius": "Travel radius",
+    "experience": "Experience",
+    "certifications": "Certifications"
+  },
+  "hours": {
+    "title": "Business hours",
+    "closed": "Closed"
+  }
 }

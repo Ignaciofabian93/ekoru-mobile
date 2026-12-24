@@ -14,9 +14,7 @@ declare module "axios" {
 
 const api = axios.create({ baseURL: GATEWAY_BASE_URL });
 
-// Attach who is asking (lib/clientContext) and the stored access token to every
-// request. Token is already in Zustand memory so no async SecureStore read is
-// needed. A header the call sets itself is kept (`false`: don't overwrite).
+// Who is asking and their token; a header the call sets itself stays.
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   config.headers.set(clientContextHeaders(), false);
   const token = useAuthStore.getState().token;
@@ -24,10 +22,7 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   return config;
 });
 
-// On 401, renew the session once and retry the failed request. Renewals are
-// shared with the GraphQL link (`RefreshToken`, GW-8), so requests that fail
-// together spend the refresh token once. If the renewal fails the user is
-// logged out.
+// On a 401, renews the session once and retries; signs out only if the gateway refuses.
 api.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {

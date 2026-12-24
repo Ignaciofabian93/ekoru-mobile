@@ -1,11 +1,17 @@
 {
   "header": {
     "title": "Favourites",
-    "subtitle": "Items and stores you've saved for later"
+    "subtitle": "The products and services you saved for later"
+  },
+  "loadError": "We couldn't load your favourites",
+  "tabs": {
+    "products": "Products",
+    "stores": "Stores",
+    "services": "Services"
   },
   "empty": {
-    "title": "No favourites yet",
-    "subtitle": "Save products and stores you love and they will appear here.",
-    "browse": "Browse Marketplace"
+    "title": "No favourites here yet",
+    "description": "Tap the heart on anything you like to save it here.",
+    "browse": "Browse"
   }
 }

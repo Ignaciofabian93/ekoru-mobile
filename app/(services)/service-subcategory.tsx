@@ -1,5 +1,1 @@
-import ServiceSubcategory from "@/features/services/screens/ServiceSubcategory";
-
-export default function ServiceSubcategoryPage() {
-  return <ServiceSubcategory />;
-}
+export { default } from "@/features/services/screens/ServiceSubcategoryScreen";

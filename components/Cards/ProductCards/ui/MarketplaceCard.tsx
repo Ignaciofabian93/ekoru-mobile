@@ -1,39 +1,23 @@
 import type { Product } from "@/features/marketplace/types";
-import { useToggleFavorite } from "@/hooks/useToggleFavorite";
-import { useIsAuthenticated } from "@/store/useAuthStore";
-import React, { useState } from "react";
-import { useTranslation } from "react-i18next";
-import type { StyleProp, ViewStyle } from "react-native";
-import { NAMESPACE } from "../i18n";
+import useAppRouter from "@/hooks/useAppRouter";
+import { routes } from "@/utils/routes";
+import useProductCard from "../hooks/useProductCard";
 import BackSide from "./BackSide";
 import CardWrapper from "./CardWrapper";
 import FrontSide from "./FrontSide";
 
 interface MarketplaceCardProps {
   product: Product;
-  onPress?: () => void;
-  onShowImpact?: () => void;
-  style?: StyleProp<ViewStyle>;
 }
 
-export default function MarketplaceCard({
-  product,
-  onPress = () => {},
-  onShowImpact,
-  style,
-}: MarketplaceCardProps) {
-  const [isFlipped, setIsFlipped] = useState(false);
-  const isAuthenticated = useIsAuthenticated();
-  const { t } = useTranslation(NAMESPACE);
-  const { toggleFavorite } = useToggleFavorite(t("errors.like"));
-  const flip = () => setIsFlipped((v) => !v);
-
-  const { id, name, images, price, condition, isExchangeable, isLiked, seller, environmentalImpact } =
-    product;
+/** A second-hand product. It opens its own page. */
+export default function MarketplaceCard({ product }: MarketplaceCardProps) {
+  const { navigate } = useAppRouter();
+  const { isFlipped, onFlip, isLiked, onLike } = useProductCard(product, "marketplace");
+  const { id, name, images, price, condition, isExchangeable, seller, environmentalImpact } = product;
 
   return (
     <CardWrapper
-      style={style}
       isFlipped={isFlipped}
       front={
         <FrontSide
@@ -43,11 +27,10 @@ export default function MarketplaceCard({
           price={price}
           condition={condition}
           isExchangeable={isExchangeable}
-          location={seller?.county?.county}
-          onPress={onPress}
-          onFlip={flip}
+          onPress={() => navigate(routes.product(id))}
+          onFlip={onFlip}
           isLiked={isLiked}
-          onLike={isAuthenticated ? () => toggleFavorite(id, Boolean(isLiked), "marketplace") : undefined}
+          onLike={onLike}
         />
       }
       back={
@@ -56,8 +39,7 @@ export default function MarketplaceCard({
           name={name}
           impact={environmentalImpact}
           seller={seller}
-          onFlip={flip}
-          onShowImpact={onShowImpact}
+          onFlip={onFlip}
         />
       }
     />

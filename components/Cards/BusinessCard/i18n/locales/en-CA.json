@@ -5,12 +5,8 @@
   "meta": {
     "noBusinessName": "Unnamed store"
   },
-  "count": {
-    "productsOne": "{{value}} product",
-    "productsOther": "{{value}} products",
-    "servicesOne": "{{value}} service",
-    "servicesOther": "{{value}} services"
-  },
+  "published_one": "{{count}} listing",
+  "published_other": "{{count}} listings",
   "businessTag": {
     "womanLed": "Woman-led",
     "zeroWaste": "Zero waste",
@@ -30,9 +26,5 @@
   "cta": {
     "store": "Explore store",
     "provider": "See provider"
-  },
-  "scroller": {
-    "previous": "See previous",
-    "next": "See more"
   }
 }

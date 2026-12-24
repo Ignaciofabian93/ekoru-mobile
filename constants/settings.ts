@@ -1,13 +1,4 @@
-/**
- * UI locales the app ships, as BCP 47 `language-REGION` tags: the same list as
- * the web app's `constants/settings.ts`. Every `locales/` folder keeps one file
- * per locale (`es-CL.json`, `es-AR.json`, …) so wording can follow the country,
- * not just the language.
- *
- * Adding one: append it here and to {@link LOCALE_NAMES}, then give every
- * `locales/` folder its file. The type-check fails on a missing loader entry,
- * and `i18n/locales.test.ts` on a missing file or key.
- */
+/** The app's locales, the same as the web's; a new one needs its file in every `locales/` folder. */
 export const SUPPORTED_LANGUAGES = ["es-CL", "es-AR", "en-US", "en-CA", "fr-CA", "pt-BR"] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
@@ -16,10 +7,7 @@ export const DEFAULT_LANGUAGE: SupportedLanguage = "es-CL";
 /** The language half of a locale tag: `es` for `es-CL` and `es-AR` alike. */
 export type BaseLanguage = SupportedLanguage extends `${infer L}-${string}` ? L : never;
 
-/**
- * Where a language lands when nothing says which variant to use: a bare `es`,
- * or a region we don't ship yet such as `es-MX`.
- */
+/** Where a language lands when its region isn't one of ours: `es`, `es-MX`. */
 export const DEFAULT_LOCALE_BY_LANGUAGE: Record<BaseLanguage, SupportedLanguage> = {
   es: "es-CL",
   en: "en-US",
@@ -43,5 +31,11 @@ export const LANGUAGES_AVAILABLE = SUPPORTED_LANGUAGES.map((code) => ({
 }));
 
 export const LANGUAGE_STORAGE_KEY = "app_language";
-export const CURRENCY_STORAGE_KEY = "app_currency";
-export const PUSH_NOTIFICATIONS_STORAGE_KEY = "app_push_notifications";
+
+/** The countries EKORU serves (ISO 3166-1 alpha-2), the same as the web's. */
+export const SUPPORTED_COUNTRIES: readonly string[] = ["CL", "CA", "AR", "US"];
+
+export const DEFAULT_COUNTRY = "CL";
+
+/** How many items a list page can hold; the first is the default. */
+export const PAGE_SIZES = [12, 24, 48] as const;

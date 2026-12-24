@@ -1,0 +1,25 @@
+{
+  "title": "Avis",
+  "count_one": "{{count}} avis",
+  "count_other": "{{count}} avis",
+  "none": "Pas encore d'avis",
+  "stars_one": "{{count}} étoile",
+  "stars_other": "{{count}} étoiles",
+  "verified": "Achat vérifié",
+  "more": "Voir tous les avis",
+  "delete": "Supprimer mon avis",
+  "deleteConfirm": "Supprimer votre avis?",
+  "deleteHint": "Vous pourrez en écrire une autre quand vous voudrez.",
+  "deleted": "Vous avez supprimé votre avis",
+  "write": "Écrire un avis",
+  "writeFor": "Évaluer {{name}}",
+  "form": {
+    "title": "Comment ça s'est passé?",
+    "comment": "Commentaire (facultatif)",
+    "placeholder": "Que devrait savoir la prochaine personne?",
+    "send": "Publier l'avis",
+    "sent": "Merci pour votre avis",
+    "mine": "Vous avez déjà publié votre avis. Pour le changer, supprimez-le et écrivez-en un autre."
+  },
+  "error": "Nous n'avons pas pu enregistrer votre avis"
+}

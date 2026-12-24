@@ -1,20 +1,12 @@
-import type { ProductCondition, SellerType } from "@/types/enums";
-import type { Seller } from "@/types/user";
+import type { ProductCondition } from "@/types/enums";
+import type { NamedSlug } from "@/types/general";
+import type { SellerLike } from "@/types/user";
 
-export type { ProductCondition, SellerType, Seller };
-
-/** GraphQL `Language` enum value. */
-export type { ApiLanguage as Language } from "@/i18n/locale";
-
-// ─── Environmental impact ─────────────────────────────────────────────
-// Mirrors the marketplace `EnvironmentalImpactFields` GraphQL fragment.
 export interface MaterialBreakdown {
   materialType: string;
   materialTypeLabel?: string;
   quantity?: number;
   unit?: string;
-  co2SavingsKG?: number;
-  waterSavingsLT?: number;
 }
 
 export interface EnvironmentalImpact {
@@ -23,108 +15,32 @@ export interface EnvironmentalImpact {
   materialBreakdown: MaterialBreakdown[];
 }
 
-// ─── Product (marketplace card / grid / detail projection) ────────────
-// GraphQL `ID` serializes as a string, so `id` is a string here.
+/** What a product's card shows. */
 export interface Product {
   id: string;
   name: string;
-  description?: string;
   price: number;
-  brand?: string;
-  color?: string;
   condition: ProductCondition;
   images?: string[];
-  isActive?: boolean;
   isExchangeable?: boolean;
   isLiked?: boolean;
-  viewCount?: number;
-  sellerId?: string;
   environmentalImpact?: EnvironmentalImpact;
-  seller?: Seller;
-}
-
-/** Alias mirroring the web app's naming. */
-export type MarketplaceProduct = Product;
-
-// ─── Department / category tree (getDepartments / by-slug queries) ────
-export interface Translation {
-  id: number;
-  name: string;
-  slug: string;
+  seller?: SellerLike;
 }
 
 export interface ProductCategory {
-  id: number;
-  translation: Translation;
+  translation: NamedSlug;
 }
 
-export interface DepartmentCategory {
-  id: number;
-  translation: Translation;
+export interface DepartmentCategory extends ProductCategory {
   productCategory: ProductCategory[];
 }
 
-export interface Department {
-  id: number;
-  translation: Translation;
-  departmentCategory: DepartmentCategory[];
+export interface Department extends ProductCategory {
+  departmentCategory: ProductCategory[];
 }
 
-// ─── Catalog projection (getMarketplaceCatalog) ───────────────────────
-export interface CatalogProductCategory {
-  id: number;
-  name: string;
-  slug: string;
+/** The whole tree, as `getMarketplaceCatalog` returns it. */
+export interface CatalogDepartment extends NamedSlug {
+  categories: (NamedSlug & { productCategories: NamedSlug[] })[];
 }
-
-export interface CatalogDepartmentCategory {
-  id: number;
-  name: string;
-  slug: string;
-  productCategories: CatalogProductCategory[];
-}
-
-export interface CatalogDepartment {
-  id: number;
-  name: string;
-  slug: string;
-  categories: CatalogDepartmentCategory[];
-}
-
-// ─── Pagination ───────────────────────────────────────────────────────
-export interface PageInfo {
-  totalCount: number;
-  totalPages: number;
-  currentPage: number;
-  pageSize: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-}
-
-// ─── Filters & sort ───────────────────────────────────────────────────
-export interface SortInput {
-  field: string;
-  order: "asc" | "desc";
-}
-
-export type ProductSortValue = "newest" | "oldest" | "priceAsc" | "priceDesc";
-
-export interface ProductFilters {
-  search: string;
-  minPrice: string;
-  maxPrice: string;
-  condition: ProductCondition | "";
-  isExchangeable: boolean;
-}
-
-export const DEFAULT_PAGE_SIZE = 10;
-
-export const PAGE_SIZE_OPTIONS = [10, 20, 50];
-
-export const EMPTY_FILTERS: ProductFilters = {
-  search: "",
-  minPrice: "",
-  maxPrice: "",
-  condition: "",
-  isExchangeable: false,
-};

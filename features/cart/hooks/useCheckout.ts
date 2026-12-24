@@ -1,226 +1,165 @@
 import { CREATE_ORDER, CREATE_PAYMENT } from "@/graphql/checkout/mutations";
 import useAppRouter from "@/hooks/useAppRouter";
+import useStepBack from "@/hooks/useStepBack";
+import { errorMessage } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { showError } from "@/lib/toast";
 import { useCartGroups } from "@/store/useCartStore";
 import type {
   CreateOrderInput,
-  CreateOrderResponse,
   CreatePaymentInput,
-  CreatePaymentResponse,
+  PaymentHandoff,
   PaymentProviderId,
   ShippingAddressInput,
   ShippingMethod,
 } from "@/types/checkout";
+import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { useMutation } from "@apollo/client/react";
 import { useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
-
+import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   HOME_DELIVERY_FLAT_RATE_CLP,
-  shippingMethodById,
+  isSelectable,
   PAYMENT_PROVIDERS,
+  SHIPPING_METHODS,
 } from "../constants/shippingMethods";
+import { NAMESPACE } from "../i18n";
 import { openPaymentHandoff, paymentReturnUrl } from "../utils/paymentHandoff";
 
-export type CheckoutStep = "shipping" | "payment" | "review";
+export const CHECKOUT_STEPS = ["shipping", "payment", "review"] as const;
 
-const STEP_ORDER: CheckoutStep[] = ["shipping", "payment", "review"];
+const SELECTABLE_METHODS = SHIPPING_METHODS.filter(isSelectable);
 
-/**
- * Drives the mobile checkout: collect shipping and provider, create the order,
- * create the payment, hand off to the provider, come back.
- *
- * Mirrors `ekoru-web-app/features/cart/hooks/useCheckout.ts` — same mutations,
- * same validation — but the hand-off differs. The web can build a Webpay
- * form-POST in the DOM and navigate away; a native app can only open a URL and
- * cannot observe what happens inside the browser. So the app opens the provider
- * in a system browser, and once that closes it hands the `paymentId` to the
- * confirmation screen, which asks the backend what actually happened. Nothing
- * here treats "browser closed" as "paid".
- *
- * One order is one seller, so checkout runs one cart group at a time: the
- * cart's per-seller "Pagar" passes `?g=<group id>`. A missing or stale group
- * falls back to the first one, so checkout never dead-ends.
- */
+/** The only option on offer is chosen for the buyer. */
+const onlyOption = <T extends { id: string }>(options: T[]): T["id"] | null =>
+  options.length === 1 ? options[0].id : null;
+
+export type AddressDraft = { [K in keyof ShippingAddressInput]?: ShippingAddressInput[K] | null };
+
+const REQUIRED_ADDRESS: (keyof AddressDraft)[] = [
+  "recipientName",
+  "countryId",
+  "regionId",
+  "cityId",
+  "countyId",
+  "street",
+  "phone",
+];
+
+/** Orders and pays one seller's part of the cart, named by `?g=<group id>`. */
 export default function useCheckout() {
-  const groups = useCartGroups();
-  const { g } = useLocalSearchParams<{ g?: string }>();
-  const group = useMemo(
-    () => (g ? (groups.find((x) => x.id === g) ?? groups[0]) : groups[0]) ?? null,
-    [groups, g],
-  );
-  const items = useMemo(() => group?.items ?? [], [group]);
+  const { t } = useTranslation(NAMESPACE);
   const { replace } = useAppRouter();
+  const { g: groupId } = useLocalSearchParams<{ g?: string }>();
+  const groups = useCartGroups();
+  // A missing or old id falls back to the first seller, so checkout never dead-ends.
+  const group = groups.find(({ id }) => id === groupId) ?? groups[0] ?? null;
 
-  const [step, setStep] = useState<CheckoutStep>("shipping");
-  const [shippingMethod, setShippingMethod] = useState<ShippingMethod | null>(null);
-  const [address, setAddress] = useState<Partial<ShippingAddressInput>>({});
-  // With a single provider on offer (Mercado Pago today) it is chosen for the buyer.
-  const [provider, setProvider] = useState<PaymentProviderId | null>(
-    PAYMENT_PROVIDERS.length === 1 ? PAYMENT_PROVIDERS[0].id : null,
-  );
-  const [loading, setLoading] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [methodId, setMethodId] = useState<ShippingMethod | null>(() => onlyOption(SELECTABLE_METHODS));
+  const [address, setAddress] = useState<AddressDraft>({});
+  const [provider, setProvider] = useState<PaymentProviderId | null>(() => onlyOption(PAYMENT_PROVIDERS));
+  const [isPaying, setIsPaying] = useState(false);
+  const placed = useRef<{ input: string; id: number } | null>(null);
 
-  const [createOrder] = useMutation<{ createOrder: CreateOrderResponse }, { input: CreateOrderInput }>(
+  const [createOrder] = useMutation<{ createOrder: { id: number } }, { input: CreateOrderInput }>(
     CREATE_ORDER,
   );
-  const [createPayment] = useMutation<
-    { createPayment: CreatePaymentResponse },
-    { input: CreatePaymentInput }
-  >(CREATE_PAYMENT);
+  const [createPayment] = useMutation<{ createPayment: PaymentHandoff }, { input: CreatePaymentInput }>(
+    CREATE_PAYMENT,
+  );
 
-  const shippingCost = useMemo(() => {
-    if (!shippingMethod) return 0;
-    const meta = shippingMethodById(shippingMethod);
-    if (!meta.payable || !meta.requiresAddress) return 0;
-    // CARRIER has no live quote yet (EK-9), so it is blocked in `isShippingValid`
-    // rather than silently charged the home-delivery rate.
-    return meta.isQuoted ? 0 : HOME_DELIVERY_FLAT_RATE_CLP;
-  }, [shippingMethod]);
+  const step = CHECKOUT_STEPS[stepIndex];
+  const method = SELECTABLE_METHODS.find(({ id }) => id === methodId);
+  const requiresAddress = method?.requiresAddress ?? false;
+  const subtotal = group?.subtotal ?? 0;
+  const shippingCost = requiresAddress ? HOME_DELIVERY_FLAT_RATE_CLP : 0;
 
-  const cartSubtotal = group?.subtotal ?? 0;
-  const total = cartSubtotal + shippingCost;
+  const shippingError = (): string | null => {
+    if (!method) return t("checkout.errors.missingShipping");
+    const isComplete = REQUIRED_ADDRESS.every((key) => address[key]);
+    return requiresAddress && !isComplete ? t("checkout.errors.missingAddress") : null;
+  };
+  const paymentError = (): string | null => (provider ? null : t("checkout.errors.missingPayment"));
 
-  const isShippingValid = useMemo(() => {
-    if (!shippingMethod) return false;
-    const meta = shippingMethodById(shippingMethod);
-    if (!meta.payable) return false;
-    if (meta.isQuoted) return false;
-    if (!meta.requiresAddress) return true;
-    return Boolean(
-      address.recipientName &&
-      address.countryId &&
-      address.regionId &&
-      address.cityId &&
-      address.countyId &&
-      address.street &&
-      address.phone,
-    );
-  }, [shippingMethod, address]);
-
-  const isPaymentValid = Boolean(provider);
-
-  const updateAddressField = <K extends keyof ShippingAddressInput>(
-    key: K,
-    value: ShippingAddressInput[K] | undefined,
-  ) => setAddress((prev) => ({ ...prev, [key]: value }));
-
-  const stepError = (): string | null => {
-    if (step === "shipping") {
-      if (!shippingMethod) return "Elige un método de entrega";
-      const meta = shippingMethodById(shippingMethod);
-      if (!meta.payable) return "El punto intermedio se coordina por mensaje, no se paga aquí";
-      if (meta.isQuoted) return "El envío por courier aún no está disponible";
-      if (!isShippingValid) return "Completa los datos de entrega";
-    }
-    if (step === "payment" && !isPaymentValid) return "Elige un medio de pago";
-    return null;
+  const next = () => {
+    const error = step === "shipping" ? shippingError() : step === "payment" ? paymentError() : null;
+    if (error) showError({ title: error });
+    else setStepIndex((index) => Math.min(index + 1, CHECKOUT_STEPS.length - 1));
   };
 
-  const goNext = () => {
-    const error = stepError();
-    if (error) {
-      showError({ title: "Falta información", message: error });
-      return;
-    }
-    const idx = STEP_ORDER.indexOf(step);
-    setStep(STEP_ORDER[Math.min(idx + 1, STEP_ORDER.length - 1)]);
+  const back = () => {
+    if (!isPaying) setStepIndex((index) => Math.max(index - 1, 0));
   };
+  useStepBack(stepIndex > 0, back);
 
-  const goBack = () => {
-    const idx = STEP_ORDER.indexOf(step);
-    if (idx > 0) setStep(STEP_ORDER[idx - 1]);
+  /** The order to pay: another try reuses it, as each one made notifies the seller. */
+  const placeOrder = async (input: CreateOrderInput): Promise<number> => {
+    const asked = JSON.stringify(input);
+    if (placed.current?.input === asked) return placed.current.id;
+    const { data } = await createOrder({ variables: { input } });
+    if (!data?.createOrder) throw new Error("The order came back empty");
+    const id = Number(data.createOrder.id);
+    placed.current = { input: asked, id };
+    return id;
   };
 
   const pay = async () => {
-    if (!group || items.length === 0) return;
-    const error = !shippingMethod
-      ? "Elige un método de entrega"
-      : !isShippingValid
-        ? "Completa los datos de entrega"
-        : !provider
-          ? "Elige un medio de pago"
-          : null;
-    if (error || !shippingMethod || !provider) {
-      showError({ title: "Falta información", message: error ?? "Revisa los datos" });
-      return;
-    }
+    const error = shippingError() ?? paymentError();
+    if (error) showError({ title: error });
+    if (error || !group || !methodId || !provider) return;
 
-    const meta = shippingMethodById(shippingMethod);
-    setLoading(true);
+    setIsPaying(true);
     try {
-      const orderRes = await createOrder({
-        variables: {
-          input: {
-            // A group is single-source, so each line takes the id field its
-            // catalogue's subgraph expects.
-            items: items.map((i) =>
-              i.source === "store"
-                ? { storeProductId: i.productId, quantity: i.quantity }
-                : { productId: i.productId, quantity: i.quantity },
-            ),
-            shippingMethod,
-            shippingAddress: meta.requiresAddress ? (address as ShippingAddressInput) : undefined,
-            currency: "CLP",
-          },
-        },
+      const orderId = await placeOrder({
+        items: group.items.map(({ productId, quantity }) => ({ storeProductId: productId, quantity })),
+        shippingMethod: methodId,
+        shippingAddress: requiresAddress ? (address as ShippingAddressInput) : undefined,
+        currency: "CLP",
       });
-      const order = orderRes.data?.createOrder;
-      if (!order) throw new Error("createOrder no devolvió datos");
 
-      const paymentRes = await createPayment({
-        variables: {
-          input: { orderId: Number(order.id), provider, returnUrl: paymentReturnUrl(provider) },
-        },
+      const { data: paymentData } = await createPayment({
+        variables: { input: { orderId, provider, returnUrl: paymentReturnUrl(provider) } },
       });
-      const payment = paymentRes.data?.createPayment;
-      if (!payment) throw new Error("createPayment no devolvió datos");
+      const payment = paymentData?.createPayment;
+      if (!payment) throw new Error("The payment came back empty");
 
       await openPaymentHandoff(payment.redirect);
 
-      // Whatever the buyer did in there, the confirmation screen is what decides:
-      // it polls the payment until the backend reports a final state, and only
-      // then drops this seller's lines from the cart.
-      replace({
-        pathname: "/(cart)/confirmation",
-        params: { paymentId: payment.paymentId, orderId: String(order.id), group: group.id },
-      });
+      // A closed browser never means "paid": the confirmation screen asks the backend.
+      const params = { paymentId: payment.paymentId, orderId: String(orderId), group: group.id };
+      replace({ pathname: "/(cart)/confirmation", params }, () => setIsPaying(false));
     } catch (err) {
       logger.error("[Checkout] payment failed:", err);
+      // Refused, e.g. because the order expired: the next try makes another.
+      if (CombinedGraphQLErrors.is(err)) placed.current = null;
       showError({
-        title: "No pudimos procesar el pago",
-        message: err instanceof Error ? err.message : "Inténtalo nuevamente en unos minutos",
+        title: t("confirmation.title.FAILED"),
+        message: errorMessage(err, t("checkout.errors.createPaymentFailed")),
       });
-    } finally {
-      setLoading(false);
+      setIsPaying(false);
     }
   };
 
   return {
-    step,
-    setStep,
-    goNext,
-    goBack,
-
     group,
-    items,
-    subtotal: cartSubtotal,
-    shippingCost,
-    total,
-    currency: "CLP",
-
-    shippingMethod,
-    setShippingMethod,
+    step,
+    stepIndex,
+    isLastStep: stepIndex === CHECKOUT_STEPS.length - 1,
+    next,
+    back,
+    methodId,
+    setMethodId,
+    requiresAddress,
     address,
-    updateAddressField,
-
+    updateAddress: (patch: AddressDraft) => setAddress((prev) => ({ ...prev, ...patch })),
     provider,
     setProvider,
-
-    isShippingValid,
-    isPaymentValid,
-    loading,
+    subtotal,
+    shippingCost,
+    total: subtotal + shippingCost,
+    isPaying,
     pay,
   };
 }

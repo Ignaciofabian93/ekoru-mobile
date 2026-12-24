@@ -1,32 +1,28 @@
 # Data Flow Diagram
 
-This document describes how data moves through the EKORU mobile app — from app startup through authentication, biometric verification, store hydration, and API communication.
+This document describes how data moves through the EKORU mobile app — from app startup through authentication, the app lock and the notifications, to the cart, the location and API communication.
 
 ---
 
 ## Application Startup
 
 ```
-App Launch (_layout.tsx)
+App Launch (app/_layout.tsx)
   │
-  ├─ ApolloProvider wraps entire tree
-  │    └─ Apollo Client (lib/apollo.ts)
-  │         └─ HttpLink → GRAPHQL_URL (environment-dependent)
+  ├─ lib/locale.ts picks the language before the first render
+  │    └─ the one saved on the phone (MMKV), else the phone's own
   │
-  ├─ ThemeProvider
-  ├─ DrawerContextProvider
-  ├─ useFonts() — Cabin 400/500/600/700
+  ├─ The splash screen stays up until both are ready
+  │    ├─ useFonts() — Cabin 400/500/600/700
+  │    └─ useAuthStore.hydrate() ← Expo Secure Store: tokens, seller, app lock
+  │         └─ state.isHydrated = true
   │
-  ├─ useAuthStore.hydrate()
-  │    └─ Reads from Expo Secure Store
-  │         ├─ token  → state.token
-  │         └─ seller → state.seller
-  │              └─ state.isHydrated = true
+  ├─ useExploreLocationStore.hydrate() ← Expo Secure Store: where they explore from, and how far
   │
-  └─ useLocationStore.hydrate()
-       └─ Reads from Expo Secure Store
-            └─ confirmed location → state.confirmed
-                 └─ state.isHydrated = true
+  └─ ApolloProvider → DrawerProvider
+       ├─ Stack, Drawer and Toast
+       ├─ AppLockScreen while the app is locked; otherwise TermsGate
+       └─ NavigationTracker — remembers the previous screen, for the source of an item view
 ```
 
 ---
@@ -34,76 +30,77 @@ App Launch (_layout.tsx)
 ## Authentication Flow
 
 ```
-User Action: Login
+User Action: Sign in
   │
-  ├─ features/auth/screens/login.tsx
-  │    └─ calls useAuthStore.login(email, password)
-  │
-  └─ useAuthStore.login()
+  └─ LoginScreen → useLogin()
        │
-       ├─ [TODO] Apollo mutation: LOGIN (graphql/auth/login.ts)
-       │    └─ POST → gateway.ekoru.cl/graphql
-       │         └─ returns { token, seller }
+       ├─ REST POST /session/auth (api/auth/login.ts)
+       │    ├─ tokens
+       │    └─ two-step verification on → a challenge
+       │         ├─ trusted phone → fingerprint or face → POST /session/auth/verify → tokens
+       │         └─ e-mailed code → POST /session/auth/verify → tokens
        │
-       └─ setSession(token, seller)
-            ├─ Expo Secure Store.set("auth_token", token)
-            ├─ Expo Secure Store.set("auth_seller", JSON.stringify(seller))
-            ├─ state.token = token
-            └─ state.seller = seller
-                 └─ app navigates to authenticated (tabs)
+       ├─ Apollo query: Me → seller
+       │
+       └─ useAuthStore.setSession(token, seller, refreshToken)
+            ├─ Expo Secure Store: auth_token, auth_refresh_token, auth_seller
+            └─ back to the screen that asked to sign in
 ```
 
 ```
 User Action: Register
   │
-  └─ features/auth/screens/register.tsx
+  └─ RegisterScreen → useRegister()
        │
-       ├─ sellerType === "PERSON"
-       │    └─ Apollo mutation: RegisterPerson (graphql/auth/register.ts)
-       │         └─ POST → gateway → returns { id, email, sellerType }
-       │
-       └─ sellerType === "STARTUP" | "COMPANY"
-            └─ Apollo mutation: RegisterBusiness (graphql/auth/register.ts)
-                 └─ POST → gateway → returns { id, email, sellerType }
+       ├─ PERSON            → Apollo mutation: RegisterPerson   → sign in
+       └─ STARTUP | COMPANY → Apollo mutation: RegisterBusiness → wait for EKORU's approval
 ```
 
 ```
-User Action: Logout
+User Action: Sign out
   │
-  └─ useAuthStore.logout()
-       ├─ Expo Secure Store.delete("auth_token")
-       ├─ Expo Secure Store.delete("auth_seller")
-       ├─ state.token = null
-       ├─ state.seller = null
-       └─ state.requiresBiometric = false
-            └─ app navigates to GuestScreen / (auth) stack
+  └─ useSignOut()
+       ├─ POST /session/logout: revokes the refresh token, without waiting for the answer
+       ├─ useAuthStore.logout()
+       │    ├─ Expo Secure Store: deletes the tokens and the seller
+       │    ├─ state.seller = null → GuestProfileScreen on the profile tab
+       │    └─ lib/apollo.ts empties the API cache, and the screens still open ask again
+       └─ Empties the cart
 ```
 
 ---
 
-## Biometric Flow
+## App Lock Flow
 
 ```
-App foreground with biometricEnabled = true
+The app opens, or comes back after a minute or more away
   │
-  └─ state.requiresBiometric = true
+  └─ lock on and somebody signed in → state.isLocked = true
        │
-       └─ _layout.tsx renders <BiometricGateScreen />
+       └─ app/_layout.tsx renders <AppLockScreen />
             │
             ├─ useBiometricAuth.authenticate()
-            │    └─ expo-local-authentication
-            │         ├─ Device prompts Face ID / Fingerprint
-            │         │
-            │         ├─ SUCCESS
-            │         │    └─ useAuthStore.unlockWithBiometric()
-            │         │         └─ state.requiresBiometric = false
-            │         │              └─ BiometricGate unmounts
-            │         │
-            │         └─ FAILURE / "Use password"
-            │              └─ useAuthStore.logout()
-            │                   └─ redirect to (auth) stack
+            │    └─ expo-local-authentication: fingerprint, face or the phone's passcode
+            │         ├─ SUCCESS → useAuthStore.unlock() → the app, where it was
+            │         └─ FAILURE → "Unlock" asks again
             │
-            └─ User sees app only after successful verification
+            └─ "Sign in with my password" → useSignOut() → (auth) stack
+```
+
+---
+
+## Notifications Flow
+
+There is no push: the app asks, like the web.
+
+```
+NotificationBell, in the header of the tabs
+  │
+  ├─ useUnreadNotifications() → Apollo query: UnreadNotificationCount
+  │    └─ every 30 s, only from the tab in front
+  │
+  └─ Tap → NotificationsScreen → useNotifications() → Apollo query: MyNotifications
+       └─ Tap on one → MarkNotificationRead → notificationRoute(type, relatedId) → its screen
 ```
 
 ---
@@ -113,55 +110,52 @@ App foreground with biometricEnabled = true
 ```
 ProfileScreen renders
   │
-  ├─ useSeller() → reads state.seller from useAuthStore
-  │    └─ Displays: name, email, sellerType, points, address, subscription
+  ├─ useSeller() → state.seller, as it was at sign-in or at the last edit
+  │    └─ Displays: photo, name, e-mail, points, level, address
   │
-  └─ (future) Apollo query: Me → refreshes seller from API
-       └─ setSession(token, freshSeller)
+  └─ useMyPlan() → Apollo query: MySubscription, asked again on every visit
 ```
 
 ```
 EditProfileScreen: Save
   │
-  ├─ sellerType === "PERSON"
-  │    └─ Apollo mutation: UPDATE_PERSON_PROFILE
-  │         └─ POST → gateway → returns updated profile
+  ├─ Apollo mutation: UpdateSeller — contact details and address
+  ├─ Apollo mutation: UpdatePersonProfile or UpdateBusinessProfile, by account type
   │
-  └─ sellerType !== "PERSON"
-       └─ Apollo mutation: UPDATE_BUSINESS_PROFILE
-            └─ POST → gateway → returns updated profile
+  └─ useAuthStore.refreshSeller() → in memory and in Expo Secure Store
 ```
 
 ```
 ChangePasswordScreen: Submit
   │
-  └─ Apollo mutation: UPDATE_PASSWORD
-       └─ POST → gateway → success / error toast
+  └─ Apollo mutation: UpdatePassword — closes every session
+       └─ signs in again with the new password
+            ├─ works → setSession() → back
+            └─ fails, or needs a code → useSignOut() → (auth) stack
 ```
 
 ---
 
-## Settings & Preferences Flow
+## Settings Flow
+
+Every change saves itself; there is no "Save" button.
 
 ```
 SettingsScreen
   │
-  └─ useSettings() hook (features/profile/hooks/useSettings.tsx)
-       │
-       ├─ Local state: language, currency, notifications, 2FA
-       │
-       ├─ "Save" action
-       │    └─ Apollo mutation: UPDATE_SELLER_PREFERENCES
-       │         └─ POST → gateway → updates preferences
-       │              ├─ showSuccess() toast
-       │              └─ if twoFactorAuth changed:
-       │                   └─ useAuthStore.setBiometricEnabled(value)
-       │                        └─ state.biometricEnabled = value
-       │                             └─ state.requiresBiometric = value
-       │
-       └─ Language change (LanguagesSection.tsx)
-            ├─ i18n.changeLanguage(code) → immediate UI re-render
-            └─ UPDATE_SELLER_PREFERENCES → persisted to API
+  ├─ Notifications and privacy → usePreferenceSwitch()
+  │    └─ e-mails, social links, address → UpdateSellerPreferences
+  │
+  ├─ Security
+  │    ├─ two-step verification → useTwoFactorAuth() → UpdateSellerPreferences
+  │    │    └─ fingerprint or face instead of the code → REST /session/devices
+  │    └─ app lock → useAppLockSetting() → Expo Secure Store: only on this phone
+  │
+  ├─ Language → i18n.changeLanguage(code) and MMKV: only on this phone
+  │
+  └─ Account → useAccountActions(), after a confirmation
+       ├─ pause / reactivate → DeactivateAccount / ReactivateAccount
+       └─ delete → DeleteAccount → useSignOut() → home
 ```
 
 ---
@@ -169,96 +163,152 @@ SettingsScreen
 ## Cart Flow
 
 ```
-User: Add item to cart
+User: Add a store product to the cart (signed in)
   │
-  └─ useCartStore.addItem(product, quantity)
-       └─ state.items = [...items, { product, quantity }]
+  └─ useAddToCart() → useCartStore.addItem()
+       └─ kept in MMKV ("ekoru_cart"), so it outlives closing the app
 
-User: View cart
+User: View the cart
   │
-  └─ useCartStore.itemCount() → derived: items.length
-  └─ useCartStore.subtotal()  → derived: sum of (price × qty)
+  └─ useCartGroups() → one group per seller, each ordered and paid on its own
 
-User: Checkout (future)
+User: Check out one group
   │
-  └─ Apollo mutation → POST → gateway
-       └─ clearCart() on success
+  └─ CheckoutScreen → useCheckout()
+       ├─ Apollo mutation: CreateOrder → CreatePayment
+       ├─ openPaymentHandoff() → the provider, in the browser, until the buyer comes back
+       │
+       └─ OrderConfirmationScreen → usePaymentResult()
+            └─ Apollo query: GetPaymentStatus, every 3 s for 90 s, and again when the app comes back
+                 └─ COMPLETED → useCartStore.clearGroup()
 ```
+
+Closing the browser never means "paid": only the API's answer does. Quotes, plans and unpaid orders are paid the same way.
+
+---
+
+## Deal Flow
+
+Second-hand products don't go through the cart: the two people meet, and pay in cash or swap.
+
+```
+ProductScreen → DealBar
+  │
+  ├─ buy  → useProposeDeal() → ProposeSaleDeal
+  ├─ swap → ProposeExchangeScreen → ProposeExchangeDeal
+  │
+  └─ DealsScreen → useDeals(), asked every 15 s
+       ├─ whoever sells → AcceptDeal / DeclineDeal
+       ├─ both → ConfirmDeal: a photo of the item, or a word about the cash
+       └─ DealProblemScreen → CancelDeal / DisputeDeal
+```
+
+The menus count the ones waiting for the viewer: `usePendingDeals()`.
 
 ---
 
 ## Location Flow
 
 ```
-App start / Location detection
+NearbySection (home) → useComunaDetection()
   │
-  ├─ Device GPS / IP geolocation
-  │    └─ useLocationStore.setDetected(location)
-  │         └─ location modal shown in _layout.tsx
+  ├─ Location already allowed, and no comuna yet → looks it up in silence, once
   │
-  ├─ User confirms location
-  │    └─ useLocationStore.confirm()
-  │         ├─ Expo Secure Store.set("confirmed_location", JSON.stringify(location))
-  │         └─ state.confirmed = state.detected
-  │
-  └─ User selects different location
-       └─ useLocationStore.override(location)
-            └─ Expo Secure Store.set("confirmed_location", ...)
+  └─ "Use my location" → asks for permission, or opens the phone's settings once it can't ask
+       │
+       ├─ the phone's position, recent or new → coordinates
+       ├─ the phone's geocoder → name of the comuna, and country
+       │
+       └─ useExploreLocationStore.setLocation()
+            ├─ Expo Secure Store: explore_location (and explore_radius)
+            ├─ Apollo query: GetCountiesNear → listings and businesses of the comunas around
+            └─ X-Ekoru-Country header
 ```
+
+The seller's own address is another matter: it is part of their profile, and what search uses to place their listings.
 
 ---
 
 ## API Gateway Connection
 
 ```
-Apollo Client (lib/apollo.ts)
+config/endpoints.ts, by EXPO_PUBLIC_ENVIRONMENT
   │
-  ├─ Environment: development
-  │    └─ http://192.168.0.5:4000/graphql  (local network)
-  │
-  ├─ Environment: qa
-  │    └─ https://qa.gateway.ekoru.cl/graphql
-  │
-  └─ Environment: production
-       └─ https://gateway.ekoru.cl/graphql
+  ├─ development, staging → https://staging-api.ekoru.cl
+  └─ production           → https://api.ekoru.cl
+       ├─ /graphql  — Apollo Client (lib/apollo.ts)
+       ├─ /session  — REST for the session (api/auth)
+       └─ /api      — photo uploads (api/images.ts)
 
-All requests:
+All GraphQL requests:
   └─ InMemoryCache caches query results
-       └─ Subsequent reads served from cache until invalidated
+       └─ Subsequent reads served from cache until invalidated, or until the account changes
 ```
+
+### Request headers
+
+`lib/clientContext.ts` adds these to every REST and GraphQL request, for guests and sellers alike, so the gateway's logs and metrics can tell builds, phones, languages and sessions apart.
+
+| Header                 | Example                                     |
+| ---------------------- | ------------------------------------------- |
+| `Accept-Language`      | `es-CL,es;q=0.9,en-US;q=0.8`                |
+| `X-Request-Id`         | UUID, new for every request                 |
+| `X-Ekoru-Client`       | `ekoru-mobile`                              |
+| `X-Ekoru-App-Version`  | `1.0.0`                                     |
+| `X-Ekoru-App-Build`    | `42`                                        |
+| `X-Ekoru-Environment`  | `production`                                |
+| `X-Ekoru-Platform`     | `android`                                   |
+| `X-Ekoru-OS-Version`   | `14`                                        |
+| `X-Ekoru-Device-Model` | `Google Pixel 8`                            |
+| `X-Ekoru-Timezone`     | `America/Santiago`                          |
+| `X-Ekoru-Country`      | `CL`, once they share where they explore from |
+| `X-Ekoru-Auth`         | `guest` or `authenticated`                  |
+| `X-Ekoru-Install-Id`   | UUID, kept until the app is uninstalled     |
+| `X-Ekoru-Session-Id`   | UUID, per launch or after 30 minutes away   |
+
+The client supplies all of it, so the gateway may log and count it but never authorize on it. Left out on purpose:
+
+- **Coordinates and comuna.** The country is enough for metrics, and headers end up in access logs.
+- **Seller id and email.** The gateway reads who is signed in from the token, which can't be forged.
+- **The phone's name** ("Ana's iPhone"), which is personal.
+- **User-Agent** stays the platform's own, because the login-alert email shows and parses it.
+
+The counts of items viewed and results opened (`features/tracking/track.ts`) go without the install and session ids, so they identify nobody.
 
 ---
 
 ## Full Data Flow Summary
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│  Device / User                                                  │
-│                                                                 │
-│  ┌──────────────┐    ┌─────────────────────────────────────┐   │
-│  │  Expo Secure │    │  Zustand Stores                     │   │
-│  │  Store       │    │  ┌─────────────┐ ┌───────────────┐  │   │
-│  │  - token     │◄──►│  │ useAuthStore│ │useLocationStore│  │   │
-│  │  - seller    │    │  │ useCartStore│ └───────────────┘  │   │
-│  │  - location  │    │  └──────┬──────┘                   │   │
-│  └──────────────┘    │         │                           │   │
-│                      └─────────┼───────────────────────────┘   │
-│  ┌───────────────────┐         │                               │
-│  │ expo-local-auth   │         │ React Screens / Hooks         │
-│  │ (biometrics)      │         │                               │
-│  └─────────┬─────────┘         │                               │
-│            │                   ▼                               │
-│            └──────► BiometricGate ──► unlockWithBiometric()   │
-│                                                                 │
-│  ┌───────────────────────────────────────────────────────────┐ │
-│  │  Apollo Client                                            │ │
-│  │  InMemoryCache ◄──── Queries & Mutations ────► HttpLink   │ │
-│  └─────────────────────────────────────────┬─────────────────┘ │
-└────────────────────────────────────────────┼────────────────────┘
-                                             │ HTTP/GraphQL
-                                             ▼
-                              ┌──────────────────────────┐
-                              │  EKORU API Gateway       │
-                              │  gateway.ekoru.cl/graphql│
-                              └──────────────────────────┘
+┌───────────────────────────────────────────────────────────────────┐
+│  Device / User                                                    │
+│                                                                   │
+│  ┌─────────────────────┐      ┌─────────────────────────────┐     │
+│  │  Expo Secure Store  │      │  Zustand stores             │     │
+│  │  tokens, seller,    │◄────►│  useAuthStore               │     │
+│  │  app lock, location │      │  useExploreLocationStore    │     │
+│  └─────────────────────┘      │                             │     │
+│  ┌─────────────────────┐      │                             │     │
+│  │  MMKV               │◄────►│  useCartStore               │     │
+│  │  cart, language     │      └──────────────┬──────────────┘     │
+│  └─────────────────────┘                     │                    │
+│                                              ▼                    │
+│  ┌─────────────────────┐      ┌─────────────────────────────┐     │
+│  │  Phone              │◄────►│  Screens and hooks          │     │
+│  │  biometrics,        │      │                             │     │
+│  │  camera, position   │      └──────┬───────────────┬──────┘     │
+│  └─────────────────────┘             │               │            │
+│                                      ▼               ▼            │
+│                          ┌────────────────┐  ┌────────────────┐   │
+│                          │  Apollo Client │  │  axios         │   │
+│                          │  InMemoryCache │  │  session,      │   │
+│                          │                │  │  photos        │   │
+│                          └───────┬────────┘  └───────┬────────┘   │
+└──────────────────────────────────┼───────────────────┼────────────┘
+                                   │ GraphQL           │ REST
+                                   ▼                   ▼
+                          ┌────────────────────────────────────┐
+                          │  EKORU API Gateway                 │
+                          │  api.ekoru.cl                      │
+                          └────────────────────────────────────┘
 ```

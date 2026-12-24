@@ -1,5 +1,1 @@
-import StoreCategoryScreen from "@/features/stores/screens/StoreCategoryScreen";
-
-export default function StoreCategory() {
-  return <StoreCategoryScreen />;
-}
+export { default } from "@/features/stores/screens/StoreCategoryScreen";

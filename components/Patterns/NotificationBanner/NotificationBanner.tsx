@@ -2,19 +2,16 @@ import { Text } from "@/components/Primitives/Text/Text";
 import { colors } from "@/design/tokens";
 import { LinearGradient } from "expo-linear-gradient";
 import { Info, type LucideIcon } from "lucide-react-native";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 
-export type NotificationBannerVariant = "neutral" | "info" | "warning";
+type NotificationBannerVariant = "neutral" | "info" | "warning";
 
 interface NotificationBannerProps {
-  /** Already-translated copy. */
   message: string;
   variant?: NotificationBannerVariant;
-  /** Leading icon. Decorative: the message carries the meaning on its own. */
   icon?: LucideIcon;
 }
 
-// Mirrors the web app's `design/notification-banner.ts`.
 const TONE: Record<
   NotificationBannerVariant,
   { gradient: readonly [string, string, ...string[]]; text: string }
@@ -27,11 +24,8 @@ const TONE: Record<
   warning: { gradient: [colors.accent, colors.accent], text: colors.primaryDark },
 };
 
-/**
- * A single-line app-wide notice — the beta announcement above the header.
- * Thin and non-interactive, so it never competes with the header it sits on.
- */
-export function NotificationBanner({
+/** A one-line notice for the whole app, above the header. */
+export default function NotificationBanner({
   message,
   variant = "neutral",
   icon: Icon = Info,
@@ -43,38 +37,23 @@ export function NotificationBanner({
       colors={tone.gradient}
       start={{ x: 0, y: 0.5 }}
       end={{ x: 1, y: 0.5 }}
-      style={styles.banner}
+      className="w-full px-0.5 py-1.5"
       accessibilityRole="text"
       accessibilityLiveRegion="none"
     >
-      <View style={styles.content}>
+      <View className="flex flex-row items-center justify-center gap-2 px-2">
         <Icon size={14} color={tone.text} strokeWidth={2} />
-        <Text size="xs" weight="medium" style={[styles.text, { color: tone.text }]} numberOfLines={2}>
+        <Text
+          size="xs"
+          weight="medium"
+          align="center"
+          className="shrink leading-4"
+          style={{ color: tone.text }}
+          numberOfLines={2}
+        >
           {message}
         </Text>
       </View>
     </LinearGradient>
   );
 }
-
-const styles = StyleSheet.create({
-  banner: {
-    width: "100%",
-    paddingHorizontal: 2,
-    paddingVertical: 6,
-  },
-  content: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingHorizontal: 8,
-  },
-  text: {
-    flexShrink: 1,
-    textAlign: "center",
-    lineHeight: 16,
-  },
-});
-
-export default NotificationBanner;

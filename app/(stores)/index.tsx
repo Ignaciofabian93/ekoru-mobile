@@ -1,5 +1,1 @@
-import StoresScreen from "@/features/stores/screens/StoresScreen";
-
-export default function Stores() {
-  return <StoresScreen />;
-}
+export { default } from "@/features/stores/screens/StoresScreen";

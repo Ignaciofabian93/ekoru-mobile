@@ -1,16 +1,18 @@
 import { NAMESPACE } from "@/components/Navigation/i18n";
-import { NotificationBanner } from "@/components/Patterns/NotificationBanner/NotificationBanner";
-import SearchBar from "@/components/Patterns/SearchBar/SearchBar";
-import { Pressable } from "@/components/Primitives/Pressable/Pressable";
-import { colors, spacing } from "@/design/tokens";
-import clsx from "clsx";
+import NotificationBanner from "@/components/Patterns/NotificationBanner/NotificationBanner";
+import IconButton from "@/components/Primitives/Button/IconButton";
+import { useDrawer } from "@/context/DrawerContext";
+import { colors } from "@/design/tokens";
+import { useIsAuthenticated } from "@/store/useAuthStore";
 import { useSegments } from "expo-router";
-import { ArrowLeft, FlaskConical } from "lucide-react-native";
-import React from "react";
+import { ArrowLeft, FlaskConical, Menu } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Image, StyleSheet, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import HeaderRight from "./HamburgerButton";
+import NotificationBell from "./NotificationBell";
+import SearchBar from "./SearchBar";
+
+const LOGO = require("@/assets/images/logo.png");
 
 interface AppHeaderProps {
   onBack?: () => void;
@@ -18,83 +20,55 @@ interface AppHeaderProps {
 }
 
 export default function AppHeader({ onBack, onLogoPress }: AppHeaderProps) {
-  const insets = useSafeAreaInsets();
   const { t } = useTranslation(NAMESPACE);
-  const segments = useSegments();
-  // The search screen brings its own field; a second one above it would compete.
-  const showSearch = segments[0] !== "(search)";
-
-  const EKORU_LOGO = require("@/assets/images/logo.png");
-
-  const logo = (
-    <Image source={EKORU_LOGO} className="w-44 h-9" resizeMode="contain" accessibilityIgnoresInvertColors />
-  );
+  const { openDrawer } = useDrawer();
+  const { top } = useSafeAreaInsets();
+  const isAuthenticated = useIsAuthenticated();
+  // The search screen brings its own field.
+  const isSearching = useSegments()[0] === "(search)";
 
   return (
-    // The inset is padded here; StatusBarBackdrop paints it dark from the root.
-    <View style={[styles.header, { paddingTop: insets.top }]}>
+    <View className="z-1 bg-surface shadow-lg" style={{ paddingTop: top }}>
       <NotificationBanner message={t("banner.beta")} icon={FlaskConical} variant="info" />
 
-      <View className={clsx("w-full px-4", "flex items-center justify-between", "py-3 gap-3")}>
-        <View className="flex-row items-center justify-center w-full relative mb-2">
-          {onBack && (
-            <View className="absolute -top-1 -left-2">
-              <Pressable
-                onPress={onBack}
-                hitSlop={4}
-                accessibilityRole="button"
-                accessibilityLabel={t("a11y.back")}
-                className="w-11 h-11 items-center justify-center"
-              >
-                <ArrowLeft size={24} strokeWidth={2.4} color={colors.foreground} />
-              </Pressable>
-            </View>
-          )}
-          {onLogoPress ? (
-            <Pressable onPress={onLogoPress} accessibilityRole="link" accessibilityLabel={t("a11y.homeLink")}>
-              {logo}
-            </Pressable>
+      <View className="flex flex-col gap-1 px-4 pt-1 pb-3">
+        <View className="-mx-3 flex flex-row items-center justify-between">
+          {onBack ? (
+            <IconButton
+              icon={ArrowLeft}
+              label={t("a11y.back")}
+              onPress={onBack}
+              size="lg"
+              iconColor={colors.foreground}
+            />
+          ) : isAuthenticated ? (
+            <NotificationBell />
           ) : (
-            logo
+            <View className="size-12" />
           )}
-          <HeaderRight />
+          <Pressable
+            onPress={onLogoPress}
+            disabled={!onLogoPress}
+            accessibilityRole={onLogoPress ? "link" : "image"}
+            accessibilityLabel={onLogoPress ? t("a11y.homeLink") : t("brand")}
+          >
+            <Image
+              source={LOGO}
+              className="h-8 w-38.5"
+              resizeMode="contain"
+              accessibilityIgnoresInvertColors
+            />
+          </Pressable>
+          <IconButton
+            icon={Menu}
+            label={t("a11y.openMenu")}
+            onPress={openDrawer}
+            size="lg"
+            iconColor={colors.foreground}
+          />
         </View>
-        {showSearch && <SearchBar />}
+        {isSearching ? null : <SearchBar />}
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  header: {
-    backgroundColor: colors.surface,
-    shadowColor: colors.foreground,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 4,
-    zIndex: 1,
-  },
-  nav: {
-    paddingTop: spacing[3],
-    paddingBottom: spacing[3],
-    paddingHorizontal: spacing[4],
-    gap: spacing[3],
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.borderStrong,
-  },
-  bar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  brand: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[2],
-  },
-  logo: {
-    width: 116,
-    height: 28,
-  },
-});

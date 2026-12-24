@@ -10,7 +10,12 @@ jest.mock("@/lib/logger", () => ({ logger: { error: jest.fn(), warn: jest.fn(), 
 jest.mock("@/config/environment", () => ({ ENVIRONMENT: "staging" }));
 jest.mock("expo-application", () => ({ nativeApplicationVersion: "1.4.0", nativeBuildVersion: "57" }));
 
-const IPHONE = { manufacturer: "Apple", modelName: "iPhone 15 Pro", modelId: "iPhone16,1", osVersion: "17.4" };
+const IPHONE = {
+  manufacturer: "Apple",
+  modelName: "iPhone 15 Pro",
+  modelId: "iPhone16,1",
+  osVersion: "17.4",
+};
 /** null: a build without the native module, where importing expo-device throws. */
 let mockExpoDevice: Record<string, unknown> | null = IPHONE;
 jest.mock("expo-device", () => {
@@ -18,10 +23,7 @@ jest.mock("expo-device", () => {
   return mockExpoDevice;
 });
 
-let mockLocales = [
-  { languageTag: "es-MX" },
-  { languageTag: "en-US" },
-];
+let mockLocales = [{ languageTag: "es-MX" }, { languageTag: "en-US" }];
 jest.mock("expo-localization", () => ({
   getLocales: () => mockLocales,
   getCalendars: () => [{ timeZone: "America/Santiago" }],
@@ -52,27 +54,21 @@ jest.mock("@/store/useAuthStore", () => ({
   },
 }));
 
-let mockConfirmed: { isoCode: string } | null = null;
-jest.mock("@/store/useLocationStore", () => ({
+let mockLocation: { countryCode?: string } | null = null;
+jest.mock("@/store/useExploreLocationStore", () => ({
   __esModule: true,
-  default: { getState: () => ({ confirmed: mockConfirmed }) },
+  default: { getState: () => ({ location: mockLocation }) },
 }));
 
 type Module = typeof import("./clientContext");
 
-/**
- * A fresh copy of the module (its ids and session start over), and its AppState
- * listener. `resetModules`, not `isolateModules`: react-native's `AppState` is a
- * getter read when the listener is added, after an isolated block would have
- * ended, so the spy must sit in the registry that stays current.
- */
+/** A fresh copy of the module and its AppState listener; `isolateModules` would end too soon. */
 function load() {
   jest.resetModules();
   const { AppState } = require("react-native") as typeof import("react-native");
   const listen = jest.spyOn(AppState, "addEventListener");
   const module = require("./clientContext") as Module;
-  // Its imports add their own (NativeWind's color scheme); the module adds its
-  // one on the first request, after them.
+  // NativeWind adds a listener of its own on import; the module's comes after it.
   const ownListener = listen.mock.calls.length;
   const appState = (state: "active" | "background" | "inactive") => {
     const handler = listen.mock.calls[ownListener]?.[1] as ((s: string) => void) | undefined;
@@ -84,14 +80,11 @@ function load() {
 
 beforeEach(() => {
   mockStorage.clear();
-  mockLocales = [
-    { languageTag: "es-MX" },
-    { languageTag: "en-US" },
-  ];
+  mockLocales = [{ languageTag: "es-MX" }, { languageTag: "en-US" }];
   mockLanguage = "es-CL";
   mockToken = null;
   mockAuthBroken = false;
-  mockConfirmed = null;
+  mockLocation = null;
   mockExpoDevice = IPHONE;
   jest.restoreAllMocks();
 });
@@ -113,9 +106,7 @@ describe("buildAcceptLanguage", () => {
     const locales = ["en-US", "EN-us", "not a tag;", "de-DE", "it-IT", "pt-BR", "ja-JP"].map(
       (languageTag) => ({ languageTag }),
     );
-    expect(buildAcceptLanguage("en-US", locales)).toBe(
-      "en-US,en;q=0.9,de-DE;q=0.8,it-IT;q=0.7,pt-BR;q=0.6",
-    );
+    expect(buildAcceptLanguage("en-US", locales)).toBe("en-US,en;q=0.9,de-DE;q=0.8,it-IT;q=0.7,pt-BR;q=0.6");
   });
 });
 
@@ -181,16 +172,16 @@ describe("getClientContext", () => {
     expect(getClientContext().auth).toBe("authenticated");
   });
 
-  it("takes the country from the confirmed location only", () => {
+  it("takes the country from the place they explore from", () => {
     const { getClientContext } = load();
     expect(getClientContext().country).toBeNull();
-    mockConfirmed = { isoCode: "cl" };
+    mockLocation = { countryCode: "cl" };
     expect(getClientContext().country).toBe("CL");
   });
 
   it("follows a language change in Settings", () => {
     const { getClientContext } = load();
-    mockConfirmed = { isoCode: "CA" };
+    mockLocation = { countryCode: "CA" };
     mockLanguage = "fr-CA";
     expect(getClientContext().locale).toEqual({
       language: "fr-CA",

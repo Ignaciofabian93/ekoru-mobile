@@ -1,5 +1,5 @@
 {
-  "deals": "My Deals",
+  "deals": "My deals",
   "myPurchases": "My Purchases",
   "mySales": "My Sales",
   "noDeals": "You have no deals yet",
@@ -33,5 +33,58 @@
   "cashConfirmReceived": "I confirm I received the {{amount}} top-up.",
   "cashSettled": "Cash top-up confirmed",
   "uploadPhoto": "Upload photo of the item received",
-  "changePhoto": "Change photo"
+  "changePhoto": "Change photo",
+  "subtitle": "Cash purchases and sales, in person. Confirm the handover with a photo.",
+  "awaitingOther": "You confirmed — waiting for the other party.",
+  "party": {
+    "buyer": "Buyer",
+    "seller": "Seller"
+  },
+  "loadError": "We couldn't load your deals",
+  "viewDeal": "View my deal",
+  "requestPurchase": "Request to buy",
+  "swap": "Swap",
+  "cashHint": "You pay in cash, in person, when you get the item.",
+  "sold": "This item has been sold",
+  "reserved": "Reserved for someone else",
+  "reason": "Reason",
+  "underReview": "EKORU is reviewing this deal.",
+  "pointsEarned": "You earned {{points}} eco-points with this deal.",
+  "purchase": {
+    "title": "Request to buy it?",
+    "message": "We'll let the seller know. If they accept, you meet and pay them {{price}} in cash.",
+    "confirm": "Request"
+  },
+  "proposal": {
+    "sent": "Request sent",
+    "sentMessage": "We'll let you know when they answer.",
+    "failed": "We couldn't send your request"
+  },
+  "swapForm": {
+    "title": "Propose a swap",
+    "notFound": "This item is no longer available",
+    "receive": "You get",
+    "interests": "They're interested in: {{list}}",
+    "offer": "You offer",
+    "noProducts": "You have no active listings to offer",
+    "publish": "Publish a product",
+    "noCash": "The prices are close: nobody adds cash.",
+    "message": "Message (optional)",
+    "messagePlaceholder": "Tell them more about what you offer…",
+    "points": "Once it's completed, each of you earns at least {{points}} eco-points.",
+    "send": "Send proposal"
+  },
+  "problem": {
+    "open": "I have a problem",
+    "deal": "Deal no. {{id}}",
+    "title": "Tell us what happened",
+    "placeholder": "E.g. the item isn't as shown",
+    "cancel": "Cancel the deal",
+    "cancelHint": "The products are free again and the other person will see your reason.",
+    "dispute": "Ask EKORU for help",
+    "disputeHint": "We'll look into what happened. Meanwhile, the deal is on hold.",
+    "send": "Send",
+    "cancelDone": "You cancelled the deal",
+    "disputeDone": "We'll look into your case"
+  }
 }

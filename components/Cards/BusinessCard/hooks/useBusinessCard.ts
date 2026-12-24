@@ -1,48 +1,39 @@
-import { useBusinessProfile } from "@/hooks/useProfileData";
-import type { Seller } from "@/types/user";
-import { formatInitials } from "@/utils/impact";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import useProfileData from "@/hooks/useProfileData";
+import type { PublicSeller } from "@/types/user";
+import { cleanText, formatInitials } from "@/utils/formatters";
 import { NAMESPACE } from "../i18n";
 
 export type BusinessCardType = "store" | "provider";
 
-interface UseBusinessCardArgs {
+export interface UseBusinessCardArgs {
   cardType: BusinessCardType;
-  business: Seller;
+  business: PublicSeller;
+  /** How many items it has published, products and services together. */
   count?: number;
 }
 
-export default function useBusinessCard({ cardType, business, count }: UseBusinessCardArgs) {
+export default function useBusinessCard({ cardType, business: seller, count }: UseBusinessCardArgs) {
   const { t } = useTranslation(NAMESPACE);
-  const [coverFailed, setCoverFailed] = useState(false);
-  const [logoFailed, setLogoFailed] = useState(false);
-  const { isVerified, county } = business;
-  const { coverImage, logo, tags, businessName, description } = useBusinessProfile(business);
-  const name = businessName?.trim() || t("meta.noBusinessName");
+  const { business, cover, image, place, tag, isVerified } = useProfileData(seller);
+  const name = cleanText(business?.businessName) ?? t("meta.noBusinessName");
 
-  const tagKey = tags?.[0] ? `businessTag.${tags[0]}` : null;
-  const tag = tagKey && t(tagKey) !== tagKey ? t(tagKey) : null;
-
-  const countKind = cardType === "store" ? "products" : "services";
-  const countLabel =
-    typeof count === "number"
-      ? t(`count.${countKind}${count === 1 ? "One" : "Other"}`, { value: String(count) })
-      : null;
+  // `t` echoes the key of a tag the app doesn't know yet.
+  const tagKey = tag && `businessTag.${tag}`;
+  const tagLabel = tagKey && t(tagKey);
 
   return {
     name,
     initials: formatInitials(name),
-    description: description?.trim() ?? "",
-    location: county?.county || null,
+    description: cleanText(business?.description) ?? "",
+    location: place,
     isVerified,
-    tag,
-    countLabel,
+    tag: tagLabel === tagKey ? null : tagLabel,
+    countLabel: count === undefined ? null : t("published", { count }),
     ctaLabel: t(`cta.${cardType}`),
     verifiedLabel: t("badges.verified"),
-    coverUri: coverFailed ? undefined : coverImage,
-    logoUri: logoFailed ? undefined : logo,
-    onCoverError: () => setCoverFailed(true),
-    onLogoError: () => setLogoFailed(true),
+    cover,
+    logo: image,
   };
 }

@@ -1,101 +1,56 @@
+import Badge from "@/components/Primitives/Badge/Badge";
+import RemoteImage from "@/components/Primitives/RemoteImage/RemoteImage";
 import { Text } from "@/components/Primitives/Text/Text";
-import { colors } from "@/design/tokens";
+import type { Tone } from "@/design/tokens";
+import { trackSearchClick } from "@/features/tracking/track";
+import useAppRouter from "@/hooks/useAppRouter";
+import type { ListingType } from "@/types/general";
 import { formatPrice } from "@/utils/formatPrice";
-import { getImageUrl } from "@/utils/getImageUrl";
-import { router } from "expo-router";
-import { ImageOff } from "lucide-react-native";
-import { useState } from "react";
+import { routes } from "@/utils/routes";
 import { useTranslation } from "react-i18next";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { NAMESPACE } from "../i18n";
 import type { SearchResultItem } from "../types";
-import { trackSearchClick } from "@/features/tracking/track";
 
-export default function SearchResultCard({
-  item,
-  searchId,
-  position,
-}: {
+const TYPE_TONE: Record<ListingType, Tone> = { PRODUCT: "sage", STORE_PRODUCT: "violet", SERVICE: "cyan" };
+
+interface SearchResultCardProps {
   item: SearchResultItem;
-  /** The search this result came from; a tap is counted against it. */
-  searchId?: number | null;
-  /** 1-based place in the results. */
+  /** The search it came from: a tap counts for it. */
+  searchId: number | null;
+  /** Its place in the results, from 1. */
   position: number;
-}) {
-  const { t } = useTranslation(NAMESPACE);
-  const [err, setErr] = useState(false);
-  const uri = getImageUrl(item.images?.[0] ?? undefined);
-  const price = item.hasOffer && item.offerPrice != null ? item.offerPrice : item.price;
+}
 
-  const onPress = () => {
-    if (searchId) {
-      trackSearchClick({ searchId, itemType: item.type, itemId: item.id, position });
-    }
-    if (item.type === "PRODUCT") {
-      router.push({ pathname: "/product/[id]", params: { id: String(item.id) } });
-    } else if (item.type === "STORE_PRODUCT") {
-      router.push({ pathname: "/store-product/[id]", params: { id: String(item.id) } });
-    } else if (item.type === "SERVICE") {
-      router.push({ pathname: "/service/[id]", params: { id: String(item.id) } });
-    }
+export default function SearchResultCard({ item, searchId, position }: SearchResultCardProps) {
+  const { t } = useTranslation(NAMESPACE);
+  const { navigate } = useAppRouter();
+  const { id, type, name, images, hasOffer, offerPrice } = item;
+  const price = (hasOffer ? offerPrice : null) ?? item.price;
+
+  const open = () => {
+    if (searchId) trackSearchClick({ searchId, itemType: type, itemId: id, position });
+    navigate(routes.listing(type, id));
   };
 
   return (
-    <Pressable style={styles.card} onPress={onPress}>
-      <View style={styles.thumb}>
-        {uri && !err ? (
-          <Image source={{ uri }} style={styles.thumbImg} onError={() => setErr(true)} resizeMode="cover" />
-        ) : (
-          <ImageOff size={20} color={colors.foregroundTertiary} strokeWidth={1.5} />
-        )}
-      </View>
-      <View style={{ flex: 1, gap: 3 }}>
-        <View style={styles.typeBadge}>
-          <Text size="xs" weight="semibold" style={{ color: colors.primaryDark }}>
-            {t(`type${item.type}`)}
-          </Text>
-        </View>
+    <Pressable
+      onPress={open}
+      accessibilityRole="link"
+      className="flex flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-surface p-3 active:bg-surface-active"
+    >
+      <RemoteImage path={images?.[0]} fallbackIconSize={24} className="size-18 rounded-lg" />
+      <View className="flex flex-1 flex-col gap-1">
+        <Badge label={t(`type${type}`)} tone={TYPE_TONE[type]} />
         <Text size="sm" weight="semibold" numberOfLines={2}>
-          {item.name}
+          {name}
         </Text>
-        {price != null ? (
-          <Text size="xs" weight="bold" color="primary">
+        {price === null || price === undefined ? null : (
+          <Text size="sm" weight="bold" color="primary">
             {formatPrice(price)}
           </Text>
-        ) : null}
+        )}
       </View>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-  },
-  thumb: {
-    width: 56,
-    height: 56,
-    borderRadius: 10,
-    backgroundColor: colors.background,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    overflow: "hidden",
-  },
-  thumbImg: { width: "100%", height: "100%" },
-  typeBadge: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.navbar,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-});

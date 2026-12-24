@@ -1,48 +1,44 @@
-/** GraphQL `Language` enum value. */
-export type { ApiLanguage as Language } from "@/i18n/locale";
-
-export type CommunitySubcategory = {
-  id: number;
-  subcategory: string;
-  slug: string;
-  description: string | null;
-};
-
-export type CommunityCategory = {
+export interface CommunityCategory {
   id: number;
   category: string;
   slug: string;
   description: string | null;
-  subcategories: CommunitySubcategory[];
-};
+  subcategories: { id: number; subcategory: string; slug: string; description: string | null }[];
+}
 
-export type CommunityCategoryTranslation = {
+export interface CommunityCategoryDetail {
   id: number;
-  category: string;
-  slug: string;
-  description: string | null;
-};
+  translation: { id: number; category: string; slug: string; description: string | null } | null;
+  subcategories: CommunitySubcategoryDetail[];
+}
 
-export type CommunitySubcategoryTranslation = {
+export interface CommunitySubcategoryDetail {
   id: number;
-  subCategory: string;
-  slug: string;
-  description: string | null;
-};
+  translation: { id: number; subCategory: string; slug: string; description: string | null } | null;
+}
 
-/** Shape returned by `getCommunityCategoryBySlug` — translated fields nested under `translation`. */
-export type CommunityCategoryDetail = {
+/** A workshop or a meeting run by a business. */
+export interface CommunityEvent {
   id: number;
-  translation: CommunityCategoryTranslation | null;
-  subcategories: {
-    id: number;
-    translation: CommunitySubcategoryTranslation | null;
-  }[];
-};
+  title: string;
+  content: string;
+  coverImage?: string | null;
+  startDate?: string | null;
+  /** Null when there is no limit. */
+  capacity?: number | null;
+  registrationCount: number;
+  remainingCapacity?: number | null;
+  /** Null for the ones EKORU runs. */
+  organizerId?: string | null;
+  locationType: "IN_PERSON" | "ONLINE" | "HYBRID";
+  address?: string | null;
+  countyName?: string | null;
+  cityName?: string | null;
+  onlineUrl?: string | null;
+}
 
-/** Shape returned by `getCommunitySubCategoryBySlug`. */
-export type CommunitySubcategoryDetail = {
+/** A place the signed-in person holds. */
+export interface EventRegistration {
   id: number;
-  communityCategoryId: number;
-  translation: CommunitySubcategoryTranslation | null;
-};
+  communityPostId: number;
+}

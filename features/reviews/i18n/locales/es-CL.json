@@ -1,0 +1,25 @@
+{
+  "title": "Reseñas",
+  "count_one": "{{count}} reseña",
+  "count_other": "{{count}} reseñas",
+  "none": "Sin reseñas todavía",
+  "stars_one": "{{count}} estrella",
+  "stars_other": "{{count}} estrellas",
+  "verified": "Compra verificada",
+  "more": "Ver todas las reseñas",
+  "delete": "Eliminar mi reseña",
+  "deleteConfirm": "¿Eliminar tu reseña?",
+  "deleteHint": "Puedes escribir otra cuando quieras.",
+  "deleted": "Eliminaste tu reseña",
+  "write": "Escribir reseña",
+  "writeFor": "Reseñar {{name}}",
+  "form": {
+    "title": "¿Cómo te fue?",
+    "comment": "Comentario (opcional)",
+    "placeholder": "¿Qué debería saber la próxima persona?",
+    "send": "Publicar reseña",
+    "sent": "Gracias por tu reseña",
+    "mine": "Ya publicaste tu reseña. Para cambiarla, elimínala y escribe otra."
+  },
+  "error": "No pudimos guardar tu reseña"
+}

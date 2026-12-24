@@ -3,40 +3,51 @@
     "title": "Subscription",
     "subtitle": "Choose the plan that best fits you and make a positive impact on the planet."
   },
+  "names": {
+    "FREEMIUM": "Free",
+    "STARTUP": "Start-up",
+    "BASIC": "Basic",
+    "ADVANCED": "Advanced",
+    "EXPERT": "Expert"
+  },
   "currentPlan": {
     "title": "Current Plan",
-    "status": "Active"
+    "status": "Active",
+    "until": "Active until {{date}}",
+    "oneOff": "It doesn't renew by itself."
   },
   "availablePlans": {
     "title": "Available Plans",
-    "monthly": "Monthly",
-    "yearly": "Yearly"
+    "subtitle": "You pay one term at a time. It doesn't renew by itself: when it ends, you choose whether to continue."
   },
-  "loadingPlans": "Loading plans...",
   "noPlansAvailable": "Sorry, no plans are available at this time.",
-  "selectPlan": "Select Plan",
-  "confirmModal": {
-    "title": "Confirm Subscription",
-    "upgradingTo": "Upgrading to",
-    "billedMonthly": "Billed monthly",
-    "billedYearly": "Billed yearly",
-    "subscribe": "Subscribe to {{plan}}",
-    "cancel": "Cancel",
-    "webpayNote": "You'll pay on Webpay. Back in the app, your plan turns on as soon as the payment is confirmed."
+  "unavailable": "Not available in your country yet",
+  "months_one": "{{count}} month",
+  "months_other": "{{count}} months",
+  "perMonth": "That's {{price}} a month",
+  "saving": "You save {{percent}}%",
+  "action": {
+    "start": "Choose plan",
+    "extend": "Add {{months}}",
+    "upgrade": "Upgrade to this plan"
   },
-  "downgradeConfirm": {
-    "title": "Confirm plan change",
-    "message": "Are you sure you want to switch to {{plan}}? You'll lose access to the following features:",
-    "confirmButton": "Yes, switch to {{plan}}",
-    "cancelButton": "No, keep my current plan"
+  "hint": {
+    "extend": "Added after {{date}}.",
+    "upgrade": "Starts today, and what's left of your current plan is added as days.",
+    "wait": "Available when your current plan ends."
+  },
+  "noRefunds": "You pay the whole term up front, and it isn't refunded. You can extend it or upgrade whenever you like.",
+  "terms": "Read the terms",
+  "confirm": {
+    "title": "Confirm Subscription",
+    "pay": "Pay {{price}}",
+    "paymentNote": "You'll pay on Mercado Pago. Back in the app, your plan turns on as soon as the payment is confirmed."
   },
   "feedback": {
     "activatedTitle": "Plan activated",
-    "activated": "You are now on the {{plan}} plan.",
+    "activated": "Your {{plan}} plan is active until {{date}}.",
     "pendingTitle": "Payment not confirmed",
     "pending": "We don't see the payment yet. If you completed it, your plan will turn on in a few minutes.",
-    "failedTitle": "We couldn't start the payment",
-    "downgradedTitle": "Plan updated",
-    "downgraded": "You're back on the free plan."
+    "failedTitle": "We couldn't start the payment"
   }
 }

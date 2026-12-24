@@ -1,15 +1,11 @@
-/**
- * Mirrors the users subgraph's `NotificationType`. Only the values the platform
- * actually emits today are listed; anything else arrives as a plain string and
- * falls through to the generic icon/route, so a new backend type can never
- * break this screen.
- */
+/** The types EKORU sends today; a new one is a plain string and gets the generic icon. */
 export type NotificationType =
   | "SALE_PROPOSAL"
   | "EXCHANGE_PROPOSAL"
   | "EXCHANGE_ACCEPTED"
   | "EXCHANGE_DECLINED"
   | "EXCHANGE_COMPLETED"
+  | "EXCHANGE_DISPUTED"
   | "ORDER_RECEIVED"
   | "ORDER_CONFIRMED"
   | "ORDER_SHIPPED"
@@ -31,31 +27,15 @@ export type NotificationType =
   | "MESSAGE_RECEIVED"
   | (string & {});
 
-export type NotificationPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
-
 export interface AppNotification {
   id: number;
   type: NotificationType;
-  /** Rendered server-side from the admin-editable template. */
   title: string;
   message: string;
   isRead: boolean;
-  priority: NotificationPriority;
-  /** Id of the order/deal this refers to. */
+  /** The order, deal or conversation it is about. */
   relatedId?: string | null;
+  /** The page of the web about it. */
   actionUrl?: string | null;
   createdAt: string;
-  readAt?: string | null;
-}
-
-export interface NotificationPageInfo {
-  currentPage: number;
-  totalPages: number;
-  totalCount: number;
-  hasNextPage: boolean;
-}
-
-export interface NotificationConnection {
-  nodes: AppNotification[];
-  pageInfo: NotificationPageInfo;
 }

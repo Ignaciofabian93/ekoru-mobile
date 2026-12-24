@@ -4,25 +4,9 @@ export const GET_BLOG_CATALOG = gql`
   query GetBlogCatalog($language: Language = ES) {
     getBlogCatalog(language: $language) {
       id
-      icon
       name
       description
       slug
-    }
-  }
-`;
-
-export const GET_BLOG_CATEGORY_BY_SLUG = gql`
-  query GetBlogCategoryBySlug($slug: String!, $language: Language!) {
-    getBlogCategoryBySlug(slug: $slug, language: $language) {
-      id
-      icon
-      translation {
-        id
-        name
-        slug
-        description
-      }
     }
   }
 `;
@@ -56,9 +40,6 @@ export const GET_BLOG_POSTS_BY_CATEGORY = gql`
         currentPage
         totalPages
         totalCount
-        pageSize
-        hasNextPage
-        hasPreviousPage
       }
     }
   }
@@ -77,8 +58,6 @@ export const GET_BLOG_POST_BY_SLUG = gql`
         slug
         excerpt
         content
-        metaTitle
-        metaDescription
       }
     }
   }

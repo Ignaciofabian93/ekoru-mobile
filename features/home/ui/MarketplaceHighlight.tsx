@@ -1,76 +1,41 @@
-import { CardSkeleton } from "@/components/Cards/ProductCards/ui";
-import MarketplaceCard from "@/components/Cards/ProductCards/ui/MarketplaceCard";
-import { CardRail } from "@/components/Patterns/CardRail/CardRail";
-import { SectionHeader } from "@/components/Patterns/SectionHeader/SectionHeader";
-import { Text } from "@/components/Primitives/Text/Text";
-import type { Product } from "@/features/marketplace/types";
-import { router } from "expo-router";
-import React from "react";
+import { MarketplaceRail } from "@/components/Cards/ProductCards";
+import { ScreenSection, SectionHeader } from "@/components/Layout";
+import useAppRouter from "@/hooks/useAppRouter";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
-import { useExchangeableProducts, useSaleProducts } from "../hooks/useHomeData";
+import { useHomeProducts } from "../hooks/useHomeData";
 import { NAMESPACE } from "../i18n";
 
-/** A product card's width in a rail */
-export const PRODUCT_CARD_WIDTH = 200;
-
 interface ProductRowProps {
-  /** Names the copy block under `marketplace.` for this row. */
-  translationKey: "exchange" | "forSale";
-  products: Product[];
-  loading: boolean;
+  /** Its texts under `marketplace.` */
+  copy: "exchange" | "forSale";
+  rail: ReturnType<typeof useHomeProducts>;
 }
 
-/**
- * One rail with its own heading. An empty row keeps its heading and says so,
- * rather than disappearing — the two rows are the shape of the section.
- */
-function ProductRow({ translationKey, products, loading }: ProductRowProps) {
+const ProductRow = ({ copy, rail }: ProductRowProps) => {
   const { t } = useTranslation(NAMESPACE);
+  const { navigate } = useAppRouter();
 
   return (
-    <View style={styles.section}>
+    <ScreenSection>
       <SectionHeader
-        title={t(`marketplace.${translationKey}.title`)}
-        subtitle={t(`marketplace.${translationKey}.subtitle`)}
-        action={{ label: t("marketplace.seeAll"), onPress: () => router.push("/(marketplace)") }}
+        title={t(`marketplace.${copy}.title`)}
+        subtitle={t(`marketplace.${copy}.subtitle`)}
+        action={{ label: t("marketplace.seeAll"), onPress: () => navigate("/(marketplace)") }}
       />
-      <CardRail
-        items={products}
-        loading={loading}
-        itemWidth={PRODUCT_CARD_WIDTH}
-        keyExtractor={(p) => String(p.id)}
-        renderSkeleton={() => <CardSkeleton />}
-        empty={<Text size="sm">{t(`marketplace.${translationKey}.empty`)}</Text>}
-        renderItem={(product) => (
-          <MarketplaceCard
-            product={product}
-            onPress={() => router.push({ pathname: "/product/[id]", params: { id: String(product.id) } })}
-          />
-        )}
-      />
-    </View>
+      <MarketplaceRail {...rail} empty={t(`marketplace.${copy}.empty`)} />
+    </ScreenSection>
   );
-}
+};
 
-/**
- * The marketplace on the home screen, split by what the seller will accept —
- * a row open to swaps and a sale-only row (web `MarketplaceHighlight`).
- */
+/** Two rows: products open to swaps and products only for sale. */
 export default function MarketplaceHighlight() {
-  const exchange = useExchangeableProducts();
-  const sale = useSaleProducts();
+  const exchange = useHomeProducts(true);
+  const forSale = useHomeProducts(false);
 
   return (
     <>
-      <ProductRow translationKey="exchange" products={exchange.products} loading={exchange.loading} />
-      <ProductRow translationKey="forSale" products={sale.products} loading={sale.loading} />
+      <ProductRow copy="exchange" rail={exchange} />
+      <ProductRow copy="forSale" rail={forSale} />
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  section: {
-    gap: 24,
-  },
-});

@@ -2,12 +2,7 @@ import type { ViewSource } from "./track";
 
 type Screen = { path: string; segments: readonly string[] };
 
-/**
- * The last two screens shown, kept by NavigationTracker, so an item screen can
- * tell where the user came from. The path tells screens apart (two products);
- * the segments keep the route group, which says what kind of screen it was.
- * Only in memory: opening the app on an item (a link or a push) is EXTERNAL.
- */
+/** The last two screens shown: the path tells two products apart, the segments say what kind of screen it was. */
 const history: { current: Screen | null; previous: Screen | null } = {
   current: null,
   previous: null,
@@ -19,11 +14,7 @@ export function recordScreen(screen: Screen): void {
   history.current = screen;
 }
 
-/**
- * Where the user was before `path`. The tracker may not have recorded `path`
- * yet when the item screen asks, in which case the screen before it is still
- * `current`.
- */
+/** Where the user was before `path`, which the tracker may not have recorded yet. */
 export function viewSourceFor(path: string): ViewSource {
   const before = history.current?.path === path ? history.previous : history.current;
   return sourceOf(before?.segments ?? null);

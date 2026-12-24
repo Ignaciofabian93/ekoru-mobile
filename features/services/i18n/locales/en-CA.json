@@ -1,22 +1,15 @@
 {
   "services": "Services",
   "headerSubtitle": "Find sustainable services near you.",
-  "searchServices": "Search services...",
   "browseCategories": "Browse categories",
-  "available": "available",
   "subcategories": "Subcategories",
-  "featuredServices": "Featured Services",
   "provider": "Provider",
-  "quotation": "Quotation",
   "noServices": "No services yet",
   "offerService": "Offer your eco service",
   "serviceCategorySubtitle": "Explore services in this category.",
   "serviceSubcategorySubtitle": "Services available in this subcategory.",
   "products": "Services",
-  "results": "results",
-  "rows": "Rows",
   "detail": {
-    "title": "Service",
     "notFound": "This service is no longer available.",
     "summary": {
       "from": "From",
@@ -24,17 +17,7 @@
       "onQuotation": "By quotation",
       "onQuotationHint": "The provider sends you a quote based on the job",
       "noPrice": "Price on request",
-      "noReviews": "No reviews yet",
-      "available": "Available now",
-      "unavailable": "Not available right now",
-      "reviews_one": "{{count}} review",
-      "reviews_other": "{{count}} reviews"
-    },
-    "pricingTypes": {
-      "FIXED": "Fixed price",
-      "QUOTATION": "By quotation",
-      "HOURLY": "Hourly",
-      "PACKAGE": "Package"
+      "available": "Available now"
     },
     "details": {
       "title": "Service details",
@@ -47,11 +30,11 @@
       "advanceBooking": "Advance booking",
       "advanceBookingValue": "{{days}} days",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "priceRange": "Price range"
     },
     "actions": {
       "book": "Book this service",
-      "ownListing": "This is your service — you cannot hire yourself.",
       "requestQuote": "Request a quote",
       "quotesUnavailable": "This service is priced by quote, and the provider doesn't take payments on EKORU yet. Meanwhile, message them."
     },
@@ -69,8 +52,7 @@
       "sentTitle": "Booking requested",
       "sentBody": "The provider will confirm shortly. You can follow it under Profile → Bookings.",
       "errors": {
-        "missingDate": "Choose a date for the booking",
-        "failed": "We could not send the booking. Try again."
+        "failed": "We could not send the booking"
       },
       "datePlaceholder": "Choose a date",
       "confirmDate": "Confirm",
@@ -92,9 +74,18 @@
       "sentBody": "You will be notified when the provider replies. Follow it under Profile → My quotes.",
       "viewQuotes": "View my quotes",
       "errors": {
-        "incomplete": "Add a subject and describe what you need",
-        "failed": "We could not send the request. Try again."
+        "failed": "We could not send the request"
       }
+    },
+    "packages": {
+      "title": "Packages from this provider",
+      "validity_one": "Valid for {{count}} day",
+      "validity_other": "Valid for {{count}} days",
+      "unnamedItem": "Included service"
+    },
+    "faqs": {
+      "title": "Frequently asked questions"
     }
-  }
+  },
+  "offerServiceCta": "Publish a service"
 }

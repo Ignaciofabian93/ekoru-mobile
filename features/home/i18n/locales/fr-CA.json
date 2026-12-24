@@ -63,35 +63,18 @@
       "text": "Essayez une distance plus grande pour en voir davantage.",
       "textAtMax": "Revenez bientôt : de nouveaux produits, boutiques et services arrivent chaque jour.",
       "widen": "Élargir à {{radius}} km"
-    },
-    "error": "Impossible de charger ce qui se trouve près de chez vous. Réessayez plus tard."
-  },
-  "stats": {
-    "title": "C'est déjà en cours",
-    "subtitle": "Une communauté active qui change notre façon de consommer.",
-    "caption": "Produits, boutiques et services déjà intégrés à l'économie circulaire.",
-    "items": {
-      "activeUsers": "Utilisateurs actifs",
-      "productsListed": "Produits publiés",
-      "ecoStores": "Éco Boutiques",
-      "ecoServices": "Éco Services",
-      "activeInitiatives": "Initiatives actives"
     }
   },
   "stores": {
     "title": "Éco Boutiques",
     "subtitle": "Boutiques durables vérifiées",
     "seeAll": "Voir tout",
-    "noStores": "Aucune boutique disponible",
-    "seeStore": "Voir la boutique",
-    "verified": "Vérifiée"
+    "noStores": "Aucune boutique disponible"
   },
   "storeProducts": {
     "title": "Produits Durables",
     "subtitle": "Articles durables et de qualité",
     "seeAll": "Voir tout",
-    "addToCart": "Ajouter au panier",
-    "outOfStock": "Rupture de stock",
     "noProducts": "Aucun produit disponible"
   },
   "services": {
@@ -113,15 +96,6 @@
     },
     "seeAll": "Voir tout"
   },
-  "blog": {
-    "title": "Sur le blog",
-    "subtitle": "Des sujets pour apprendre, partager et vivre plus durablement",
-    "seeAll": "Voir tout",
-    "explore": "Lire les articles",
-    "noTopics": "Aucun sujet disponible",
-    "scrollPrevious": "Défiler vers la gauche",
-    "scrollNext": "Défiler vers la droite"
-  },
   "adSections": {
     "marketplace": {
       "title": "Rejoignez l'économie circulaire",
@@ -137,11 +111,6 @@
       "title": "Réparez et réutilisez",
       "description": "Donnez une seconde vie à vos objets grâce aux services de réparation et de recyclage.",
       "cta": "Voir les services"
-    },
-    "community": {
-      "title": "Échangez et partagez",
-      "description": "Participez à l'économie collaborative et réduisez le gaspillage.",
-      "cta": "Voir les échanges"
     },
     "blog": {
       "title": "Des idées à partager",

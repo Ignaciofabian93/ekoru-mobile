@@ -1,44 +1,30 @@
-import { borderRadius as radii, colors } from "@/design/tokens";
-import React, { useEffect, useRef } from "react";
-import { Animated, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
+import { colors } from "@/design/tokens";
+import { cn } from "@/utils/cn";
+import { useEffect, useRef } from "react";
+import { Animated, StyleSheet, View } from "react-native";
 
-interface SkeletonProps {
-  width?: DimensionValue;
-  /** `null` leaves the height to the style (e.g. an `aspectRatio`). */
-  height?: DimensionValue | null;
-  radius?: number;
-  style?: StyleProp<ViewStyle>;
-}
-
-/**
- * A pulsing placeholder block — the mobile counterpart of the web app's
- * `Primitives/Skeleton`. Used by card rails while their first page loads, so a
- * section keeps its shape instead of popping in.
- */
-export function Skeleton({ width = "100%", height = 16, radius = radii.sm, style }: SkeletonProps) {
+/** A pulsing placeholder; its size and radius come from `className`. */
+export default function Skeleton({ className }: { className?: string }) {
   const opacity = useRef(new Animated.Value(0.55)).current;
 
   useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 1, duration: 700, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.55, duration: 700, useNativeDriver: true }),
-      ]),
-    );
+    const fade = (toValue: number) =>
+      Animated.timing(opacity, { toValue, duration: 700, useNativeDriver: true });
+    const loop = Animated.loop(Animated.sequence([fade(1), fade(0.55)]));
     loop.start();
     return () => loop.stop();
   }, [opacity]);
 
+  // The classes stay on the outer view: on the web, Animated.View ignores them
   return (
-    <Animated.View
+    <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[
-        { width, height: height ?? undefined, borderRadius: radius, backgroundColor: colors.backgroundTertiary, opacity },
-        style,
-      ]}
-    />
+      className={cn("h-4 w-full overflow-hidden rounded-sm", className)}
+    >
+      <Animated.View
+        style={[StyleSheet.absoluteFill, { backgroundColor: colors.backgroundTertiary, opacity }]}
+      />
+    </View>
   );
 }
-
-export default Skeleton;

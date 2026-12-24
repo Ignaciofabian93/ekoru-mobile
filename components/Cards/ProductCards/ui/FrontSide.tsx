@@ -1,19 +1,20 @@
 import { ProductConditionBadge, ProductInfoBadge } from "@/components/Primitives/Badge/ProductBadge";
+import IconButton from "@/components/Primitives/Button/IconButton";
+import RemoteImage from "@/components/Primitives/RemoteImage/RemoteImage";
 import { Text } from "@/components/Primitives/Text/Text";
-import { borderRadius, colors } from "@/design/tokens";
-import { resolveImageUrl } from "@/features/profile/utils/resolveImage";
+import { colors } from "@/design/tokens";
+import useConditionLabel from "@/hooks/useConditionLabel";
 import type { ProductCondition } from "@/types/enums";
 import { formatPrice } from "@/utils/formatPrice";
-import { ArrowRight, Clock, ImageOff, Star } from "lucide-react-native";
-import React, { useState } from "react";
+import { formatNumber } from "@/utils/formatters";
+import { ArrowRight, Clock, Heart, RotateCw, Star } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { NAMESPACE } from "../i18n";
-import { FlipButton, LikeButton } from "./CardButtons";
 
 export type CardType = "marketplace" | "store" | "service";
 
-export interface FrontSideProps {
+interface FrontSideProps {
   cardType: CardType;
   name: string;
   image?: string | null;
@@ -22,7 +23,6 @@ export interface FrontSideProps {
   discount?: number;
   rating?: number | null;
   reviews?: number | null;
-  location?: string | null;
   condition?: ProductCondition | null;
   isExchangeable?: boolean | null;
   isSoldOut?: boolean;
@@ -31,29 +31,31 @@ export interface FrontSideProps {
   category?: string | null;
   onPress: () => void;
   onFlip: () => void;
-  isLiked?: boolean | null;
+  isLiked?: boolean;
+  /** The heart hides without it. */
   onLike?: () => void;
 }
 
-const Tags = ({ isExchangeable, lowStock, duration, category, condition }: Partial<FrontSideProps>) => {
+const Tags = ({ isExchangeable, lowStock, duration, category, condition }: FrontSideProps) => {
   const { t } = useTranslation(NAMESPACE);
+  const conditionLabel = useConditionLabel();
   return (
-    <View style={styles.tags}>
+    <View className="absolute inset-x-2 bottom-2 flex flex-col items-start gap-1">
       {isExchangeable ? <ProductInfoBadge type="EXCHANGEABLE" label={t("badges.acceptsExchange")} /> : null}
       {lowStock ? (
         <ProductInfoBadge type="LOW_STOCK" label={t("stock.lowStock", { value: String(lowStock) })} />
       ) : null}
       {duration ? <ProductInfoBadge type="DURATION" icon={Clock} label={duration} /> : null}
       {category ? <ProductInfoBadge type="CATEGORY" label={category} /> : null}
-      {condition ? <ProductConditionBadge condition={condition} label={t(`condition.${condition}`)} /> : null}
+      {condition ? <ProductConditionBadge condition={condition} label={conditionLabel(condition)} /> : null}
     </View>
   );
 };
 
-const DiscountOrSoldOutBadge = ({ discount, isSoldOut }: { discount?: number; isSoldOut?: boolean }) => {
+const OfferTags = ({ discount, isSoldOut }: FrontSideProps) => {
   const { t } = useTranslation(NAMESPACE);
   return (
-    <View style={styles.badges}>
+    <View className="absolute top-2 left-2 flex flex-col items-start gap-1">
       {discount ? (
         <ProductInfoBadge type="OFFER" label={t("badges.discount", { value: String(discount) })} />
       ) : null}
@@ -62,126 +64,110 @@ const DiscountOrSoldOutBadge = ({ discount, isSoldOut }: { discount?: number; is
   );
 };
 
-const FrontSideHeader = (props: FrontSideProps) => {
+const Actions = ({ cardType, isLiked, onLike, onFlip }: FrontSideProps) => {
   const { t } = useTranslation(NAMESPACE);
-  const {
-    cardType,
-    image,
-    isLiked,
-    onLike,
-    onFlip,
-    isSoldOut,
-    lowStock,
-    duration,
-    category,
-    condition,
-    isExchangeable,
-    discount,
-  } = props;
-  const [imageError, setImageError] = useState(false);
-  const cover = resolveImageUrl(image);
-  const hasTags = Boolean(condition || isExchangeable || lowStock || duration || category);
   return (
-    <View style={styles.mediaWrap}>
-      <View style={styles.media}>
-        {/* Images */}
-        {cover && !imageError ? (
-          <Image
-            source={{ uri: cover }}
-            style={[styles.image, isSoldOut && styles.imageSoldOut]}
-            resizeMode="cover"
-            onError={() => setImageError(true)}
-          />
-        ) : (
-          <View style={styles.imageFallback}>
-            <ImageOff size={36} strokeWidth={1.5} color={colors.foregroundTertiary} />
-          </View>
-        )}
-
-        {/* Tags */}
-        {hasTags ? (
-          <Tags
-            isExchangeable={isExchangeable}
-            lowStock={lowStock}
-            duration={duration}
-            category={category}
-            condition={condition}
-          />
-        ) : null}
-
-        {/* Discount or Sold Out Badge */}
-        {discount || isSoldOut ? <DiscountOrSoldOutBadge discount={discount} isSoldOut={isSoldOut} /> : null}
-
-        {/* Action Buttons */}
-        <View style={styles.buttons}>
-          {onLike ? (
-            <LikeButton isLiked={Boolean(isLiked)} onPress={onLike} label={t("actions.like")} />
-          ) : null}
-          <FlipButton
-            onPress={onFlip}
-            label={t(cardType === "service" ? "actions.showDetails" : "actions.showImpact")}
-          />
-        </View>
-      </View>
+    <View className="absolute top-2 right-2 flex flex-col items-center gap-1.5">
+      {onLike ? (
+        <IconButton
+          icon={Heart}
+          label={t("actions.like")}
+          onPress={onLike}
+          variant="surface"
+          size="sm"
+          iconColor={isLiked ? colors.danger : colors.foreground}
+          filled={isLiked}
+          selected={isLiked}
+        />
+      ) : null}
+      <IconButton
+        icon={RotateCw}
+        label={t(cardType === "service" ? "actions.showDetails" : "actions.showImpact")}
+        onPress={onFlip}
+        variant="primary"
+        size="sm"
+      />
     </View>
   );
 };
 
-const FrontSideBody = ({ name, price, offerPrice, rating, reviews, cardType }: FrontSideProps) => {
-  const shownPrice = offerPrice ?? price;
+// The image takes what the texts leave of the card's height.
+const Header = (props: FrontSideProps) => (
+  <View className="min-h-0 flex-1 overflow-hidden rounded-xl bg-background-tertiary">
+    <RemoteImage
+      path={props.image}
+      fallbackIconSize={36}
+      className={props.isSoldOut ? "size-full opacity-45" : "size-full"}
+    />
+    <Tags {...props} />
+    <OfferTags {...props} />
+    <Actions {...props} />
+  </View>
+);
+
+const Rating = ({ rating, reviews }: { rating: number; reviews?: number | null }) => {
   const { t } = useTranslation(NAMESPACE);
   return (
-    <View style={styles.body}>
-      <View style={styles.priceRow}>
+    <View
+      className="mr-auto flex flex-row items-center gap-0.5"
+      accessible
+      accessibilityLabel={t("rating.label", { value: formatNumber(rating) })}
+    >
+      <Star size={12} strokeWidth={1.5} color={colors.accentHover} fill={colors.accentHover} />
+      <Text size="xs" weight="bold">
+        {formatNumber(rating)}
+      </Text>
+      {reviews ? (
+        <Text size="xs" color="tertiary">
+          {t("rating.reviews", { value: String(reviews) })}
+        </Text>
+      ) : null}
+    </View>
+  );
+};
+
+const Body = ({ cardType, name, price, offerPrice }: FrontSideProps) => {
+  const { t } = useTranslation(NAMESPACE);
+  const shownPrice = offerPrice ?? price;
+  return (
+    <View className="flex flex-col gap-1 px-2 pt-2.5 pb-1.5">
+      <View className="flex min-h-7 flex-row flex-wrap items-baseline gap-x-1.5">
         {shownPrice ? (
-          <View style={styles.price}>
+          <>
             {cardType === "service" ? (
               <Text size="xs" weight="bold" color="tertiary">
                 {t("price.from")}
               </Text>
             ) : null}
-            <Text size="lg" weight="bold" color="primary" numberOfLines={1}>
+            <Text size="lg" weight="bold" color="primary" numberOfLines={1} className="shrink">
               {formatPrice(shownPrice)}
             </Text>
             {offerPrice !== undefined && price ? (
-              <Text size="xs" color="tertiary" style={styles.was} numberOfLines={1}>
+              <Text size="xs" color="tertiary" className="shrink line-through" numberOfLines={1}>
                 {formatPrice(price)}
               </Text>
             ) : null}
-          </View>
-        ) : null}
-
-        {rating ? (
-          <View
-            style={styles.rating}
-            accessible
-            accessibilityLabel={t("rating.label", { value: rating.toFixed(1) })}
-          >
-            <Star size={12} strokeWidth={1.5} color="#fbbf24" fill="#fbbf24" />
-            <Text size="xs" weight="bold">
-              {rating.toFixed(1)}
-            </Text>
-            {reviews ? (
-              <Text size="xs" color="tertiary">
-                {t("rating.reviews", { value: String(reviews) })}
-              </Text>
-            ) : null}
-          </View>
+          </>
+        ) : cardType === "service" ? (
+          <Text size="sm" weight="bold" color="primary" numberOfLines={1} className="shrink">
+            {t("price.onQuote")}
+          </Text>
         ) : null}
       </View>
 
-      <Text size="sm" weight="semibold" numberOfLines={2} style={styles.name}>
+      <Text size="sm" weight="semibold" numberOfLines={2} className="min-h-9 leading-4.5">
         {name}
       </Text>
     </View>
   );
 };
 
-const FrontSideFooter = () => {
+const Footer = ({ rating, reviews }: FrontSideProps) => {
   const { t } = useTranslation(NAMESPACE);
   return (
-    <View style={styles.footer}>
-      <Text size="sm" weight="bold" style={styles.browse} numberOfLines={1}>
+    <View className="mx-2 mt-1 flex min-h-9 flex-row items-center justify-end gap-1 border-t border-slate-200/80">
+      {rating ? <Rating rating={rating} reviews={reviews} /> : null}
+      <Text size="sm" weight="bold" numberOfLines={1} className="shrink text-primary-active">
         {t("cta.BROWSE")}
       </Text>
       <ArrowRight size={15} strokeWidth={2.25} color={colors.primaryActive} />
@@ -190,108 +176,16 @@ const FrontSideFooter = () => {
 };
 
 export default function FrontSide(props: FrontSideProps) {
-  const { name, onPress } = props;
-
   return (
-    <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={name}>
-      <FrontSideHeader {...props} />
-      <FrontSideBody {...props} />
-      <FrontSideFooter />
+    <Pressable
+      onPress={props.onPress}
+      accessibilityRole="link"
+      accessibilityLabel={props.name}
+      className="flex flex-1 flex-col p-1"
+    >
+      <Header {...props} />
+      <Body {...props} />
+      <Footer {...props} />
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  mediaWrap: {
-    paddingHorizontal: 4,
-    paddingTop: 4,
-  },
-  media: {
-    aspectRatio: 1,
-    borderRadius: borderRadius.xl,
-    overflow: "hidden",
-    backgroundColor: colors.backgroundTertiary,
-  },
-  image: {
-    width: "100%",
-    height: "100%",
-  },
-  imageSoldOut: {
-    opacity: 0.45,
-  },
-  imageFallback: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  tags: {
-    position: "absolute",
-    left: 8,
-    right: 8,
-    bottom: 8,
-    gap: 4,
-    alignItems: "flex-start",
-  },
-  badges: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-    gap: 4,
-    alignItems: "flex-start",
-  },
-  buttons: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-    gap: 6,
-    alignItems: "center",
-  },
-  body: {
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 6,
-    gap: 4,
-  },
-  priceRow: {
-    minHeight: 28,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  price: {
-    flexShrink: 1,
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: 6,
-  },
-  was: {
-    textDecorationLine: "line-through",
-    flexShrink: 1,
-  },
-  rating: {
-    marginLeft: "auto",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-  },
-  name: {
-    lineHeight: 17,
-    minHeight: 34,
-  },
-  footer: {
-    marginHorizontal: 12,
-    minHeight: 40,
-    paddingVertical: 4,
-    marginTop: 4,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 4,
-    borderTopWidth: 1,
-    borderTopColor: colors.cardBorderSoft,
-  },
-  browse: {
-    color: colors.primaryActive,
-    flexShrink: 1,
-  },
-});

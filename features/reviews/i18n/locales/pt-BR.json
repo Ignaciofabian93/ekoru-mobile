@@ -1,0 +1,25 @@
+{
+  "title": "Avaliações",
+  "count_one": "{{count}} avaliação",
+  "count_other": "{{count}} avaliações",
+  "none": "Ainda sem avaliações",
+  "stars_one": "{{count}} estrela",
+  "stars_other": "{{count}} estrelas",
+  "verified": "Compra verificada",
+  "more": "Ver todas as avaliações",
+  "delete": "Excluir minha avaliação",
+  "deleteConfirm": "Excluir sua avaliação?",
+  "deleteHint": "Você pode escrever outra quando quiser.",
+  "deleted": "Você excluiu sua avaliação",
+  "write": "Escrever avaliação",
+  "writeFor": "Avaliar {{name}}",
+  "form": {
+    "title": "Como foi?",
+    "comment": "Comentário (opcional)",
+    "placeholder": "O que a próxima pessoa deveria saber?",
+    "send": "Publicar avaliação",
+    "sent": "Obrigado pela sua avaliação",
+    "mine": "Você já publicou sua avaliação. Para mudá-la, exclua e escreva outra."
+  },
+  "error": "Não conseguimos salvar sua avaliação"
+}

@@ -1,11 +1,10 @@
 import { notificationRoute } from "@/features/notifications/lib/notificationRoute";
+import { routes } from "@/utils/routes";
 import type { ChatMessage } from "../types";
 import { conversationIdFrom, conversationItem, mergeMessages, threadRoute } from "../utils";
 
 const message = (id: number): ChatMessage => ({
   id,
-  conversationId: 7,
-  senderId: "s1",
   kind: "TEXT",
   body: `m${id}`,
   masked: false,
@@ -15,12 +14,8 @@ const message = (id: number): ChatMessage => ({
 
 describe("chat routing (MOB-5)", () => {
   it("opens a message notification's own thread", () => {
-    expect(notificationRoute({ type: "MESSAGE_RECEIVED", relatedId: "conversation:7" })).toBe(
-      threadRoute(7),
-    );
-    expect(notificationRoute({ type: "MESSAGE_RECEIVED", relatedId: null })).toBe(
-      "/(profile)/messages",
-    );
+    expect(notificationRoute({ type: "MESSAGE_RECEIVED", relatedId: "conversation:7" })).toBe(threadRoute(7));
+    expect(notificationRoute({ type: "MESSAGE_RECEIVED", relatedId: null })).toBe("/(profile)/messages");
   });
 
   it("reads a conversation id only from a well-formed relatedId", () => {
@@ -29,16 +24,19 @@ describe("chat routing (MOB-5)", () => {
     expect(conversationIdFrom(undefined)).toBeNull();
   });
 
-  it("links only marketplace products, which have a screen", () => {
-    const item = { id: 3, name: "Silla", images: [] as string[] };
-    expect(
-      conversationItem({ itemType: "PRODUCT", product: item, storeProduct: null, service: null })
-        ?.route,
-    ).toBe("/product/3");
-    expect(
-      conversationItem({ itemType: "SERVICE", product: null, storeProduct: null, service: item })
-        ?.route,
-    ).toBeNull();
+  it("links the listing of any catalog", () => {
+    const item = { id: 3, name: "Silla" };
+    const none = { product: null, storeProduct: null, service: null };
+    expect(conversationItem({ ...none, itemType: "PRODUCT", product: item })?.route).toEqual(
+      routes.product(3),
+    );
+    expect(conversationItem({ ...none, itemType: "STORE_PRODUCT", storeProduct: item })?.route).toEqual(
+      routes.storeProduct(3),
+    );
+    expect(conversationItem({ ...none, itemType: "SERVICE", service: item })?.route).toEqual(
+      routes.service(3),
+    );
+    expect(conversationItem({ ...none, itemType: "SERVICE" })).toBeNull();
   });
 
   it("keeps each message once, oldest first", () => {

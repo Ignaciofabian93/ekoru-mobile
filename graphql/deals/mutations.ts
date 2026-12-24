@@ -4,8 +4,8 @@ import { DEAL_FIELDS } from "./queries";
 
 export const PROPOSE_SALE_DEAL = gql`
   ${DEAL_FIELDS}
-  mutation ProposeSaleDeal($productId: Int!, $message: String) {
-    proposeSaleDeal(productId: $productId, message: $message) {
+  mutation ProposeSaleDeal($productId: Int!) {
+    proposeSaleDeal(productId: $productId) {
       ...DealFields
     }
   }
@@ -13,11 +13,7 @@ export const PROPOSE_SALE_DEAL = gql`
 
 export const PROPOSE_EXCHANGE_DEAL = gql`
   ${DEAL_FIELDS}
-  mutation ProposeExchangeDeal(
-    $requestedProductId: Int!
-    $offeredProductId: Int!
-    $message: String
-  ) {
+  mutation ProposeExchangeDeal($requestedProductId: Int!, $offeredProductId: Int!, $message: String) {
     proposeExchangeDeal(
       requestedProductId: $requestedProductId
       offeredProductId: $offeredProductId
@@ -48,25 +44,8 @@ export const DECLINE_DEAL = gql`
 
 export const CONFIRM_DEAL = gql`
   ${DEAL_FIELDS}
-  mutation ConfirmDeal(
-    $id: Int!
-    $evidenceUrl: String
-    $compensationSettled: Boolean
-  ) {
-    confirmDeal(
-      id: $id
-      evidenceUrl: $evidenceUrl
-      compensationSettled: $compensationSettled
-    ) {
-      ...DealFields
-    }
-  }
-`;
-
-export const DISPUTE_DEAL = gql`
-  ${DEAL_FIELDS}
-  mutation DisputeDeal($id: Int!, $reason: String!) {
-    disputeDeal(id: $id, reason: $reason) {
+  mutation ConfirmDeal($id: Int!, $evidenceUrl: String, $compensationSettled: Boolean) {
+    confirmDeal(id: $id, evidenceUrl: $evidenceUrl, compensationSettled: $compensationSettled) {
       ...DealFields
     }
   }
@@ -76,6 +55,16 @@ export const CANCEL_DEAL = gql`
   ${DEAL_FIELDS}
   mutation CancelDeal($id: Int!, $reason: String) {
     cancelDeal(id: $id, reason: $reason) {
+      ...DealFields
+    }
+  }
+`;
+
+/** Leaves the deal as it is until somebody at EKORU settles it. */
+export const DISPUTE_DEAL = gql`
+  ${DEAL_FIELDS}
+  mutation DisputeDeal($id: Int!, $reason: String!) {
+    disputeDeal(id: $id, reason: $reason) {
       ...DealFields
     }
   }

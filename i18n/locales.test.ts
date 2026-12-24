@@ -3,12 +3,7 @@ import { join, relative } from "node:path";
 
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "@/constants/settings";
 
-/**
- * Every translation folder ships one file per locale. These checks keep them in
- * step: a missing file, a key only some locales have, or a placeholder a
- * translation dropped would otherwise only show up as raw keys or `{{name}}` on
- * screen. Same checks as the web app's `i18n/locales.test.ts`.
- */
+// A missing file, key or placeholder would show up on screen as a raw key or `{{name}}`.
 
 const ROOT = join(__dirname, "..");
 const SOURCE_DIRS = ["components", "features", "i18n"];

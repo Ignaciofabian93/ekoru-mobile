@@ -12,11 +12,11 @@ jest.mock("@/i18n", () => ({
   registerTranslations: jest.fn(),
 }));
 
-// Mock expo-router
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ back: mockBack, replace: mockReplace }),
+jest.mock("@/hooks/useAppRouter", () => ({
+  __esModule: true,
+  default: () => ({ back: mockBack, replace: mockReplace }),
 }));
 
 // Sign-in again after the change (USR-17)
@@ -25,13 +25,18 @@ jest.mock("@/api/auth/login", () => ({
   Login: (...args: unknown[]) => mockLogin(...args),
 }));
 
+const mockSignOut = jest.fn();
+jest.mock("@/hooks/useSignOut", () => ({
+  __esModule: true,
+  default: () => ({ signOut: mockSignOut, isSigningOut: false }),
+}));
+
 const mockSetSession = jest.fn();
-const mockLogout = jest.fn();
 const mockSeller = { id: "seller-1", email: "ana@example.com" };
 jest.mock("@/store/useAuthStore", () => ({
   __esModule: true,
   default: (selector: (s: unknown) => unknown) =>
-    selector({ seller: mockSeller, setSession: mockSetSession, logout: mockLogout }),
+    selector({ seller: mockSeller, setSession: mockSetSession }),
 }));
 
 // Mock toast helpers
@@ -48,15 +53,7 @@ jest.mock("@apollo/client/react", () => ({
   useMutation: () => [mockUpdatePassword, { loading: false }],
 }));
 
-// Mock useUserSettings to avoid react-native-mmkv native module dependency
-jest.mock("@/hooks/useUserSettings", () => ({
-  __esModule: true,
-  default: jest.fn(() => ({
-    storedLanguage: null,
-    storedCurrency: null,
-    storedPushNotifications: null,
-  })),
-}));
+jest.mock("@/hooks/useApiLanguage", () => ({ __esModule: true, default: () => "ES" }));
 
 import { act, renderHook } from "@testing-library/react-native";
 import useChangePassword from "../hooks/useChangePassword";
@@ -70,8 +67,8 @@ describe("useChangePassword", () => {
 
   // ── Initial state ──────────────────────────────────────────────────────────
 
-  it("initialises with empty fields", () => {
-    const { result } = renderHook(() => useChangePassword());
+  it("initialises with empty fields", async () => {
+    const { result } = await renderHook(() => useChangePassword());
 
     expect(result.current.currentPassword).toBe("");
     expect(result.current.newPassword).toBe("");
@@ -81,63 +78,69 @@ describe("useChangePassword", () => {
 
   // ── Field setters ──────────────────────────────────────────────────────────
 
-  it("updates currentPassword", () => {
-    const { result } = renderHook(() => useChangePassword());
-    act(() => result.current.setCurrentPassword("old123"));
+  it("updates currentPassword", async () => {
+    const { result } = await renderHook(() => useChangePassword());
+    await act(() => result.current.setCurrentPassword("old123"));
     expect(result.current.currentPassword).toBe("old123");
   });
 
-  it("updates newPassword", () => {
-    const { result } = renderHook(() => useChangePassword());
-    act(() => result.current.setNewPassword("new456"));
+  it("updates newPassword", async () => {
+    const { result } = await renderHook(() => useChangePassword());
+    await act(() => result.current.setNewPassword("new456"));
     expect(result.current.newPassword).toBe("new456");
   });
 
-  it("updates confirmPassword", () => {
-    const { result } = renderHook(() => useChangePassword());
-    act(() => result.current.setConfirmPassword("new456"));
+  it("updates confirmPassword", async () => {
+    const { result } = await renderHook(() => useChangePassword());
+    await act(() => result.current.setConfirmPassword("new456"));
     expect(result.current.confirmPassword).toBe("new456");
   });
 
   // ── Validation: empty fields ───────────────────────────────────────────────
 
   it("shows error when currentPassword is empty", async () => {
-    const { result } = renderHook(() => useChangePassword());
-    act(() => {
+    const { result } = await renderHook(() => useChangePassword());
+    await act(() => {
       result.current.setNewPassword("new456");
       result.current.setConfirmPassword("new456");
     });
-    await act(async () => { await result.current.handleSubmit(); });
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
     expect(mockShowError).toHaveBeenCalledWith({
-      title: "Error",
+      title: "errorTitle",
       message: "error_fillFields",
     });
     expect(mockUpdatePassword).not.toHaveBeenCalled();
   });
 
   it("shows error when newPassword is empty", async () => {
-    const { result } = renderHook(() => useChangePassword());
-    act(() => {
+    const { result } = await renderHook(() => useChangePassword());
+    await act(() => {
       result.current.setCurrentPassword("old123");
       result.current.setConfirmPassword("new456");
     });
-    await act(async () => { await result.current.handleSubmit(); });
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
     expect(mockShowError).toHaveBeenCalledWith({
-      title: "Error",
+      title: "errorTitle",
       message: "error_fillFields",
     });
     expect(mockUpdatePassword).not.toHaveBeenCalled();
   });
 
   it("shows error when confirmPassword is empty", async () => {
-    const { result } = renderHook(() => useChangePassword());
-    act(() => {
+    const { result } = await renderHook(() => useChangePassword());
+    await act(() => {
       result.current.setCurrentPassword("old123");
       result.current.setNewPassword("new456");
     });
-    await act(async () => { await result.current.handleSubmit(); });
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
     expect(mockShowError).toHaveBeenCalledWith({
-      title: "Error",
+      title: "errorTitle",
       message: "error_fillFields",
     });
     expect(mockUpdatePassword).not.toHaveBeenCalled();
@@ -146,15 +149,17 @@ describe("useChangePassword", () => {
   // ── Validation: password mismatch ──────────────────────────────────────────
 
   it("shows error when newPassword and confirmPassword do not match", async () => {
-    const { result } = renderHook(() => useChangePassword());
-    act(() => {
+    const { result } = await renderHook(() => useChangePassword());
+    await act(() => {
       result.current.setCurrentPassword("old123");
       result.current.setNewPassword("new456");
       result.current.setConfirmPassword("different789");
     });
-    await act(async () => { await result.current.handleSubmit(); });
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
     expect(mockShowError).toHaveBeenCalledWith({
-      title: "Error",
+      title: "errorTitle",
       message: "error_passwordMismatch",
     });
     expect(mockUpdatePassword).not.toHaveBeenCalled();
@@ -163,13 +168,15 @@ describe("useChangePassword", () => {
   // ── Happy path ─────────────────────────────────────────────────────────────
 
   it("calls updatePassword mutation with correct variables when all fields are valid", async () => {
-    const { result } = renderHook(() => useChangePassword());
-    act(() => {
+    const { result } = await renderHook(() => useChangePassword());
+    await act(() => {
       result.current.setCurrentPassword("old123");
       result.current.setNewPassword("new456");
       result.current.setConfirmPassword("new456");
     });
-    await act(async () => { await result.current.handleSubmit(); });
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
     expect(mockUpdatePassword).toHaveBeenCalledWith({
       variables: { currentPassword: "old123", newPassword: "new456", language: "ES" },
     });
@@ -179,13 +186,15 @@ describe("useChangePassword", () => {
   // ── Staying signed in after the change (USR-17) ────────────────────────────
 
   const submitValid = async () => {
-    const { result } = renderHook(() => useChangePassword());
-    act(() => {
+    const { result } = await renderHook(() => useChangePassword());
+    await act(() => {
       result.current.setCurrentPassword("old12345");
       result.current.setNewPassword("new45678");
       result.current.setConfirmPassword("new45678");
     });
-    await act(async () => { await result.current.handleSubmit(); });
+    await act(async () => {
+      await result.current.handleSubmit();
+    });
     return result;
   };
 
@@ -195,14 +204,14 @@ describe("useChangePassword", () => {
     expect(mockSetSession).toHaveBeenCalledWith("new-access", mockSeller, "new-refresh");
     expect(mockShowSuccess).toHaveBeenCalled();
     expect(mockBack).toHaveBeenCalled();
-    expect(mockLogout).not.toHaveBeenCalled();
+    expect(mockSignOut).not.toHaveBeenCalled();
   });
 
   it("sends the person to sign in when signing in again fails", async () => {
     mockLogin.mockRejectedValue(new Error("network"));
     await submitValid();
     expect(mockSetSession).not.toHaveBeenCalled();
-    expect(mockLogout).toHaveBeenCalled();
+    expect(mockSignOut).toHaveBeenCalled();
     expect(mockReplace).toHaveBeenCalledWith("/(auth)");
   });
 
@@ -211,7 +220,7 @@ describe("useChangePassword", () => {
     const result = await submitValid();
     expect(mockShowError).toHaveBeenCalledWith({ title: "errorTitle", message: "errorMessage" });
     expect(mockLogin).not.toHaveBeenCalled();
-    expect(mockLogout).not.toHaveBeenCalled();
+    expect(mockSignOut).not.toHaveBeenCalled();
     expect(result.current.newPassword).toBe("new45678");
   });
 });

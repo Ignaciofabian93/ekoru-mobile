@@ -1,110 +1,42 @@
 import MainButton from "@/components/Primitives/Button/MainButton";
 import { Text } from "@/components/Primitives/Text/Text";
-import { colors, fontFamily, fontSize } from "@/design/tokens";
-import { useRouter } from "expo-router";
-import React from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { Title } from "@/components/Primitives/Title/Title";
+import useAppRouter from "@/hooks/useAppRouter";
+import { useTranslation } from "react-i18next";
+import { Image, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-// ─── Props ────────────────────────────────────────────────────────────────────
+const LOGO = require("@/assets/images/logo.png");
 
-export interface ErrorScreenProps {
-  /** Large heading shown to the user */
+interface ErrorScreenProps {
   title: string;
-  /** Supportive message below the title */
   message: string;
-  /** When provided, a retry / primary action button is rendered */
-  onAction?: () => void;
-  /** Label for the primary action button. Defaults to "Try again" */
-  actionLabel?: string;
-  /** When provided, a secondary "Go home" link is rendered */
-  showHomeLink?: boolean;
+  onRetry?: () => void;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
-export default function ErrorScreen({
-  title,
-  message,
-  onAction,
-  actionLabel = "Try again",
-  showHomeLink = true,
-}: ErrorScreenProps) {
-  const router = useRouter();
+/** Takes the whole screen when a page crashes or doesn't exist. */
+export default function ErrorScreen({ title, message, onRetry }: ErrorScreenProps) {
+  const { t } = useTranslation();
+  const { goToTab } = useAppRouter();
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <Image source={require("@/assets/images/logo.png")} style={styles.logo} resizeMode="contain" />
-
-        <Text size="xl" weight="bold" align="center" style={styles.title}>
+    <SafeAreaView className="flex-1 bg-background">
+      <View className="flex flex-1 flex-col items-center justify-center gap-3 px-8">
+        <Image source={LOGO} className="mb-4 h-18 w-40 opacity-50" resizeMode="contain" />
+        <Title level="h1" size="h3" align="center">
           {title}
-        </Text>
-
-        <Text size="base" color="secondary" align="center" style={styles.message}>
+        </Title>
+        <Text align="center" color="secondary" className="mb-2 leading-5.5">
           {message}
         </Text>
-
-        {onAction && (
-          <MainButton
-            text={actionLabel}
-            onPress={onAction}
-            variant="primary"
-            size="md"
-            style={styles.button}
-          />
-        )}
-
-        {showHomeLink && (
-          <MainButton
-            text="Go to home"
-            onPress={() => router.replace("/")}
-            variant="ghost"
-            size="md"
-            style={styles.homeButton}
-          />
-        )}
+        {onRetry ? <MainButton text={t("common.retry")} onPress={onRetry} fullWidth /> : null}
+        <MainButton
+          text={t("common.goHome")}
+          onPress={() => goToTab()}
+          variant={onRetry ? "ghost" : "primary"}
+          fullWidth
+        />
       </View>
     </SafeAreaView>
   );
 }
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
-
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 32,
-    gap: 12,
-  },
-  logo: {
-    width: 72,
-    height: 72,
-    marginBottom: 16,
-    opacity: 0.5,
-  },
-  title: {
-    fontFamily: fontFamily.bold,
-    fontSize: fontSize["2xl"],
-    color: colors.foreground,
-    marginBottom: 4,
-  },
-  message: {
-    fontSize: fontSize.base,
-    color: colors.foregroundSecondary,
-    lineHeight: fontSize.base * 1.5,
-    marginBottom: 8,
-  },
-  button: {
-    width: "100%",
-  },
-  homeButton: {
-    width: "100%",
-  },
-});

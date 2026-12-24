@@ -1,5 +1,1 @@
-import Services from "@/features/services/screens/Services";
-
-export default function ServicesPage() {
-  return <Services />;
-}
+export { default } from "@/features/services/screens/ServicesScreen";

@@ -207,6 +207,21 @@ const reactNativeRules = {
 
   // No raw text strings outside <Text> components
   "react-native/no-raw-text": ["error", { skip: ["CustomText", "Title", "AppText"] }],
+
+  // What NativeWind takes on the web but not on device
+  "no-restricted-syntax": [
+    "error",
+    {
+      selector: "JSXAttribute[name.name='style'] > JSXExpressionContainer > ArrowFunctionExpression",
+      message: "NativeWind drops style callbacks on device: use `active:` classes.",
+    },
+    {
+      selector:
+        "LogicalExpression[operator='&&'] > Literal[value=/(^|\\s)-?(rotate|scale|translate|skew|shadow|ring)-/]",
+      message:
+        "NativeWind breaks the screen if a transform or a shadow arrives after the first render: give it a resting value, e.g. `isOpen ? 'rotate-180' : 'rotate-0'`.",
+    },
+  ],
 };
 
 module.exports = [
@@ -304,6 +319,7 @@ module.exports = [
   // ── Hook files: enforce 'use' prefix ──────────────────────────────────────
   {
     files: ["**/hooks/**/*.ts", "**/hooks/**/*.tsx"],
+    ignores: ["**/tests/**"],
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",

@@ -1,11 +1,17 @@
 {
   "header": {
     "title": "Favoritos",
-    "subtitle": "Artículos y tiendas que has guardado para más tarde"
+    "subtitle": "Los productos y servicios que guardaste para más tarde"
+  },
+  "loadError": "No pudimos cargar tus favoritos",
+  "tabs": {
+    "products": "Productos",
+    "stores": "Tiendas",
+    "services": "Servicios"
   },
   "empty": {
-    "title": "Sin favoritos aún",
-    "subtitle": "Guarda los productos y tiendas que te gusten y aparecerán aquí.",
-    "browse": "Explorar el mercado"
+    "title": "Aún no tienes favoritos aquí",
+    "description": "Toca el corazón de lo que te guste para guardarlo aquí.",
+    "browse": "Explorar"
   }
 }

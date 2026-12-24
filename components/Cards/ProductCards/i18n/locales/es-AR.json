@@ -1,14 +1,4 @@
 {
-  "condition": {
-    "NEW": "Nuevo",
-    "LIKE_NEW": "Como nuevo",
-    "OPEN_BOX": "Caja abierta",
-    "REFURBISHED": "Reacondicionado",
-    "GOOD": "Bueno",
-    "FAIR": "Aceptable",
-    "POOR": "Deficiente",
-    "FOR_PARTS": "Para piezas"
-  },
   "badges": {
     "acceptsExchange": "Acepta intercambio",
     "discount": "-{{value}}%",
@@ -18,7 +8,8 @@
     "noDescription": "Esta publicación todavía no tiene descripción."
   },
   "price": {
-    "from": "Desde"
+    "from": "Desde",
+    "onQuote": "A cotizar"
   },
   "stock": {
     "lowStock": "Solo quedan {{value}}"
@@ -38,21 +29,14 @@
   },
   "impact": {
     "saved": "Impacto ahorrado",
-    "viewImpact": "Ver impacto",
     "composition": "Composición",
     "viewComposition": "Ver composición",
     "compositionDisclaimer": "Los porcentajes son valores promedio estimados para este tipo de producto. Buscamos que se acerquen lo más posible a su composición real.",
     "co2": "CO₂ ahorrado",
     "water": "Agua ahorrada",
-    "co2Short": "CO₂",
-    "waterShort": "Agua",
     "co2Unit": "kg",
     "waterUnit": "L",
     "noMaterials": "Sin materiales declarados"
-  },
-  "scroller": {
-    "previous": "Ver anteriores",
-    "next": "Ver más"
   },
   "errors": {
     "like": "No pudimos actualizar tus favoritos. Intentalo de nuevo."

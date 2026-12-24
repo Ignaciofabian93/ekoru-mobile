@@ -1,0 +1,49 @@
+{
+  "title": "Meus anúncios",
+  "subtitle": "Tudo o que você anunciou em um só lugar",
+  "loadError": "Não foi possível carregar seus anúncios",
+  "publish": "Novo anúncio",
+  "status": {
+    "active": "Ativos",
+    "drafts": "Rascunhos",
+    "sold": "Vendidos"
+  },
+  "empty": {
+    "active": {
+      "title": "Ainda não há nada aqui",
+      "description": "Comece a anunciar para ver aqui tudo o que você oferece."
+    },
+    "drafts": {
+      "title": "Você não tem rascunhos",
+      "description": "O que você tirar da vista sem excluir aparecerá aqui."
+    },
+    "sold": {
+      "title": "Você ainda não vendeu nada",
+      "description": "O que você vender ou trocar fica aqui por alguns dias."
+    }
+  },
+  "actions": {
+    "view": "Ver anúncio",
+    "edit": "Editar",
+    "activate": "Publicar",
+    "deactivate": "Mover para rascunhos",
+    "delete": "Excluir"
+  },
+  "toggle": {
+    "activated": "Seu anúncio está ativo",
+    "deactivated": "Movido para rascunhos",
+    "error": "Não foi possível alterar o status"
+  },
+  "delete": {
+    "title": "Excluir este anúncio?",
+    "description": "Isso vai excluir \"{{name}}\" dos seus anúncios. Esta ação não pode ser desfeita.",
+    "confirm": "Excluir",
+    "cancel": "Manter",
+    "success": "Anúncio excluído",
+    "error": "Não foi possível excluir o anúncio"
+  },
+  "types": {
+    "STORE_PRODUCT": "Produtos",
+    "SERVICE": "Serviços"
+  }
+}

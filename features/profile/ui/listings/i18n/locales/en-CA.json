@@ -1,0 +1,49 @@
+{
+  "title": "My listings",
+  "subtitle": "Everything you've published in one place",
+  "loadError": "We couldn't load your listings",
+  "publish": "Publish new",
+  "status": {
+    "active": "Active",
+    "drafts": "Drafts",
+    "sold": "Sold"
+  },
+  "empty": {
+    "active": {
+      "title": "Nothing here yet",
+      "description": "Start publishing to see all you offer here."
+    },
+    "drafts": {
+      "title": "No drafts",
+      "description": "What you take off show without deleting it will be here."
+    },
+    "sold": {
+      "title": "Nothing sold yet",
+      "description": "What you sell or exchange stays here for a few days."
+    }
+  },
+  "actions": {
+    "view": "View listing",
+    "edit": "Edit",
+    "activate": "Publish",
+    "deactivate": "Move to drafts",
+    "delete": "Delete"
+  },
+  "toggle": {
+    "activated": "Your listing is active",
+    "deactivated": "Moved to drafts",
+    "error": "We couldn't change its status"
+  },
+  "delete": {
+    "title": "Delete this listing?",
+    "description": "This will remove \"{{name}}\" from your listings. This action cannot be undone.",
+    "confirm": "Delete",
+    "cancel": "Keep it",
+    "success": "Listing deleted",
+    "error": "We couldn't delete the listing"
+  },
+  "types": {
+    "STORE_PRODUCT": "Products",
+    "SERVICE": "Services"
+  }
+}

@@ -1,75 +1,86 @@
-import { MainButton } from "@/components/Primitives/Button/MainButton";
+import LoadError from "@/components/Feedback/LoadError/LoadError";
+import Loading from "@/components/Feedback/Loading/Loading";
+import Notice from "@/components/Feedback/Notice/Notice";
+import { MainLayout, PageBody } from "@/components/Layout";
+import GradientHeader from "@/components/Patterns/GradientHeader/GradientHeader";
+import SectionCard from "@/components/Patterns/SectionCard/SectionCard";
+import MainButton from "@/components/Primitives/Button/MainButton";
 import { Text } from "@/components/Primitives/Text/Text";
-import { Title } from "@/components/Primitives/Title/Title";
-import { colors } from "@/design/tokens";
-import { ExternalLink } from "lucide-react-native";
-import React from "react";
+import type { Tone } from "@/design/tokens";
+import {
+  Building2,
+  CircleAlert,
+  CircleCheck,
+  ExternalLink,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
-import { usePayoutSetup } from "../hooks/usePayoutSetup";
+import usePayoutSetup, { type StorePaymentSetup } from "../hooks/usePayoutSetup";
 import { NAMESPACE } from "../i18n";
-import { Content, OuterContainer, ScrollContainer } from "../ui/layout/Container";
 
-/** Profile → Cobros (MOB-6): where a business's buyers' payments land. */
+const STATES = {
+  connected: { icon: CircleCheck, tone: "emerald" },
+  reconnect: { icon: CircleAlert, tone: "red" },
+  disconnected: { icon: Wallet, tone: "amber" },
+} as const satisfies Record<string, { icon: LucideIcon; tone: Tone }>;
+
+/** Where the payments of a business's buyers land. */
 export default function PayoutSetupScreen() {
-  const { t, i18n } = useTranslation(NAMESPACE);
-  const { isBusiness, setup, loading, openOnWeb } = usePayoutSetup();
-
-  const state = setup?.connected ? "connected" : setup?.needsReconnect ? "reconnect" : "disconnected";
-  const percent = new Intl.NumberFormat(i18n.language, {
-    style: "percent",
-    maximumFractionDigits: 2,
-  }).format(setup?.commissionRate ?? 0);
+  const { t } = useTranslation(NAMESPACE);
+  const { isBusiness, setup, loading, refetch, openOnWeb } = usePayoutSetup();
 
   return (
-    <OuterContainer enableBottomInset>
-      <ScrollContainer enableContentContainerStyle>
-        <Content>
-          <View style={styles.card}>
-            <Title level="h5">{t("payouts.title")}</Title>
-            {!isBusiness ? (
-              <Text variant="p" color="secondary">
-                {t("payouts.businessOnly")}
-              </Text>
-            ) : loading ? (
-              <ActivityIndicator color={colors.primary} />
-            ) : (
-              <>
-                <Text variant="span" color={state === "connected" ? "primary" : "secondary"}>
-                  {t(`payouts.status.${state}`)}
-                </Text>
-                {setup?.accountId ? (
-                  <Text variant="small" color="secondary">
-                    {t("payouts.account", { id: setup.accountId })}
-                  </Text>
-                ) : null}
-                <Text variant="p">{t(`payouts.explain.${state}`)}</Text>
-                <Text variant="small" color="secondary">
-                  {t("payouts.commission", { percent })}
-                </Text>
-                <MainButton
-                  text={t(state === "connected" ? "payouts.manageOnWeb" : "payouts.connectOnWeb")}
-                  variant={state === "connected" ? "outline" : "primary"}
-                  rightIcon={ExternalLink}
-                  onPress={() => void openOnWeb()}
-                />
-                <Text variant="small" color="secondary">
-                  {t("payouts.webNote")}
-                </Text>
-              </>
-            )}
-          </View>
-        </Content>
-      </ScrollContainer>
-    </OuterContainer>
+    <MainLayout>
+      <GradientHeader icon={Wallet} tone="teal" title={t("payouts.title")} subtitle={t("payouts.subtitle")} />
+      <PageBody>
+        {!isBusiness ? (
+          <Notice icon={Building2} description={t("payouts.businessOnly")} />
+        ) : setup ? (
+          <PayoutAccount setup={setup} onOpen={openOnWeb} />
+        ) : loading ? (
+          <Loading fill />
+        ) : (
+          <LoadError fill onRetry={refetch} />
+        )}
+      </PageBody>
+    </MainLayout>
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: 12,
-    padding: 16,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-  },
-});
+interface PayoutAccountProps {
+  setup: StorePaymentSetup;
+  onOpen: () => Promise<void>;
+}
+
+function PayoutAccount({ setup, onOpen }: PayoutAccountProps) {
+  const { t, i18n } = useTranslation(NAMESPACE);
+  const state = setup.connected ? "connected" : setup.needsReconnect ? "reconnect" : "disconnected";
+  const percent = new Intl.NumberFormat(i18n.language, {
+    style: "percent",
+    maximumFractionDigits: 2,
+  }).format(setup.commissionRate);
+
+  return (
+    <SectionCard
+      {...STATES[state]}
+      title={t(`payouts.status.${state}`)}
+      description={setup.accountId ? t("payouts.account", { id: setup.accountId }) : undefined}
+    >
+      <Text className="leading-6">{t(`payouts.explain.${state}`)}</Text>
+      <Text size="sm" color="secondary">
+        {t("payouts.commission", { percent })}
+      </Text>
+      <MainButton
+        text={t(state === "connected" ? "payouts.manageOnWeb" : "payouts.connectOnWeb")}
+        variant={state === "connected" ? "outline" : "primary"}
+        rightIcon={ExternalLink}
+        onPress={() => void onOpen()}
+        fullWidth
+      />
+      <Text size="sm" color="secondary">
+        {t("payouts.webNote")}
+      </Text>
+    </SectionCard>
+  );
+}

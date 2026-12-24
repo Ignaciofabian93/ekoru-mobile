@@ -1,22 +1,15 @@
 {
   "services": "Servicios",
   "headerSubtitle": "Encuentra servicios sostenibles cerca de ti.",
-  "searchServices": "Buscar servicios...",
   "browseCategories": "Explorar categorías",
-  "available": "disponibles",
   "subcategories": "Subcategorías",
-  "featuredServices": "Servicios destacados",
   "provider": "Proveedor",
-  "quotation": "Cotización",
   "noServices": "Sin servicios aún",
   "offerService": "Ofrece tu servicio ecológico",
   "serviceCategorySubtitle": "Explora servicios en esta categoría.",
   "serviceSubcategorySubtitle": "Servicios disponibles en esta subcategoría.",
   "products": "Servicios",
-  "results": "resultados",
-  "rows": "Filas",
   "detail": {
-    "title": "Servicio",
     "notFound": "Este servicio ya no está disponible.",
     "summary": {
       "from": "Desde",
@@ -24,17 +17,7 @@
       "onQuotation": "A convenir",
       "onQuotationHint": "El prestador te entrega un presupuesto según el trabajo",
       "noPrice": "Precio a consultar",
-      "noReviews": "Sin reseñas aún",
-      "available": "Disponible ahora",
-      "unavailable": "No disponible por ahora",
-      "reviews_one": "{{count}} reseña",
-      "reviews_other": "{{count}} reseñas"
-    },
-    "pricingTypes": {
-      "FIXED": "Precio fijo",
-      "QUOTATION": "Por cotización",
-      "HOURLY": "Por hora",
-      "PACKAGE": "Por paquete"
+      "available": "Disponible ahora"
     },
     "details": {
       "title": "Detalles del servicio",
@@ -47,11 +30,11 @@
       "advanceBooking": "Reserva con anticipación",
       "advanceBookingValue": "{{days}} días",
       "yes": "Sí",
-      "no": "No"
+      "no": "No",
+      "priceRange": "Rango de precio"
     },
     "actions": {
       "book": "Reservar este servicio",
-      "ownListing": "Este es tu servicio — no puedes contratarte a ti mismo.",
       "requestQuote": "Solicitar cotización",
       "quotesUnavailable": "Este servicio se cotiza según el trabajo, y el proveedor todavía no recibe pagos en EKORU. Mientras, escríbele."
     },
@@ -69,8 +52,7 @@
       "sentTitle": "Reserva solicitada",
       "sentBody": "El proveedor confirmará pronto. Puedes seguirla en Perfil → Reservas.",
       "errors": {
-        "missingDate": "Elige una fecha para la reserva",
-        "failed": "No pudimos enviar la reserva. Inténtalo nuevamente."
+        "failed": "No pudimos enviar la reserva"
       },
       "datePlaceholder": "Elige una fecha",
       "confirmDate": "Confirmar",
@@ -92,9 +74,18 @@
       "sentBody": "Te avisaremos cuando el proveedor responda. Síguela en Perfil → Mis cotizaciones.",
       "viewQuotes": "Ver mis cotizaciones",
       "errors": {
-        "incomplete": "Agrega un asunto y describe lo que necesitas",
-        "failed": "No pudimos enviar la solicitud. Inténtalo nuevamente."
+        "failed": "No pudimos enviar la solicitud"
       }
+    },
+    "packages": {
+      "title": "Paquetes de este proveedor",
+      "validity_one": "Válido por {{count}} día",
+      "validity_other": "Válido por {{count}} días",
+      "unnamedItem": "Servicio incluido"
+    },
+    "faqs": {
+      "title": "Preguntas frecuentes"
     }
-  }
+  },
+  "offerServiceCta": "Publicar un servicio"
 }

@@ -18,7 +18,6 @@
   },
   "info": {
     "title": "Autres façons de nous joindre",
-    "email": "contacto@ekoru.cl",
     "responseTime": "Nous répondons généralement dans les 24 heures"
   },
   "success": {
@@ -28,5 +27,33 @@
   "error": {
     "title": "Quelque chose s'est mal passé",
     "message": "Nous n'avons pas pu envoyer votre message. Veuillez réessayer ou nous écrire directement."
+  },
+  "report": {
+    "link": "Signaler l'annonce",
+    "linkSeller": "Signaler le compte",
+    "title": "Qu'est-ce qui ne va pas?",
+    "intro": "Notre équipe l'examinera. L'autre personne ne saura pas qui l'a signalé.",
+    "reasons": {
+      "SCAM": "Fraude possible",
+      "PROHIBITED": "Quelque chose qu'on ne peut pas vendre",
+      "MISLEADING": "Information fausse",
+      "INAPPROPRIATE": "Contenu offensant",
+      "SPAM": "Pourriel",
+      "OTHER": "Autre raison"
+    },
+    "hints": {
+      "SCAM": "Demande de payer hors d'EKORU, ou ne livre pas.",
+      "PROHIBITED": "Articles illégaux, contrefaits ou dangereux.",
+      "MISLEADING": "Les photos, le prix ou la description ne correspondent pas.",
+      "INAPPROPRIATE": "Textes ou images qui s'en prennent à d'autres personnes.",
+      "SPAM": "Publicité ou annonces répétées.",
+      "OTHER": "Dites-nous ce qui se passe dans les détails."
+    },
+    "details": "Détails",
+    "detailsPlaceholder": "Ce qui peut nous aider à l'examiner",
+    "send": "Envoyer le signalement",
+    "sent": "Merci de nous avoir prévenus",
+    "sentHint": "Nous l'examinerons bientôt.",
+    "error": "Nous n'avons pas pu envoyer votre signalement. Veuillez réessayer."
   }
 }

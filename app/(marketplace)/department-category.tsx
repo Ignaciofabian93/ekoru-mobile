@@ -1,5 +1,1 @@
-import DepartmentCategoryScreen from "@/features/marketplace/screens/DepartmentCategoryScreen";
-
-export default function DepartmentCategory() {
-  return <DepartmentCategoryScreen />;
-}
+export { default } from "@/features/marketplace/screens/DepartmentCategoryScreen";

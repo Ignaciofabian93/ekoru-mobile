@@ -1,0 +1,10 @@
+{
+  "country": "Country",
+  "countryPlaceholder": "Select a country",
+  "region": "State",
+  "regionPlaceholder": "Select a state",
+  "city": "City",
+  "cityPlaceholder": "Select a city",
+  "county": "County",
+  "countyPlaceholder": "Select a county"
+}

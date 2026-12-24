@@ -1,57 +1,27 @@
+import ListRow, { ListGroup } from "@/components/Patterns/ListRow/ListRow";
 import { Text } from "@/components/Primitives/Text/Text";
-import { Title } from "@/components/Primitives/Title/Title";
+import useAppRouter from "@/hooks/useAppRouter";
 import Constants from "expo-constants";
-import { useRouter } from "expo-router";
-import { ChevronRight } from "lucide-react-native";
+import { FileText, Info } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
 import { NAMESPACE } from "./i18n";
 
 export default function AboutSection() {
   const { t } = useTranslation(NAMESPACE);
-  const router = useRouter();
-  const version = Constants.expoConfig?.version ?? "—";
+  const { navigate } = useAppRouter();
 
   return (
-    <View style={{ marginTop: 24 }}>
-      <Title level="h6" style={{ color: "#2f2f2f" }}>
-        {t("about.title")}
-      </Title>
-      <View style={styles.card}>
-        <View style={[styles.row, styles.rowBorder]}>
-          <Text>{t("about.version")}</Text>
-          <Text style={styles.muted}>{version}</Text>
-        </View>
-        <Pressable
-          style={[styles.row, styles.rowBorder]}
-          onPress={() => router.push("/(legal)/terms-and-policies")}
-        >
-          <Text>{t("about.termsOfService")}</Text>
-          <ChevronRight size={16} color="#9ca3af" strokeWidth={2} />
-        </Pressable>
-      </View>
-    </View>
+    <ListGroup title={t("about.title")}>
+      <ListRow
+        icon={Info}
+        title={t("about.version")}
+        trailing={<Text color="tertiary">{Constants.expoConfig?.version ?? "—"}</Text>}
+      />
+      <ListRow
+        icon={FileText}
+        title={t("about.termsOfService")}
+        onPress={() => navigate("/(legal)/terms-and-policies")}
+      />
+    </ListGroup>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    overflow: "hidden",
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-  },
-  rowBorder: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#e5e7eb",
-  },
-  muted: {
-    color: "#9ca3af",
-  },
-});

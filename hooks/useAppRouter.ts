@@ -1,86 +1,37 @@
 import { useRouter, type Href } from "expo-router";
-import { useTransition } from "react";
+import { NavigationContext } from "expo-router/react-navigation";
+import { useContext, useMemo, useTransition } from "react";
 
-/**
- * App-wide navigation hook.
- *
- * Wraps every Expo Router call in React's startTransition so that Fabric
- * batches the navigation tree swap with any concurrent state updates (e.g.
- * clearing a loading spinner) into a single deferred commit — preventing the
- * "addViewAt: View already has a parent" IllegalStateException on the New
- * Architecture.
- *
- * Also surfaces `isPending` so callers can show an in-flight indicator while
- * the transition is in progress.
- *
- * Usage:
- *   const { navigate, replace, back, isPending } = useAppRouter();
- *
- *   navigate("/(tabs)");
- *   replace("/(auth)");
- *   back();
- */
+/** App-wide navigation. The transitions keep Fabric from crashing ("View already has a parent"). */
 export default function useAppRouter() {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const screen = useContext(NavigationContext);
+  const [, startTransition] = useTransition();
 
-  /**
-   * Push a new route onto the stack.
-   * Equivalent to router.push — adds an entry to the history stack.
-   * `onTransition` runs inside the same startTransition batch, so any state
-   * updates it triggers (e.g. clearing a loading flag) are committed together
-   * with the navigation, preventing Fabric double-parent crashes.
-   */
-  const navigate = (href: Href, onTransition?: () => void) => {
-    startTransition(() => {
-      onTransition?.();
-      router.push(href);
-    });
-  };
+  return useMemo(() => {
+    const run = (action: () => void, onTransition?: () => void) =>
+      startTransition(() => {
+        onTransition?.();
+        action();
+      });
 
-  /**
-   * Replace the current route without adding to the history stack.
-   * Use this after login/logout so the user can't navigate back to auth.
-   */
-  const replace = (href: Href, onTransition?: () => void) => {
-    startTransition(() => {
-      onTransition?.();
-      router.replace(href);
-    });
-  };
-
-  /**
-   * Go back to the previous screen.
-   * Falls back to replacing with `fallback` if there is no history to pop.
-   */
-  const back = (fallback: Href = "/(tabs)", onTransition?: () => void) => {
-    startTransition(() => {
-      onTransition?.();
-      if (router.canGoBack()) {
-        router.back();
-      } else {
-        router.replace(fallback);
-      }
-    });
-  };
-
-  /**
-   * Dismiss the current modal or stack, going back to the nearest non-modal route.
-   * Equivalent to router.dismiss().
-   */
-  const dismiss = (onTransition?: () => void) => {
-    startTransition(() => {
-      onTransition?.();
-      router.dismiss();
-    });
-  };
-
-  return {
-    navigate,
-    replace,
-    back,
-    dismiss,
-    /** True while the transition is in-flight — use to drive loading indicators. */
-    isPending,
-  };
+    return {
+      navigate: (href: Href, onTransition?: () => void) => run(() => router.push(href), onTransition),
+      /** Leaves no history entry: for sign-in and sign-out. */
+      replace: (href: Href, onTransition?: () => void) => run(() => router.replace(href), onTransition),
+      /** Goes back to a page open below; if it isn't, it takes this one's place. */
+      dismissTo: (href: Href, onTransition?: () => void) => run(() => router.dismissTo(href), onTransition),
+      /** To the home or another tab: they stay open below every screen, and pushing them stacks them twice. */
+      goToTab: (tab: Href = "/(tabs)", onTransition?: () => void) =>
+        run(() => (router.canDismiss() ? router.dismissTo(tab) : router.navigate(tab)), onTransition),
+      /** Goes back, or to `fallback` when there is no history. */
+      back: (fallback: Href = "/(tabs)", onTransition?: () => void) =>
+        run(() => {
+          // Whoever left while the form was saving isn't taken back twice
+          if (screen && !screen.isFocused()) return;
+          if (router.canGoBack()) router.back();
+          else router.replace(fallback);
+        }, onTransition),
+    };
+  }, [router, screen]);
 }

@@ -2,7 +2,6 @@
   "screenTitle": "Términos, Políticas y Condiciones",
   "version": "Versión {{version}}, vigente desde el {{date}}",
   "unavailable": "No pudimos cargar los Términos y Políticas.",
-  "retry": "Reintentar",
   "gate": {
     "title": "Actualizamos los Términos y Políticas",
     "firstTitle": "Aceptá los Términos y Políticas",

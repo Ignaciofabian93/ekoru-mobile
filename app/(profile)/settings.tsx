@@ -1,5 +1,1 @@
-import SettingsScreen from "@/features/profile/screens/SettingsScreen";
-
-export default function Settings() {
-  return <SettingsScreen />;
-}
+export { default } from "@/features/profile/screens/SettingsScreen";

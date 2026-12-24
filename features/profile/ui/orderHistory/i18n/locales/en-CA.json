@@ -21,7 +21,8 @@
     "title": "No orders yet",
     "subtitle": "Your purchase history will appear here."
   },
-  "error": "We could not load your orders. Pull down to try again.",
+  "error": "We couldn't load your orders",
   "pay": "Pay {{amount}}",
-  "payHint": "You pay with Mercado Pago. Orders left unpaid for an hour are cancelled."
+  "payHint": "You pay with Mercado Pago. Orders left unpaid for an hour are cancelled.",
+  "payError": "We couldn't start the payment"
 }

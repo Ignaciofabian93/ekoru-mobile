@@ -2,9 +2,8 @@
 const mockDictionary: Record<string, string> = {
   "meta.noBusinessName": "Tienda sin nombre",
   "businessTag.zeroWaste": "Cero residuos",
-  "count.productsOne": "{{value}} producto",
-  "count.productsOther": "{{value}} productos",
-  "count.servicesOther": "{{value}} servicios",
+  published_one: "{{count}} publicación",
+  published_other: "{{count}} publicaciones",
   "cta.store": "Explorar tienda",
   "cta.provider": "Ver proveedor",
   "badges.verified": "Verificado",
@@ -12,8 +11,10 @@ const mockDictionary: Record<string, string> = {
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: { value?: string }) =>
-      (mockDictionary[key] ?? key).replace("{{value}}", options?.value ?? ""),
+    t: (key: string, options?: { count: number }) => {
+      const form = options ? `${key}_${options.count === 1 ? "one" : "other"}` : key;
+      return (mockDictionary[form] ?? key).replace("{{count}}", String(options?.count));
+    },
   }),
 }));
 
@@ -22,7 +23,7 @@ jest.mock("@/i18n", () => ({ registerTranslations: jest.fn() }));
 jest.mock("@/config/endpoints", () => ({ IMAGES_PUBLIC_BASE_URL: "https://img.test" }));
 
 import type { Seller } from "@/types/user";
-import { act, renderHook } from "@testing-library/react-native";
+import { renderHook } from "@testing-library/react-native";
 import useBusinessCard from "../hooks/useBusinessCard";
 
 function businessSeller(profile: Record<string, unknown> = {}, seller: Partial<Seller> = {}): Seller {
@@ -44,8 +45,8 @@ function businessSeller(profile: Record<string, unknown> = {}, seller: Partial<S
 }
 
 describe("useBusinessCard", () => {
-  it("reads and tidies the business profile", () => {
-    const { result } = renderHook(() =>
+  it("reads and tidies the business profile", async () => {
+    const { result } = await renderHook(() =>
       useBusinessCard({ cardType: "store", business: businessSeller() }),
     );
 
@@ -59,13 +60,13 @@ describe("useBusinessCard", () => {
       countLabel: null,
       ctaLabel: "Explorar tienda",
       verifiedLabel: "Verificado",
-      coverUri: "https://cdn.test/cover.jpg",
-      logoUri: "https://img.test/logos/verde.webp",
+      cover: "https://cdn.test/cover.jpg",
+      logo: "https://img.test/logos/verde.webp",
     });
   });
 
-  it("falls back when the profile is missing fields", () => {
-    const { result } = renderHook(() =>
+  it("falls back when the profile is missing fields", async () => {
+    const { result } = await renderHook(() =>
       useBusinessCard({
         cardType: "provider",
         business: businessSeller(
@@ -83,49 +84,36 @@ describe("useBusinessCard", () => {
       isVerified: false,
       tag: null,
       ctaLabel: "Ver proveedor",
-      coverUri: undefined,
-      logoUri: undefined,
+      cover: undefined,
+      logo: undefined,
     });
   });
 
-  it("treats a person seller as a business with no profile data", () => {
+  it("treats a person seller as a business with no profile data", async () => {
     const person = businessSeller({ __typename: "PersonProfile", firstName: "Ana" });
-    const { result } = renderHook(() => useBusinessCard({ cardType: "store", business: person }));
+    const { result } = await renderHook(() => useBusinessCard({ cardType: "store", business: person }));
 
     expect(result.current.name).toBe("Tienda sin nombre");
     expect(result.current.tag).toBeNull();
   });
 
-  it("hides a tag the dictionary doesn't know yet", () => {
-    const { result } = renderHook(() =>
+  it("hides a tag the dictionary doesn't know yet", async () => {
+    const { result } = await renderHook(() =>
       useBusinessCard({ cardType: "store", business: businessSeller({ tags: ["brandNewTag"] }) }),
     );
 
     expect(result.current.tag).toBeNull();
   });
 
-  it("labels the catalogue count in singular and plural", () => {
-    const one = renderHook(() =>
+  it("counts what it has published, whatever its kind", async () => {
+    const one = await renderHook(() =>
       useBusinessCard({ cardType: "store", business: businessSeller(), count: 1 }),
     );
-    const many = renderHook(() =>
+    const many = await renderHook(() =>
       useBusinessCard({ cardType: "provider", business: businessSeller(), count: 12 }),
     );
 
-    expect(one.result.current.countLabel).toBe("1 producto");
-    expect(many.result.current.countLabel).toBe("12 servicios");
-  });
-
-  it("drops an image's URL once it fails to load", () => {
-    const { result } = renderHook(() =>
-      useBusinessCard({ cardType: "store", business: businessSeller() }),
-    );
-
-    act(() => result.current.onCoverError());
-    expect(result.current.coverUri).toBeUndefined();
-    expect(result.current.logoUri).toBe("https://img.test/logos/verde.webp");
-
-    act(() => result.current.onLogoError());
-    expect(result.current.logoUri).toBeUndefined();
+    expect(one.result.current.countLabel).toBe("1 publicación");
+    expect(many.result.current.countLabel).toBe("12 publicaciones");
   });
 });

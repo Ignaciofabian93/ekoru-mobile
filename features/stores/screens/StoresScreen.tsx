@@ -1,87 +1,32 @@
-import { Text } from "@/components/Primitives/Text/Text";
-import { colors } from "@/design/tokens";
-import Header from "@/features/marketplace/ui/header/Header";
-import {
-  ContentContainer,
-  OuterContainer,
-  ScrollContainer,
-} from "@/features/marketplace/ui/layout/Container";
-import useStoreCatalog from "@/features/stores/hooks/useStoreCatalog";
-import { NAMESPACE } from "@/features/stores/i18n";
-import StoreCategoryList from "@/features/stores/ui/StoreCategoryList";
-import { apiLanguage } from "@/i18n/locale";
-import { Leaf } from "lucide-react-native";
+import { MainLayout, VerticalScroll } from "@/components/Layout";
+import AdBanner from "@/components/Patterns/AdBanner/AdBanner";
+import { CategoryList } from "@/components/Patterns/Catalog";
+import PageHero from "@/components/Patterns/PageHero/PageHero";
+import useAppRouter from "@/hooks/useAppRouter";
+import useRequireAuth from "@/hooks/useRequireAuth";
+import { Store } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { NAMESPACE } from "../i18n";
 
-const wallpaperImage = require("@/assets/images/wallpaper-2.jpg");
+const WALLPAPER = require("@/assets/images/wallpaper-2.jpg");
 
 export default function StoresScreen() {
-  const { t, i18n } = useTranslation(NAMESPACE);
-  const { categories, loading } = useStoreCatalog(
-    apiLanguage(i18n.language),
-  );
+  const { t } = useTranslation(NAMESPACE);
+  const { goToTab } = useAppRouter();
+  const { requireAuth } = useRequireAuth();
 
   return (
-    <OuterContainer enableBottomInset>
-      <ScrollContainer>
-        <Header wallpaperImage={wallpaperImage} title={t("stores")} subtitle={t("headerSubtitle")} />
-        <ContentContainer>
-          {/* ── Store categories (live) ────────────────────────────── */}
-          <StoreCategoryList categories={categories} loading={loading} />
-
-          {/* ── Sell banner ────────────────────────────────────────── */}
-          <View style={styles.banner}>
-            <View style={styles.bannerIcon}>
-              <Leaf size={20} color={colors.primary} strokeWidth={2} />
-            </View>
-            <Text size="sm" weight="medium" style={styles.bannerText} numberOfLines={2}>
-              {t("sellSustainably")}
-            </Text>
-            <Pressable style={styles.openBtn}>
-              <Text size="xs" weight="semibold" style={styles.openLabel}>
-                {t("openStore")}
-              </Text>
-            </Pressable>
-          </View>
-        </ContentContainer>
-      </ScrollContainer>
-    </OuterContainer>
+    <MainLayout>
+      <PageHero title={t("stores")} subtitle={t("headerSubtitle")} wallpaper={WALLPAPER} />
+      <VerticalScroll>
+        <CategoryList kind="stores" title={t("browseCategories")} icon={Store} tone="cyan" />
+        <AdBanner
+          variant="sky"
+          title={t("sellSustainably")}
+          ctaText={t("openStore")}
+          onPress={() => requireAuth() && goToTab("/(tabs)/publish")}
+        />
+      </VerticalScroll>
+    </MainLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  banner: {
-    marginTop: 32,
-    marginBottom: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: colors.primaryLightBg,
-    borderRadius: 12,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: colors.borderFocus,
-  },
-  bannerIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  bannerText: {
-    flex: 1,
-    color: colors.primaryDark,
-  },
-  openBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    backgroundColor: colors.primaryDark,
-    borderRadius: 8,
-  },
-  openLabel: {
-    color: "#fff",
-  },
-});

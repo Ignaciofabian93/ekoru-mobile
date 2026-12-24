@@ -3,10 +3,9 @@
 <div align="center">
   <p><strong>React Native mobile app for Ekoru — Chile's sustainable marketplace</strong></p>
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org/)
-[![Expo](https://img.shields.io/badge/Expo-SDK%2054-000020.svg)](https://expo.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue.svg)](https://www.typescriptlang.org/)
+[![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020.svg)](https://expo.dev/)
 [![GraphQL](https://img.shields.io/badge/GraphQL-Apollo%20Client-E10098.svg)](https://www.apollographql.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 </div>
 
@@ -24,14 +23,14 @@ This app connects to Ekoru's GraphQL Federation backend built with NestJS micros
 
 | Layer            | Technology                          |
 | ---------------- | ----------------------------------- |
-| Framework        | React Native + Expo SDK 54          |
+| Framework        | React Native + Expo SDK 58          |
 | Language         | TypeScript (strict)                 |
-| Data fetching    | Apollo Client 3 + GraphQL           |
+| Data fetching    | Apollo Client 4 + GraphQL           |
 | Navigation       | Expo Router (file-based)            |
 | Styling          | NativeWind (Tailwind for RN)        |
 | State management | Apollo cache + Zustand              |
 | Auth             | JWT via Apollo auth link            |
-| Notifications    | Expo Notifications                  |
+| Maps             | MapLibre + OpenFreeMap              |
 | Testing          | Jest + React Native Testing Library |
 
 ---
@@ -40,33 +39,30 @@ This app connects to Ekoru's GraphQL Federation backend built with NestJS micros
 
 ```
 ekoru-mobile/
-├── app/                        # Expo Router — file-based navigation
-│   ├── (auth)/                 # Auth screens (login, register)
-│   ├── (tabs)/                 # Main tab navigator
-│   │   ├── index.tsx           # Home / feed
-│   │   ├── explore.tsx         # Product search & browse
-│   │   ├── sell.tsx            # Create listing
-│   │   ├── impact.tsx          # Environmental impact dashboard
-│   │   └── profile.tsx         # User profile
-│   └── product/[id].tsx        # Product detail
-│
-├── components/                 # Shared UI components (RN-specific)
-│   ├── ui/                     # Base components (Button, Input, Card...)
-│   ├── product/                # Product-specific components
-│   └── impact/                 # Environmental impact widgets
-│
-├── lib/
-│   ├── apollo/                 # Apollo Client setup + auth link
-│   ├── graphql/                # Generated types + query/mutation files
-│   └── hooks/                  # Custom hooks
-│
-├── tokens/                     # Design tokens (shared with ekoru-ui)
-│   ├── colors.ts
-│   ├── spacing.ts
-│   └── typography.ts
-│
-└── types/                      # Global TypeScript types
+├── app/                 # Expo Router — thin route files that render a feature's screen
+├── features/<name>/     # screens/, ui/, hooks/, i18n/ and constants/ of one feature
+├── components/          # Shared by several features
+│   ├── Primitives/      # Button, Chip, Input, Avatar…
+│   ├── Patterns/        # PageHero, SectionCard, ListRow…
+│   ├── Cards/           # Product, business and record cards
+│   ├── Overlays/        # Modal, BottomSheet, PhotoViewer…
+│   ├── Feedback/        # Loading, EmptyState, Toast…
+│   ├── Navigation/      # Header, tab bar, drawer
+│   └── Layout/          # Containers and measures every screen shares
+├── design/              # Tokens, gradients and the classes of each variant
+├── hooks/               # Hooks shared by several features
+├── store/               # Zustand stores: session, cart, locations
+├── utils/               # Pure helpers: formats, routes, seller, images
+├── lib/                 # Apollo, storage, logger, toasts
+├── api/                 # REST calls
+├── graphql/             # Queries, mutations and fragments
+├── i18n/                # Six locales and their setup
+├── plugins/             # Changes to the native projects, which are generated
+└── types/               # Shared TypeScript types
 ```
+
+The rules behind it are in [docs/HOMOLOGATION.md](docs/HOMOLOGATION.md).
+What is left to do is in [BACKLOG.md](BACKLOG.md).
 
 ---
 
@@ -74,11 +70,11 @@ ekoru-mobile/
 
 ### Prerequisites
 
-- Node.js 20+
-- pnpm 9+
-- Expo CLI: `npm install -g expo-cli`
-- iOS: Xcode 15+ / macOS
-- Android: Android Studio + emulator, or physical device with Expo Go
+- Node.js 22.13+
+- iOS: Xcode 26.4+ / macOS
+- Android: Android Studio + emulator, or a physical device
+
+The app has native modules that Expo Go doesn't include, so it runs in a build of its own: `npm run android` or `npm run ios` make it.
 
 ### Installation
 
@@ -88,35 +84,27 @@ git clone https://github.com/your-org/ekoru-mobile.git
 cd ekoru-mobile
 
 # Install dependencies
-pnpm install
-
-# Copy environment variables
-cp .env.example .env.local
+npm install
 ```
 
 ### Environment Variables
 
 ```env
 # .env.local
-EXPO_PUBLIC_GRAPHQL_URL=http://localhost:4000/graphql
-EXPO_PUBLIC_API_URL=http://localhost:4000
-EXPO_PUBLIC_ENV=development
+EXPO_PUBLIC_ENVIRONMENT=staging
 ```
+
+The only one the app reads: `development` (by default) and `staging` use the staging API, and `production` the real one. The addresses are in `config/endpoints.ts`.
 
 ### Running the App
 
 ```bash
-# Start Expo dev server
-pnpm start
+# Build and run on Android or iOS
+npm run android
+npm run ios
 
-# Run on iOS simulator
-pnpm ios
-
-# Run on Android emulator
-pnpm android
-
-# Run on web (for testing)
-pnpm web
+# Start the dev server, with a build already installed
+npm start
 ```
 
 ---
@@ -125,24 +113,24 @@ pnpm web
 
 This app connects to Ekoru's Apollo Federation gateway which composes the following subgraphs:
 
-| Subgraph        | Responsibility                      |
-| --------------- | ----------------------------------- |
-| `users`         | Auth, profiles, sessions            |
-| `products`      | Listings, categories, search        |
-| `transactions`  | Purchases, exchanges, payments      |
-| `notifications` | Push notifications, in-app alerts   |
-| `impact`        | Environmental metrics, CO₂ tracking |
+| Subgraph         | Responsibility                                                    |
+| ---------------- | ----------------------------------------------------------------- |
+| `users`          | Accounts, sessions, profiles, plans, points, notices, legal texts |
+| `marketplace`    | Second-hand listings, their categories and environmental impact   |
+| `stores`         | Store products, their categories and reviews                      |
+| `services`       | Services, quotations, bookings and their reviews                  |
+| `transactions`   | Orders, payments, deals between people, chat and reports          |
+| `search`         | Search across the three catalogs                                  |
+| `blog-community` | Posts and events, switched off in the app                         |
 
 ## Scripts
 
 ```bash
-npm start          # Start Expo dev server
-npm ios            # Run on iOS simulator
-npm android        # Run on Android emulator
-npm test           # Run tests with Jest
-npm test:watch     # Run tests in watch mode
-npm lint           # ESLint
-npm typecheck      # TypeScript type check
+npm test                # Tests
+npm run lint            # ESLint
+npm run typecheck       # TypeScript
+npm run check:graphql   # Every operation, against the staging API
+npm run check           # All of the above
 ```
 
 ---
@@ -161,4 +149,4 @@ This is a private project. For questions or contributions, contact the Ekoru eng
 
 ## License
 
-MIT — see [LICENSE](LICENSE) for details.
+Private: all rights reserved.

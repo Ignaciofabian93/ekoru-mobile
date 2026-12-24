@@ -1,57 +1,33 @@
-import { useState } from "react";
-import useDepartments from "../hooks/useDepartments";
-import useProductFilters from "../hooks/useProductFilters";
+import { MarketplaceCard } from "@/components/Cards/ProductCards";
+import { MainLayout, VerticalScroll } from "@/components/Layout";
+import { Listing } from "@/components/Patterns/Catalog";
+import PageHero from "@/components/Patterns/PageHero/PageHero";
+import { useTranslation } from "react-i18next";
+import { PRODUCT_FILTERS } from "../constants/filters";
 import useProducts from "../hooks/useProducts";
+import { NAMESPACE } from "../i18n";
 import DepartmentsSection from "../ui/DepartmentsSection";
-import FeaturedProductsSection from "../ui/FeaturedProductsSection";
-import Header from "../ui/header/Header";
-import { ContentContainer, OuterContainer, ScrollContainer } from "../ui/layout/Container";
-import ProductFiltersSheet from "../ui/ProductFiltersSheet";
 
 export default function MarketplaceScreen() {
-  const { departments, loading: departmentsLoading } = useDepartments();
-  const fp = useProductFilters();
-  const { products, pageInfo } = useProducts({
-    page: fp.page,
-    pageSize: fp.pageSize,
-    filter: fp.filterInput,
-    sort: fp.sortInput,
-  });
-  const [filtersVisible, setFiltersVisible] = useState(false);
-
-  const wallpaperImage = require("@/assets/images/wallpaper-1.jpg");
+  const { t } = useTranslation(NAMESPACE);
+  const { items, ...list } = useProducts();
 
   return (
-    <OuterContainer enableBottomInset>
-      <ScrollContainer>
-        <Header wallpaperImage={wallpaperImage} />
-        <ContentContainer>
-          {/* ── Departments from DB ────────────────────────────────── */}
-          <DepartmentsSection
-            departments={departments}
-            loading={departmentsLoading}
-            setFiltersVisible={setFiltersVisible}
-          />
-
-          {/* ── Featured products (live) ───────────────────────────── */}
-          <FeaturedProductsSection
-            products={products}
-            filteredCount={pageInfo?.totalCount ?? products.length}
-            page={pageInfo?.currentPage ?? 1}
-            totalPages={pageInfo?.totalPages ?? 1}
-            itemsPerPage={fp.pageSize}
-            onGoToPage={fp.setPage}
-            onChangeItemsPerPage={fp.setPageSize}
-          />
-        </ContentContainer>
-      </ScrollContainer>
-
-      <ProductFiltersSheet
-        visible={filtersVisible}
-        initialFilters={fp.filters}
-        onApply={fp.applyFilters}
-        onClose={() => setFiltersVisible(false)}
-      />
-    </OuterContainer>
+    <MainLayout>
+      <PageHero title={t("marketplace")} subtitle={t("headerSubtitle")} />
+      <VerticalScroll>
+        <DepartmentsSection />
+        <Listing
+          title={t("featuredProducts")}
+          list={list}
+          filterFields={PRODUCT_FILTERS}
+          empty={t("noProductsYet")}
+        >
+          {items.map((product) => (
+            <MarketplaceCard key={product.id} product={product} />
+          ))}
+        </Listing>
+      </VerticalScroll>
+    </MainLayout>
   );
 }

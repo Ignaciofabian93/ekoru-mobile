@@ -2,7 +2,6 @@
   "screenTitle": "Terms, Policies and Conditions",
   "version": "Version {{version}}, in force since {{date}}",
   "unavailable": "We couldn't load the Terms and Policies.",
-  "retry": "Try again",
   "gate": {
     "title": "We updated the Terms and Policies",
     "firstTitle": "Accept the Terms and Policies",

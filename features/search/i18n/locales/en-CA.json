@@ -3,8 +3,11 @@
   "placeholder": "Search products, stores, services...",
   "startTyping": "Start typing to search",
   "noResults": "No results for \"{{query}}\"",
-  "results": "results",
   "typePRODUCT": "Product",
   "typeSTORE_PRODUCT": "Store",
-  "typeSERVICE": "Service"
+  "typeSERVICE": "Service",
+  "emptyHint": "Try different or more general keywords.",
+  "loadError": "We couldn't run your search",
+  "results_one": "{{count}} result",
+  "results_other": "{{count}} results"
 }

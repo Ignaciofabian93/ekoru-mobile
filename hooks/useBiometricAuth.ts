@@ -1,47 +1,28 @@
-import * as localAuthentication from "expo-local-authentication";
-import { useEffect, useState } from "react";
+import * as LocalAuthentication from "expo-local-authentication";
+import { useCallback, useEffect, useState } from "react";
 
-export type BiometricType = "fingerprint" | "face" | "iris";
-
-interface UseBiometricAuthReturn {
-  isAvailable: boolean;
-  supportedTypes: BiometricType[];
-  authenticate: (promptMessage?: string) => Promise<boolean>;
-}
-
-export default function useBiometricAuth(): UseBiometricAuthReturn {
+/** The phone's own check: fingerprint or face, or its passcode when those fail. */
+export default function useBiometricAuth() {
   const [isAvailable, setIsAvailable] = useState(false);
-  const [supportedTypes, setSupportedTypes] = useState<BiometricType[]>([]);
+  const [hasFace, setHasFace] = useState(false);
 
   useEffect(() => {
     async function check() {
-      const hasHardware = await localAuthentication.hasHardwareAsync();
-      const isEnrolled = await localAuthentication.isEnrolledAsync();
-      if (hasHardware && isEnrolled) {
-        setIsAvailable(true);
-        const types = await localAuthentication.supportedAuthenticationTypesAsync();
-        setSupportedTypes(
-          types.map((t) => {
-            if (t === localAuthentication.AuthenticationType.FINGERPRINT) return "fingerprint";
-            if (t === localAuthentication.AuthenticationType.FACIAL_RECOGNITION) return "face";
-            return "iris";
-          }),
-        );
-      }
+      const { FACIAL_RECOGNITION, FINGERPRINT } = LocalAuthentication.AuthenticationType;
+      const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
+      // Android phones with both ask for the fingerprint
+      setHasFace(types.includes(FACIAL_RECOGNITION) && !types.includes(FINGERPRINT));
+      setIsAvailable(await LocalAuthentication.isEnrolledAsync());
     }
-    check();
+    void check();
   }, []);
 
-  const authenticate = async (promptMessage = "Authenticate to continue"): Promise<boolean> => {
-    if (!isAvailable) return false;
-    const result = await localAuthentication.authenticateAsync({
-      promptMessage,
-      fallbackLabel: "Use Passcode",
-      cancelLabel: "Cancel",
-      disableDeviceFallback: false,
-    });
-    return result.success;
-  };
+  /** False when they cancel or it isn't them. */
+  const authenticate = useCallback(
+    async (promptMessage: string): Promise<boolean> =>
+      (await LocalAuthentication.authenticateAsync({ promptMessage })).success,
+    [],
+  );
 
-  return { isAvailable, supportedTypes, authenticate };
+  return { isAvailable, hasFace, authenticate };
 }

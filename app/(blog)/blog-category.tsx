@@ -1,5 +1,1 @@
-import BlogCategory from "@/features/blog/screens/BlogCategory";
-
-export default function BlogCategoryPage() {
-  return <BlogCategory />;
-}
+export { default } from "@/features/blog/screens/BlogCategoryScreen";

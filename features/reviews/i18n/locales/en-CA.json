@@ -1,0 +1,25 @@
+{
+  "title": "Reviews",
+  "count_one": "{{count}} review",
+  "count_other": "{{count}} reviews",
+  "none": "No reviews yet",
+  "stars_one": "{{count}} star",
+  "stars_other": "{{count}} stars",
+  "verified": "Verified purchase",
+  "more": "See all reviews",
+  "delete": "Delete my review",
+  "deleteConfirm": "Delete your review?",
+  "deleteHint": "You can write another one whenever you want.",
+  "deleted": "You deleted your review",
+  "write": "Write a review",
+  "writeFor": "Review {{name}}",
+  "form": {
+    "title": "How did it go?",
+    "comment": "Comment (optional)",
+    "placeholder": "What should the next person know?",
+    "send": "Publish review",
+    "sent": "Thanks for your review",
+    "mine": "You already published your review. To change it, delete it and write another one."
+  },
+  "error": "We couldn't save your review"
+}

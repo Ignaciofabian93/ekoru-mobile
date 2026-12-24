@@ -1,39 +1,46 @@
 {
   "header": {
     "title": "Impact environnemental",
-    "subtitle": "Votre impact environnemental basé sur vos achats"
+    "subtitle": "Ce que vous avez évité en achetant et en vendant d'occasion"
   },
-  "yourTotalImpact": "Votre impact total",
-  "carbonSaved": "Carbone économisé",
-  "co2Unit": "kg CO₂",
-  "co2Sub": "= {{trees}} arbres/an",
-  "waterSaved": "Eau économisée",
-  "waterUnit": "litres",
-  "waterSub": "= {{days}} jours d'eau potable",
-  "wasteDiverted": "Déchets évités",
-  "wasteUnit": "kg",
-  "wasteSub": "de la décharge",
-  "impact": {
-    "metricCO2": "CO₂",
-    "metricWater": "Eau",
-    "metricWaste": "Déchets",
-    "impactByActivity": "Impact par activité",
-    "tapToCompare": "Appuyez pour comparer les métriques",
-    "activity_purchases": "Achats",
-    "activity_selling": "Ventes",
-    "activity_exchanges": "Échanges",
-    "transactions_other": "{{count}} transactions",
-    "co2Trend": "Tendance CO₂ économisé",
-    "kgSavedPerMonth": "kg économisés / mois",
-    "lastSixMonths": "6 derniers mois",
-    "trendVsLastMonth": "+{{pct}}% vs le mois dernier",
-    "sustainableMaterials": "Matériaux durables",
-    "acrossYourProducts": "Sur vos produits",
-    "realWorldEquivalents": "Équivalents concrets",
-    "equivTrees": "arbres plantés",
-    "equivWaterDays": "jours d'eau potable",
-    "equivWasteKg": "kg de déchets évités",
-    "howCalculated": "Comment est-ce calculé ?",
-    "calculationExplanation": "Votre impact est estimé à partir de données d'analyse du cycle de vie pour chaque catégorie de produit. Les valeurs représentent la différence entre l'achat neuf et l'achat d'occasion ou recyclé."
-  }
+  "loadError": "Impossible de charger votre impact",
+  "empty": {
+    "title": "Aucun impact en {{year}} pour l'instant",
+    "description": "Dès que vous aurez conclu un achat, une vente ou un échange, vous verrez ici combien de CO₂ et d'eau vous avez aidé à économiser.",
+    "business": "Nous mesurons les économies des articles d'occasion qui changent de main. La mesure pour les boutiques et les services arrive.",
+    "browse": "Parcourir la marketplace"
+  },
+  "totals": {
+    "co2": "CO₂ évité",
+    "water": "Eau économisée"
+  },
+  "figures": {
+    "items": "Produits",
+    "sales": "Achats et ventes",
+    "exchanges": "Échanges"
+  },
+  "equivalents": "Équivalents concrets",
+  "metrics": {
+    "co2": "CO₂",
+    "water": "Eau"
+  },
+  "months": {
+    "title": "Mois par mois"
+  },
+  "categories": {
+    "title": "Par catégorie",
+    "unknown": "Sans catégorie",
+    "items_one": "{{count}} produit",
+    "items_other": "{{count}} produits"
+  },
+  "topItems": {
+    "title": "Vos plus grandes économies de CO₂",
+    "unknown": "Produit",
+    "BUYER": "Reçu",
+    "SELLER": "Cédé",
+    "SALE": "Achat ou vente",
+    "EXCHANGE": "Échange"
+  },
+  "howCalculated": "Comment est-ce calculé ?",
+  "calculationExplanation": "Votre impact est estimé à partir de données d'analyse du cycle de vie pour chaque catégorie de produit : c'est la différence entre l'achat neuf et l'achat d'occasion. Il est calculé à la fin de chaque transaction et ne change pas ensuite."
 }

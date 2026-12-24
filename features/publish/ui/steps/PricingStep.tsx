@@ -1,95 +1,43 @@
+import { ListGroup, SwitchRow } from "@/components/Patterns/ListRow/ListRow";
 import Input from "@/components/Primitives/Input/Input";
-import { Text } from "@/components/Primitives/Text/Text";
-import { Title } from "@/components/Primitives/Title/Title";
-import { colors } from "@/design/tokens";
 import { ArrowLeftRight, DollarSign } from "lucide-react-native";
-import { StyleSheet, Switch, View } from "react-native";
-import type { PublishFormValues } from "../../types/PublishForm";
+import { useTranslation } from "react-i18next";
+import { NAMESPACE } from "../../i18n";
+import type { ProductValues, StepProps } from "../../types";
+import NumberField from "../fields/NumberField";
 
-interface Props {
-  values: PublishFormValues;
-  errors: Partial<Record<keyof PublishFormValues, string>>;
-  set: <K extends keyof PublishFormValues>(key: K, value: PublishFormValues[K]) => void;
-}
+export default function PricingStep({ values, errors, set }: StepProps<ProductValues>) {
+  const { t } = useTranslation(NAMESPACE);
 
-export default function PricingStep({ values, errors, set }: Props) {
   return (
-    <View style={styles.container}>
-      <Title level="h5" weight="semibold" style={styles.title}>
-        Pricing
-      </Title>
-
-      <Input
-        label="Price (CLP) *"
-        placeholder="e.g. 15000"
+    <>
+      <NumberField
+        label={`${t("form.price")} (CLP) *`}
+        placeholder={t("form.pricePlaceholder")}
         value={values.price}
-        onChangeText={(v) => set("price", v.replace(/[^0-9.]/g, ""))}
-        keyboardType="decimal-pad"
+        onChange={(price) => set("price", price)}
         leftIcon={DollarSign}
         errorMessage={errors.price}
-        width="full"
       />
-
-      {/* Exchange toggle */}
-      <View style={styles.toggleCard}>
-        <View style={styles.toggleLeft}>
-          <View style={styles.toggleIcon}>
-            <ArrowLeftRight size={18} color={colors.primary} strokeWidth={1.75} />
-          </View>
-          <View style={styles.toggleText}>
-            <Text size="sm" weight="semibold">
-              Open to exchange
-            </Text>
-            <Text size="xs" color="secondary" style={{ lineHeight: 18 }}>
-              Allow buyers to propose swaps instead of paying.
-            </Text>
-          </View>
-        </View>
-        <Switch
+      <ListGroup>
+        <SwitchRow
+          icon={ArrowLeftRight}
+          title={t("form.isExchangeable")}
+          description={t("form.isExchangeableHint")}
           value={values.isExchangeable}
-          onValueChange={(v) => set("isExchangeable", v)}
-          trackColor={{ false: colors.borderLight, true: colors.primary }}
-          thumbColor="#fff"
+          onChange={(isExchangeable) => set("isExchangeable", isExchangeable)}
         />
-      </View>
-    </View>
+      </ListGroup>
+      {values.isExchangeable ? (
+        <Input
+          label={t("form.interests")}
+          placeholder={t("form.interestsPlaceholder")}
+          hint={t("form.interestsHint")}
+          value={values.interests}
+          onChangeText={(interests) => set("interests", interests)}
+          maxLength={300}
+        />
+      ) : null}
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: 20,
-  },
-  title: {
-    marginBottom: 2,
-  },
-  toggleCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    padding: 14,
-    gap: 12,
-  },
-  toggleLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    flex: 1,
-  },
-  toggleIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: colors.background,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  toggleText: {
-    flex: 1,
-    gap: 2,
-  },
-});

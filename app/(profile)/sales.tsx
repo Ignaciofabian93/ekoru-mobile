@@ -1,5 +1,1 @@
-import SalesScreen from "@/features/profile/screens/SalesScreen";
-
-export default function Sales() {
-  return <SalesScreen />;
-}
+export { default } from "@/features/profile/screens/SalesScreen";

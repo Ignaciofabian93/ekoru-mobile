@@ -1,5 +1,1 @@
-import Search from "@/features/search/screens/Search";
-
-export default function SearchPage() {
-  return <Search />;
-}
+export { default } from "@/features/search/screens/SearchScreen";

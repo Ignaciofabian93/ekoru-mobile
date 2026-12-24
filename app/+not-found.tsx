@@ -1,15 +1,7 @@
 import ErrorScreen from "@/components/Feedback/ErrorScreen/ErrorScreen";
-import { Stack } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 export default function NotFoundScreen() {
-  return (
-    <>
-      <Stack.Screen options={{ headerShown: false }} />
-      <ErrorScreen
-        title="Page not found"
-        message="The screen you're looking for doesn't exist or may have been moved."
-        showHomeLink
-      />
-    </>
-  );
+  const { t } = useTranslation();
+  return <ErrorScreen title={t("errorScreen.notFoundTitle")} message={t("errorScreen.notFoundBody")} />;
 }

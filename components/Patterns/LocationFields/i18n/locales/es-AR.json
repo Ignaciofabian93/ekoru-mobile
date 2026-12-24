@@ -1,0 +1,10 @@
+{
+  "country": "País",
+  "countryPlaceholder": "Seleccioná un país",
+  "region": "Provincia",
+  "regionPlaceholder": "Seleccioná una provincia",
+  "city": "Ciudad",
+  "cityPlaceholder": "Seleccioná una ciudad",
+  "county": "Localidad",
+  "countyPlaceholder": "Seleccioná una localidad"
+}

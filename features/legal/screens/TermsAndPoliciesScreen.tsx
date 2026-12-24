@@ -1,152 +1,82 @@
-import { useQuery } from "@apollo/client/react";
-import React from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTranslation } from "react-i18next";
-
-import MainButton from "@/components/Primitives/Button/MainButton";
-import { colors } from "@/design/tokens";
+import LoadError from "@/components/Feedback/LoadError/LoadError";
+import Loading from "@/components/Feedback/Loading/Loading";
+import { MainLayout, PageBody } from "@/components/Layout";
+import GradientHeader from "@/components/Patterns/GradientHeader/GradientHeader";
+import SectionCard from "@/components/Patterns/SectionCard/SectionCard";
+import { Text } from "@/components/Primitives/Text/Text";
+import { Title } from "@/components/Primitives/Title/Title";
 import { CURRENT_TERMS, type TermsDocument } from "@/graphql/legal/terms";
-import { apiLanguage } from "@/i18n/locale";
-import "../i18n";
+import useApiLanguage from "@/hooks/useApiLanguage";
+import { formatDate } from "@/utils/formatDate";
+import { useQuery } from "@apollo/client/react";
+import { ScrollText } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { NAMESPACE } from "../i18n";
 
-/**
- * The Terms and Policies in force, from the API (LEG-1). The panel edits and
- * publishes them, so the app no longer carries its own copy (which had fallen
- * behind the web). Blocks are plain text; nothing is rendered as markup.
- */
+/** The terms in force, as the panel publishes them. */
 export default function TermsAndPoliciesScreen() {
-  const { t, i18n } = useTranslation("legal");
-  const { bottom } = useSafeAreaInsets();
-
-  const { data, loading, refetch } = useQuery<{ currentTerms: TermsDocument | null }>(
-    CURRENT_TERMS,
-    { variables: { language: apiLanguage(i18n.language) }, fetchPolicy: "cache-and-network" },
-  );
-  const terms = data?.currentTerms ?? null;
-
-  if (loading && !terms) {
-    return (
-      <View style={[styles.container, styles.center]}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
-    );
-  }
+  const { t, i18n } = useTranslation(NAMESPACE);
+  const { data, loading, refetch } = useQuery<{ currentTerms: TermsDocument | null }>(CURRENT_TERMS, {
+    variables: { language: useApiLanguage() },
+    fetchPolicy: "cache-and-network",
+  });
+  const terms = data?.currentTerms;
 
   if (!terms) {
     return (
-      <View style={[styles.container, styles.center, { gap: 16 }]}>
-        <Text style={styles.body}>{t("unavailable")}</Text>
-        <MainButton text={t("retry")} variant="outline" onPress={() => void refetch()} />
-      </View>
+      <MainLayout>
+        {loading ? <Loading fill /> : <LoadError fill title={t("unavailable")} onRetry={refetch} />}
+      </MainLayout>
     );
   }
 
-  const since = new Intl.DateTimeFormat(i18n.language, {
-    dateStyle: "long",
-    timeZone: "America/Santiago",
-  }).format(new Date(terms.publishedAt));
+  const since = formatDate(terms.publishedAt, i18n.language, "long", "America/Santiago");
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={[styles.content, { paddingBottom: bottom + 32 }]}
-      showsVerticalScrollIndicator={false}
-    >
-      <Text style={styles.docTitle}>{terms.title}</Text>
-      <Text style={styles.meta}>{t("version", { version: terms.version, date: since })}</Text>
-      {terms.blocks.map((block, i) => {
-        if (block.kind === "HEADING") {
-          return (
-            <Text key={i} style={styles.sectionTitle} accessibilityRole="header">
-              {block.text}
-            </Text>
-          );
-        }
-        if (block.kind === "SUBHEADING") {
-          return (
-            <Text key={i} style={styles.subsectionTitle}>
-              {block.text}
-            </Text>
-          );
-        }
-        if (block.kind === "LIST_ITEM") {
-          return (
-            <View key={i} style={styles.bulletRow}>
-              <Text style={styles.bullet}>•</Text>
-              <Text style={styles.bulletText}>{block.text}</Text>
-            </View>
-          );
-        }
-        return (
-          <Text key={i} style={styles.body}>
-            {block.text}
+    <MainLayout>
+      <GradientHeader icon={ScrollText} title={t("screenTitle")} subtitle={terms.title} />
+      <PageBody>
+        <SectionCard className="gap-2">
+          <Text size="xs" color="secondary">
+            {t("version", { version: terms.version, date: since })}
           </Text>
-        );
-      })}
-    </ScrollView>
+          {terms.blocks.map((block, index) => (
+            <TermsBlock key={index} {...block} />
+          ))}
+        </SectionCard>
+      </PageBody>
+    </MainLayout>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
-  center: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 24,
-  },
-  content: {
-    paddingHorizontal: 24,
-    paddingTop: 20,
-    gap: 8,
-  },
-  docTitle: {
-    fontSize: 18,
-    fontFamily: "Cabin_700Bold",
-    color: "#2c2c2c",
-  },
-  meta: {
-    fontSize: 12,
-    fontFamily: "Cabin_400Regular",
-    color: "#6b6b6b",
-    marginBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 15,
-    fontFamily: "Cabin_700Bold",
-    color: colors.primary,
-    marginTop: 16,
-  },
-  subsectionTitle: {
-    fontSize: 14,
-    fontFamily: "Cabin_600SemiBold",
-    color: "#2c2c2c",
-    marginTop: 8,
-  },
-  body: {
-    fontSize: 14,
-    fontFamily: "Cabin_400Regular",
-    color: "#3c3c3c",
-    lineHeight: 22,
-  },
-  bulletRow: {
-    flexDirection: "row",
-    gap: 8,
-    paddingLeft: 4,
-  },
-  bullet: {
-    fontSize: 14,
-    color: colors.primary,
-    lineHeight: 22,
-  },
-  bulletText: {
-    flex: 1,
-    fontSize: 14,
-    fontFamily: "Cabin_400Regular",
-    color: "#3c3c3c",
-    lineHeight: 22,
-  },
-});
+function TermsBlock({ kind, text }: TermsDocument["blocks"][number]) {
+  if (kind === "HEADING") {
+    return (
+      <Title level="h2" size="h6" weight="bold" color="primary" className="mt-4">
+        {text}
+      </Title>
+    );
+  }
+  if (kind === "SUBHEADING") {
+    return (
+      <Title level="h3" size="h6" weight="semibold" className="mt-2">
+        {text}
+      </Title>
+    );
+  }
+  const paragraph = (
+    <Text size="sm" className="shrink leading-5.5">
+      {text}
+    </Text>
+  );
+  if (kind !== "LIST_ITEM") return paragraph;
+  return (
+    <View className="flex flex-row gap-2 pl-1">
+      <Text size="sm" color="primary" className="leading-5.5">
+        •
+      </Text>
+      {paragraph}
+    </View>
+  );
+}

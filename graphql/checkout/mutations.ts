@@ -1,43 +1,28 @@
 import { gql } from "@apollo/client";
 
-import {
-  ORDER_TOTALS_FIELDS_FRAGMENT,
-  PAYMENT_FIELDS_FRAGMENT,
-  PAYMENT_REDIRECT_FRAGMENT,
-} from "./fragments";
+import { PAYMENT_REDIRECT_FRAGMENT } from "./fragments";
 
 export const CREATE_ORDER = gql`
-  ${ORDER_TOTALS_FIELDS_FRAGMENT}
   mutation CreateOrder($input: CreateOrderInput!) {
     createOrder(input: $input) {
-      ...OrderTotalsFields
+      id
     }
   }
 `;
 
 export const CREATE_PAYMENT = gql`
-  ${PAYMENT_FIELDS_FRAGMENT}
   ${PAYMENT_REDIRECT_FRAGMENT}
   mutation CreatePayment($input: CreatePaymentInput!) {
     createPayment(input: $input) {
       paymentId
-      provider
-      status
       redirect {
         ...PaymentRedirectFields
-      }
-      payment {
-        ...PaymentFields
       }
     }
   }
 `;
 
-/**
- * Pays an accepted service quote (WEB-4). Transactions reads the amount and
- * the provider from services, so only the quote is sent; the hand-off and the
- * return are checkout's.
- */
+/** Pays an accepted service quote; the API knows the amount and the provider. */
 export const CREATE_QUOTATION_PAYMENT = gql`
   ${PAYMENT_REDIRECT_FRAGMENT}
   mutation CreateQuotationPayment(
@@ -47,7 +32,6 @@ export const CREATE_QUOTATION_PAYMENT = gql`
   ) {
     createQuotationPayment(quotationId: $quotationId, returnUrl: $returnUrl, provider: $provider) {
       paymentId
-      status
       redirect {
         ...PaymentRedirectFields
       }
@@ -55,10 +39,7 @@ export const CREATE_QUOTATION_PAYMENT = gql`
   }
 `;
 
-/**
- * Moves an order the seller received to its next shipping stage (WEB-1).
- * `trackingInfo` is kept only when the stage is SHIPPED.
- */
+/** Moves an order to its next shipping stage; `trackingInfo` only counts for SHIPPED. */
 export const UPDATE_SHIPPING = gql`
   mutation UpdateShipping($input: UpdateShippingInput!) {
     updateShipping(input: $input) {

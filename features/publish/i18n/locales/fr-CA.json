@@ -1,0 +1,200 @@
+{
+  "form": {
+    "name": "Titre",
+    "description": "Description",
+    "condition": "État",
+    "conditionPlaceholder": "Sélectionnez l'état",
+    "conditionDescription": "Détails de l'état",
+    "conditionDescriptionPlaceholder": "Usure, marques ou réparations (facultatif)",
+    "brand": "Marque",
+    "color": "Couleur",
+    "colorPlaceholder": "Ex : Gris anthracite (facultatif)",
+    "department": "Rayon",
+    "departmentPlaceholder": "Sélectionnez un rayon",
+    "productCategory": "Type de produit",
+    "productCategoryPlaceholder": "Sélectionnez un type de produit",
+    "price": "Prix",
+    "isExchangeable": "Ouvert aux échanges",
+    "isExchangeableHint": "Laissez les acheteurs proposer des échanges",
+    "brandPlaceholder": "Ex. : Ikea",
+    "pricePlaceholder": "Ex. : 15000",
+    "categoryHint": "La bonne catégorie aide les gens à vous trouver.",
+    "tagsHint": "Facultatif : elles aident les acheteurs à découvrir votre annonce.",
+    "category": "Catégorie",
+    "categoryPlaceholder": "Sélectionnez une catégorie",
+    "subcategory": "Sous-catégorie",
+    "subcategoryPlaceholder": "Sélectionnez une sous-catégorie",
+    "keywords": "Mots-clés",
+    "keywordsPlaceholder": "Séparés par des virgules (facultatif)",
+    "interests": "Contre quoi l'échangeriez-vous ?",
+    "interestsPlaceholder": "Ex. : Vélo, livres",
+    "interestsHint": "Séparez par des virgules. Laissez vide pour accepter toute offre.",
+    "pricingType": "Type de tarification",
+    "priceRange": "Fourchette de prix",
+    "priceRangePlaceholder": "Ex. : 50 000–150 000 (facultatif)",
+    "duration": "Durée (minutes)",
+    "durationPlaceholder": "Ex. : 60 (facultatif)",
+    "materialsHint": "Indiquez de quoi il est fait et dans quelle proportion. Nous en calculons l'impact.",
+    "percentage": "Pourcentage",
+    "recycledContent": "Contenu recyclé (%)",
+    "recycledContentPlaceholder": "Ex. : 80 (facultatif)",
+    "extrasHint": "Tout ceci est facultatif, mais aide les acheteurs à se décider.",
+    "anySize": "Non précisé",
+    "dimensionUnit": "Unité de mesure",
+    "warranty": "Avec garantie",
+    "warrantyDuration": "Mois de garantie",
+    "featuresPlaceholder": "Une par ligne",
+    "hasOffer": "En promotion",
+    "hasOfferHint": "Afficher un prix réduit sur ce produit",
+    "offerPrice": "Prix promotionnel",
+    "stock": "Stock",
+    "stockPlaceholder": "Unités disponibles",
+    "lowStockThreshold": "Alerte de stock bas",
+    "lowStockThresholdHint": "Soyez alerté lorsque le stock atteint ce niveau (facultatif)",
+    "materialPlaceholder": "Sélectionnez un matériau",
+    "addMaterial": "Ajouter un matériau",
+    "removeMaterial": "Retirer le matériau",
+    "materialTotal": "Total : {{total}} %",
+    "weight": "Poids",
+    "unit": "Unité",
+    "size": "Taille",
+    "weightSizeHint": "Si vous laissez le poids ou la taille vides, nous utilisons la moyenne de votre catégorie.",
+    "length": "Longueur",
+    "width": "Largeur",
+    "height": "Hauteur",
+    "warrantyDurationPlaceholder": "Ex : 12",
+    "features": "Caractéristiques",
+    "sku": "SKU",
+    "skuPlaceholder": "Code interne (facultatif)",
+    "barcode": "Code-barres",
+    "barcodePlaceholder": "EAN / UPC (facultatif)"
+  },
+  "steps": {
+    "photos": "Photos",
+    "details": "Détails de l'annonce",
+    "category": "Catégorie",
+    "pricing": "Prix et options",
+    "tags": "Mots-clés",
+    "materials": "Matériaux",
+    "inventory": "Prix et stock",
+    "extras": "Plus de détails"
+  },
+  "actions": {
+    "publish": "Publier"
+  },
+  "feedback": {
+    "missing": "Certains champs sont à remplir",
+    "images": "Ajoutez au moins une photo",
+    "price": "Veuillez saisir un prix valide",
+    "published": "Votre annonce a été publiée",
+    "name": "Entrez un titre",
+    "description": "La description doit comporter au moins {{min}} caractères",
+    "brand": "Entrez la marque",
+    "condition": "Sélectionnez l'état",
+    "productCategoryId": "Sélectionnez un type de produit",
+    "uploading": "Téléversement des photos et publication…",
+    "failed": "Nous n'avons pas pu publier votre annonce",
+    "subcategoryId": "Sélectionnez une sous-catégorie",
+    "materials": "Choisissez chaque matériau et sa part : le total doit faire 100 %",
+    "stock": "Indiquez combien d'unités vous avez",
+    "pricingType": "Choisissez comment vous facturez",
+    "offerPrice": "Le prix promotionnel doit être inférieur au prix normal"
+  },
+  "tags": {
+    "SUSTAINABLE": "Durable",
+    "HANDMADE": "Fait main",
+    "CRUELTY_FREE": "Sans cruauté",
+    "REFURBISHED": "Reconditionné",
+    "FOR_REPAIR": "À réparer",
+    "EXCHANGEABLE": "Échangeable",
+    "FREE_SHIPPING": "Livraison gratuite",
+    "OPEN_TO_OFFERS": "Ouvert aux offres",
+    "FAMILY_BUSINESS": "Entreprise familiale",
+    "WOMAN_OWNED": "Tenu par une femme",
+    "SUPPORTS_CAUSE": "Soutient une cause",
+    "CHARITY_SUPPORT": "Soutient une œuvre",
+    "DELIVERED_TO_HOME": "Livré à domicile",
+    "IN_HOUSE_PICKUP": "Cueillette sur place"
+  },
+  "photos": {
+    "hint": "Ajoutez jusqu'à {{max}} photos. La première servira de couverture.",
+    "gallery": "Galerie",
+    "galleryHint": "Choisissez des photos de votre téléphone",
+    "camera": "Appareil photo",
+    "cameraHint": "Prenez une photo maintenant",
+    "cover": "Couverture",
+    "remove": "Retirer la photo {{index}}"
+  },
+  "intro": {
+    "title": "Publiez un produit",
+    "body": "Transformez vos objets inutilisés en impact : chaque annonce aide à réduire les déchets.",
+    "howItWorks": "Comment ça marche",
+    "cta": "Commencer l'annonce",
+    "note": "Publier est gratuit. Nous gagnons seulement quand vous vendez.",
+    "steps": {
+      "photos": {
+        "title": "Ajoutez des photos",
+        "body": "Jusqu'à {{max}} images nettes"
+      },
+      "details": {
+        "title": "Décrivez-le",
+        "body": "Titre, état et détails"
+      },
+      "pricing": {
+        "title": "Fixez un prix",
+        "body": "Ou proposez un échange"
+      },
+      "tags": {
+        "title": "Choisissez des étiquettes éco",
+        "body": "Durable, fait à la main, sans cruauté…"
+      }
+    }
+  },
+  "edit": {
+    "title": "Modifier l'annonce",
+    "save": "Enregistrer",
+    "saving": "Enregistrement des modifications…",
+    "saved": "Modifications enregistrées",
+    "failed": "Impossible d'enregistrer les modifications",
+    "notFound": "Annonce introuvable",
+    "notFoundHint": "Vous l'avez peut-être supprimée, ou elle n'est pas à vous."
+  },
+  "examples": {
+    "PRODUCT": {
+      "name": "Ex : Chaise en bois vintage",
+      "description": "Décrivez l'état, les matériaux, les dimensions..."
+    },
+    "STORE_PRODUCT": {
+      "name": "Ex. : Bouteille réutilisable en acier",
+      "description": "Dites à quoi il sert, comment l'entretenir et ce qui le distingue..."
+    },
+    "SERVICE": {
+      "name": "Ex. : Réparation de vélos",
+      "description": "Dites ce qui est inclus, comment vous travaillez et ce qu'il vous faut du client..."
+    }
+  },
+  "business": {
+    "title": "Publiez ce que vous offrez",
+    "body": "Touchez des personnes qui préfèrent acheter de façon responsable.",
+    "pick": "Que voulez-vous publier ?",
+    "STORE_PRODUCT": {
+      "title": "Produit de boutique",
+      "body": "Un article neuf vendu dans votre boutique"
+    },
+    "SERVICE": {
+      "title": "Service",
+      "body": "Quelque chose que vous faites pour vos clients"
+    },
+    "mine": {
+      "title": "Mes annonces",
+      "body": "Modifiez, suspendez ou supprimez vos annonces"
+    }
+  },
+  "sizes": {
+    "XS": "XS · Très petit",
+    "S": "S · Petit",
+    "M": "M · Moyen",
+    "L": "L · Grand",
+    "XL": "XL · Très grand"
+  }
+}

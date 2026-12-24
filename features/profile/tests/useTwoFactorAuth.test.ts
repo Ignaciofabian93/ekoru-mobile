@@ -80,7 +80,7 @@ describe("useTwoFactorAuth (WEB-20)", () => {
   it("starts from the account setting and this phone's trust", async () => {
     mockTwoFactorOn = true;
     mockGetDeviceId.mockResolvedValue("device-1");
-    const { result } = renderHook(() => useTwoFactorAuth());
+    const { result } = await renderHook(() => useTwoFactorAuth());
 
     expect(result.current.enabled).toBe(true);
     await waitFor(() => expect(result.current.biometric).toBe(true));
@@ -88,9 +88,11 @@ describe("useTwoFactorAuth (WEB-20)", () => {
   });
 
   it("saves only the setting the API declares", async () => {
-    const { result } = renderHook(() => useTwoFactorAuth());
+    const { result } = await renderHook(() => useTwoFactorAuth());
 
-    await act(async () => { await result.current.toggleTwoFactor(true); });
+    await act(async () => {
+      await result.current.toggleTwoFactor(true);
+    });
 
     expect(mockUpdateSellerPreferences).toHaveBeenCalledWith({
       variables: { input: { enableTwoFactorAuth: true } },
@@ -109,10 +111,12 @@ describe("useTwoFactorAuth (WEB-20)", () => {
   it("forgets this phone when the setting is turned off", async () => {
     mockTwoFactorOn = true;
     mockGetDeviceId.mockResolvedValue("device-1");
-    const { result } = renderHook(() => useTwoFactorAuth());
+    const { result } = await renderHook(() => useTwoFactorAuth());
     await waitFor(() => expect(result.current.biometric).toBe(true));
 
-    await act(async () => { await result.current.toggleTwoFactor(false); });
+    await act(async () => {
+      await result.current.toggleTwoFactor(false);
+    });
 
     expect(mockForgetDevice).toHaveBeenCalled();
     expect(result.current.biometric).toBe(false);
@@ -121,22 +125,26 @@ describe("useTwoFactorAuth (WEB-20)", () => {
 
   it("puts the switch back when the save fails", async () => {
     mockUpdateSellerPreferences.mockRejectedValue(new Error("network"));
-    const { result } = renderHook(() => useTwoFactorAuth());
+    const { result } = await renderHook(() => useTwoFactorAuth());
 
-    await act(async () => { await result.current.toggleTwoFactor(true); });
+    await act(async () => {
+      await result.current.toggleTwoFactor(true);
+    });
 
     expect(result.current.enabled).toBe(false);
     expect(mockShowError).toHaveBeenCalledWith({
       title: "security.title",
-      message: "security.saveFailed",
+      message: "saveFailed",
     });
   });
 
   it("trusts this phone and keeps the secret behind biometrics", async () => {
     mockTwoFactorOn = true;
-    const { result } = renderHook(() => useTwoFactorAuth());
+    const { result } = await renderHook(() => useTwoFactorAuth());
 
-    await act(async () => { await result.current.toggleBiometric(true); });
+    await act(async () => {
+      await result.current.toggleBiometric(true);
+    });
 
     expect(mockEnroll).toHaveBeenCalled();
     expect(mockSaveDevice).toHaveBeenCalledWith({
@@ -150,9 +158,11 @@ describe("useTwoFactorAuth (WEB-20)", () => {
   it("removes the enrollment when the biometric prompt is cancelled", async () => {
     mockTwoFactorOn = true;
     mockSaveDevice.mockRejectedValue(new Error("cancelled"));
-    const { result } = renderHook(() => useTwoFactorAuth());
+    const { result } = await renderHook(() => useTwoFactorAuth());
 
-    await act(async () => { await result.current.toggleBiometric(true); });
+    await act(async () => {
+      await result.current.toggleBiometric(true);
+    });
 
     expect(mockRemove).toHaveBeenCalledWith("device-1");
     expect(result.current.biometric).toBe(false);
@@ -166,10 +176,12 @@ describe("useTwoFactorAuth (WEB-20)", () => {
     mockTwoFactorOn = true;
     mockGetDeviceId.mockResolvedValue("device-1");
     mockRemove.mockRejectedValue(new Error("offline"));
-    const { result } = renderHook(() => useTwoFactorAuth());
+    const { result } = await renderHook(() => useTwoFactorAuth());
     await waitFor(() => expect(result.current.biometric).toBe(true));
 
-    await act(async () => { await result.current.toggleBiometric(false); });
+    await act(async () => {
+      await result.current.toggleBiometric(false);
+    });
 
     expect(mockRemove).toHaveBeenCalledWith("device-1");
     expect(mockForgetDevice).toHaveBeenCalled();

@@ -1,7 +1,7 @@
-import ThreadScreen from "@/features/chat/screens/ThreadScreen";
+import ChatThreadScreen from "@/features/chat/screens/ChatThreadScreen";
 import { useLocalSearchParams } from "expo-router";
 
-export default function Thread() {
+export default function ChatThreadRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <ThreadScreen key={id} conversationId={Number(id)} />;
+  return <ChatThreadScreen key={id} conversationId={Number(id)} />;
 }

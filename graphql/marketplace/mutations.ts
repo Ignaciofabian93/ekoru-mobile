@@ -9,16 +9,31 @@ export const ADD_PRODUCT = gql`
   }
 `;
 
+export const TOGGLE_PRODUCT_LIKE = gql`
+  mutation ToggleProductLike($productId: ID!) {
+    toggleProductLike(productId: $productId) {
+      id
+      isLiked
+    }
+  }
+`;
+
+/** Answers what it can change, so that every screen showing the product follows. */
 export const UPDATE_PRODUCT = gql`
   mutation UpdateProduct($input: UpdateProductInput!) {
     updateProduct(input: $input) {
       id
       name
-      updatedAt
+      description
+      brand
+      color
+      price
+      images
+      condition
+      isExchangeable
     }
   }
 `;
-
 
 export const TOGGLE_PRODUCT_ACTIVE = gql`
   mutation ToggleProductActive($id: ID!) {
@@ -29,11 +44,8 @@ export const TOGGLE_PRODUCT_ACTIVE = gql`
   }
 `;
 
-export const TOGGLE_PRODUCT_LIKE = gql`
-  mutation ToggleProductLike($productId: ID!) {
-    toggleProductLike(productId: $productId) {
-      id
-      isLiked
-    }
+export const DELETE_PRODUCT = gql`
+  mutation DeleteProduct($id: Int!) {
+    deleteProduct(id: $id)
   }
 `;

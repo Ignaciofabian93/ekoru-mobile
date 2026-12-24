@@ -11,7 +11,6 @@
   },
   "loading": "Loading…",
   "markAllRead": "Mark all as read",
-  "markRead": "Mark as read",
   "filters": {
     "all": "All",
     "unread": "Unread"
@@ -24,11 +23,5 @@
     "days": "{{count}}d ago",
     "weeks": "{{count}}w ago"
   },
-  "push": {
-    "title": "Push notifications",
-    "enable": "Enable push notifications",
-    "denied": "Permission denied. Turn it on in your system settings.",
-    "failed": "We couldn't enable notifications. Please try again."
-  },
-  "markReadAction": "Mark read"
+  "loadError": "We couldn't load your notifications"
 }

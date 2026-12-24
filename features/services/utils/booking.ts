@@ -1,4 +1,4 @@
-/** Earliest date the provider accepts, honouring their advance-booking window. */
+/** The first day a provider takes bookings for. */
 export function earliestBookingDate(advanceBookingDays: number | null | undefined): Date {
   const date = new Date();
   date.setHours(0, 0, 0, 0);

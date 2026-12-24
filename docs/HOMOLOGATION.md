@@ -13,42 +13,54 @@ Both apps talk to the **same federated GraphQL gateway** and the same REST auth 
 image endpoints. So the data contract is identical — only the runtime differs
 (Next.js React Server Components vs. Expo React Native). The web app's most
 distinctive traits (async server-component screens, `DictionaryProvider`, Next.js
-API routes) **cannot exist in React Native**, so we keep mobile's already-correct
-native equivalents and homologate everything above them.
+API routes) **cannot exist in React Native**, so we keep mobile's native
+equivalents and homologate everything above them.
 
 ---
 
 ## 1. The golden rule
 
-For every feature, three things must match the web app:
+For every feature, three things follow the web app:
 
-1. **Folder structure** — `features/<name>/{screens,ui,hooks,i18n,types.ts,constants}`.
-2. **Shared logic** — GraphQL ops, hooks (same queries, same shape), and types are
-   **copied from web** and only have their platform dependencies swapped.
-3. **i18n content** — same namespaces, same keys, same translation copy.
+1. **Folder structure** — `features/<name>/{screens,ui,hooks,i18n,types.ts,constants,utils}`.
+2. **Shared logic** — GraphQL operations, hooks and types **start from the web's**, swap
+   their platform dependencies, and keep only what this app uses (§2).
+3. **i18n content** — same namespaces; a text both apps show has the same key and copy.
 
 What is *allowed* to differ (and must, on RN):
 
-- **UI components & styles** — rebuilt with React Native primitives +
-  `StyleSheet.create` + `@/design/tokens`.
+- **UI components** — rebuilt with React Native primitives. Their styles are the
+  web's Tailwind classes (§6).
 - **Routing** — expo-router file routes instead of Next.js `app/[lang]`.
 - **Data-loading seams** — Apollo provider, i18next, secure-store auth, REST image
   upload (all already wired natively).
 
+**Nothing is kept for later.** Code, texts, assets and packages that nothing uses are
+deleted, also when a copy from the web brings them along. Git keeps the old ones.
+
 ---
 
-## 2. What copies verbatim vs. what adapts
+## 2. What copies from the web vs. what adapts
 
-| Layer | Web source | Mobile treatment |
-| --- | --- | --- |
-| `graphql/<domain>/{queries,fragments,mutations}.ts` | source of truth | **Copy verbatim.** Same gateway → identical operations. Mobile's current graphql is a stale partial fork; bring it to parity. |
-| `features/<name>/types.ts` | source of truth | **Copy.** Re-point `@/types/*` imports (mobile has the same `types/` layer). |
-| `features/<name>/hooks/use*.ts` | source of truth | **Copy the data logic**, swap deps: navigation, toast, i18n, session (see §4). Same query, same returned shape. |
-| `features/<name>/i18n/locales/*.json` | source of truth | **Copy the content** (same keys/copy), one file per locale with the same names as the web (`es-CL.json`, `es-AR.json`, …). |
-| `store/`, `utils/`, `types/`, `constants/` | shared logic | Already largely present in mobile; sync any diverged/missing pieces. |
-| `features/<name>/screens/*.tsx` | reference for structure & copy keys | **Rebuild** as RN client components (§4). |
-| `features/<name>/ui/*.tsx` | reference for structure & copy keys | **Rebuild** with RN primitives + StyleSheet (§4, §6). |
-| `app/**` routes | reference for the route graph | **Rebuild** as expo-router files (§5). |
+| Layer | Mobile treatment |
+| --- | --- |
+| `graphql/<domain>/{queries,fragments,mutations}.ts` | **Same operations, fewer fields**: copy the operation, then ask only for what this app shows. |
+| `features/<name>/types.ts` | **Copy, then trim** to exactly what the operation asks for. |
+| `features/<name>/hooks/use*.ts` | **Copy the data logic**, swap deps: navigation, toast, i18n, session (§4). |
+| `features/<name>/i18n/locales/*.json` | **Copy the content** of the texts in use, one file per locale with the web's names (`es-CL.json`, `es-AR.json`, …). |
+| `store/`, `utils/`, `types/`, `constants/` | Shared logic; keep both apps in step. |
+| `features/<name>/screens/*.tsx`, `ui/*.tsx` | **Rebuild** with the shared components and Tailwind classes (§4, §6). The web is the reference for structure and copy keys. |
+| `app/**` routes | **Rebuild** as expo-router files (§5). |
+
+### Rules for GraphQL
+
+- Every entity asks for its `id`, also the nested ones (`profile`, `translation`, `county`,
+  `region`). Without it, Apollo can't merge two answers and one overwrites the other.
+- What has no `id`, such as `EnvironmentalImpact`, is only asked for through its shared
+  fragment, so that every answer has the same fields.
+- One fragment per kind of card. Lists, highlights and favorites use the same one.
+- A mutation whose answer nobody reads returns `{ id }`.
+- `npm run check:graphql` validates every operation against staging.
 
 ---
 
@@ -56,20 +68,20 @@ What is *allowed* to differ (and must, on RN):
 
 | Concern | Web (Next.js RSC) | Mobile (Expo RN) |
 | --- | --- | --- |
-| Screen component | `async function X({ lang })`, `await getXDictionary(lang)`, `<DictionaryProvider>` | plain client component; `useTranslation(NAMESPACE)`; `import "../i18n"` for its bundle |
+| Screen component | `async function X({ lang })`, `await getXDictionary(lang)`, `<DictionaryProvider>` | plain client component; `useTranslation(NAMESPACE)`, with `NAMESPACE` from the feature's `i18n`, which also registers its texts |
 | i18n system | bespoke async loaders + `NestedKeyOf` + `DictionaryProvider` | **i18next / react-i18next** (`registerTranslations` + `useTranslation`) |
-| Current language | `[lang]` route param | `i18n.language` (`useTranslation().i18n.language`) / `appLanguage` |
+| Current language | `[lang]` route param | `useApiLanguage()` in queries; `i18n.language` / `appLanguage` elsewhere |
 | Markup primitives | `div`, `span`, `p`, `img`, `a`, `button` | `View`, `Text`, `Image`, `Pressable`, `ScrollView`, `FlatList` |
-| Styling | Tailwind `className` | `StyleSheet.create` + `@/design/tokens` (see §6) |
+| Styling | Tailwind `className` | Tailwind `className` through NativeWind (see §6) |
 | Navigation | `useNavigation` / `next/link` / `useRouter` | `useAppRouter` (`@/hooks/useAppRouter`) / expo-router `Link` |
 | Route params | `useParams` / `useSearchParams` | expo-router `useLocalSearchParams` |
 | Toasts | `useToast` | `showSuccess` / `showError` / `showInfo` (`@/lib/toast`) |
 | Auth session | httpOnly cookie via Next API routes | JWT in **expo-secure-store**; `useAuthStore.setSession(token, seller, refresh)` |
 | REST calls (login, image upload) | `lib/api/*` (server) | `@/api/*` (client, axios) |
 | Apollo client | `ApolloWrapper` (RSC) | single client in `lib/apollo.ts`, `<ApolloProvider>` in `app/_layout.tsx` |
-| Images | `next/image` | RN `Image` / `expo-image`; remote URLs via `@/utils/getImageUrl` |
+| Images | `next/image` | `RemoteImage` / `Avatar`: they resolve the stored path and show a placeholder if it fails |
 | Icons | lucide-react | **lucide-react-native** |
-| Logging | console | `@/lib/logger` |
+| Logging | console | `@/lib/logger`, which also decides what Sentry keeps |
 
 ---
 
@@ -79,182 +91,209 @@ Web screen (RSC): resolves `lang`, `await`s a dictionary, wraps children in a
 `DictionaryProvider`. **Mobile has no RSC**, so:
 
 ```tsx
-// features/<name>/screens/<Name>.tsx
-import { View } from "react-native";
+// features/<name>/screens/<Name>Screen.tsx
+import { MainLayout, PageBody } from "@/components/Layout";
 import { useTranslation } from "react-i18next";
-import "../i18n";                 // registers this feature's i18next bundle
 import { NAMESPACE } from "../i18n";
 
-export default function Name() {
+export default function NameScreen() {
   const { t } = useTranslation(NAMESPACE);
-  // ...render with RN primitives; data via feature hooks
+  return (
+    <MainLayout>
+      <PageBody>{/* shared components; data from the feature's hooks */}</PageBody>
+    </MainLayout>
+  );
 }
 ```
 
-Hook adaptation — keep the GraphQL call identical, swap the platform deps:
+Hook adaptation — keep the GraphQL call, swap the platform deps:
 
 ```tsx
 // web:    const { replace } = useNavigation(); const toast = useToast();
 // mobile: const { replace } = useAppRouter(); import { showError } from "@/lib/toast";
 // web:    const params = useParams<{ lang }>(); const lang = params.lang;
-// mobile: const { i18n } = useTranslation(); const lang = i18n.language.toUpperCase(); // "ES"|"EN"|"FR"
+// mobile: const language = useApiLanguage(); // as the API spells it
 ```
-
-Everything else in the hook (the `useQuery`/`useMutation`/`useLazyQuery`, the
-variables, the returned shape) is copied from web unchanged.
 
 ---
 
 ## 5. Routing
 
 Web: `app/[lang]/(group)/segment/page.tsx` → renders `features/<name>/screens/X`.
-Mobile: `app/(group)/segment.tsx` → renders the same screen. Route files stay thin
-(import + render the feature screen), exactly like web pages. No `[lang]` segment —
-language is global via i18next. Dynamic segments use expo-router `[id].tsx` and
-`useLocalSearchParams`.
+Mobile: `app/(group)/segment.tsx` → one line that re-exports the screen:
+
+```tsx
+export { default } from "@/features/blog/screens/BlogScreen";
+```
+
+No `[lang]` segment — language is global via i18next. Dynamic segments use expo-router
+`[id].tsx` and `useLocalSearchParams`.
 
 ---
 
 ## 6. Styling standard
 
-**Use `StyleSheet.create` + `@/design/tokens`. Do not use NativeWind `className`.**
-The codebase has already standardized on this (87 feature files use StyleSheet, 0
-use `className`). NativeWind is installed but unused in feature code — treat it as
-not present. Pull every color, spacing, radius, font, and shadow from
-`@/design/tokens` (`colors`, `spacing`, `fontFamily`, `fontSize`, `borderRadius`,
-`shadows`, …) rather than hardcoding values.
+**Style with Tailwind classes (NativeWind `className`), the same ones as the web**, so
+styles can be copied between the two apps.
+
+- Colors, fonts, radii and shadows come from `@/design/tokens`, which
+  `tailwind.config.js` reads: change a value there, not in a component.
+- `style` is only for what has no class: values worked out at run time, shared
+  measures, `transform`, and components that take no `className` (maps, blur).
+- Join classes with `clsx`. `cn` (`@/utils/cn`) is for components whose `className`
+  prop may override their own classes.
+- Badges, chips, labels and icon tiles use the soft gradient (`Badge`, `Chip`,
+  `IconTile` or `SoftGradient`, with a `tone`), never a flat pale green.
+- Gutters, gaps and card sizes live in `components/Layout/settings.ts`. Build screens
+  with `MainLayout`, `PageBody`, `HorizontalScroll` and `CardGrid`, so that a change
+  there reaches every screen.
+
+Five things look right on the web and break on a phone:
+
+- `<Pressable style={({ pressed }) => …}>` loses the whole style. Use `active:` classes
+  (ESLint reports it).
+- `flex-1` inside a parent without a height collapses to 0. Use `grow` or `shrink`.
+- A transform or a shadow that arrives after the first render (`isOpen && "rotate-180"`)
+  breaks the screen in development, with "Couldn't find a navigation context". Give it a
+  resting value: `isOpen ? "rotate-180" : "rotate-0"`, `shadow-none` (ESLint reports the
+  first form).
+- Tabs and screens stay open under the ones on top. What asks every few seconds, or marks
+  something as read, does it only with `useIsFocused`; what must be fresh on each visit
+  loads with `useFocusEffect`.
+- Some people enlarge their phone's text, up to twice its size. Leave it room to grow: no
+  fixed height around a text. Past `LARGE_TEXT` (`@/design/text`), `ButtonRow` puts its
+  buttons one under the other, and tabs stop growing.
+
+### Look here before writing a helper
+
+| Need | Use |
+| --- | --- |
+| The signed-in seller | selectors in `@/store/useAuthStore` (`useSeller`, `useIsAuthenticated`, `useDisplayName`, …) |
+| Any other seller's name, photo, type or location | `useProfileData(seller)`; outside a component, `@/utils/seller` |
+| "Is this mine?" / "sign in first" / signing out | `useIsOwner` / `useRequireAuth` / `useSignOut` |
+| Is this section or delivery on? | `isFeatureEnabled` and `HAS_DELIVERY` in `@/constants/features` |
+| Links to pages | `routes` in `@/utils/routes`, with `useAppRouter` |
+| Prices, dates, numbers | `@/utils/formatPrice`, `formatDate`, `formatters` |
+| An action that can fail | `attempt` / `errorMessage` in `@/lib/errors` |
+| A website or social profile a seller typed | `toWebUrl` / `getSocialProfiles` in `@/utils/links` |
+| A web page over the app | `openBrowser` in `@/lib/browser`: it ends when the person is back, on Android too |
+| "Are you sure?" | `useConfirm` |
+| Going back from a form in steps | `useStepBack`: one step at a time, with the header's arrow, Android's Back and the iPhone's gesture |
+| Closing with Android's Back something that isn't a `Modal` | `useBackHandler` |
+| Where the phone is | `allowLocation` / `currentPosition` in `@/lib/location`; `useOnReturn` looks again after the phone's settings |
+| Uploading a photo | `useImagePicker` to choose it, which also shrinks it; `@/api/images` to send it |
+| A category tree, or a page of what a category lists | `useCatalog` / `useCategoryListing` |
+| A query that asks again every few seconds | `askEvery` in `@/lib/polling`: nothing while it is skipped, which Apollo doesn't do by itself |
+| A list with pages or filters | `useStableQuery` keeps the current page on screen while the next one loads; `useListFilters` |
+| Nothing to show yet | `ListPlaceholder` (a list), `ItemFallback` (an item), `error` and `onRetry` on a rail: they tell loading, failed, missing and empty apart |
 
 ---
 
-## 7. Naming & structure standard (matches web)
+## 7. Naming & structure standard
+
+A file name says what the file is on its own, without its folder.
 
 | Path | Rule |
 | --- | --- |
-| `features/<name>/` and subfolders | lowercase / kebab-case |
-| `features/**/screens/*.tsx`, `features/**/ui/*.tsx` | PascalCase; **no `Screen` suffix** (`Login.tsx`, not `LoginScreen.tsx`) |
+| `features/<name>/` and subfolders | lowercase / camelCase |
+| `features/**/screens/*.tsx` | PascalCase, and **file and component both end in `Screen`**: `LoginScreen.tsx`, `BlogPostScreen.tsx`. The web leaves the suffix out. |
+| `features/**/ui/*.tsx` | PascalCase, named after what it draws (`DealCard`, `QuoteForm`); never `Screen` |
 | `features/**/hooks/*` | camelCase `use*`, `.ts` (only `.tsx` if it renders JSX) |
 | `features/**/i18n/locales/*.json` | one per supported locale, named after its BCP 47 tag: `es-CL.json`, `es-AR.json`, `en-US.json`, `en-CA.json`, `fr-CA.json`, `pt-BR.json` |
-| `features/**/types.ts` | single file (add `types/` folder only if it grows large) |
-| `ui/` | **flat** — no `ui/header/`, `ui/layout/`, `ui/skeletons/` nesting (match web) |
-| `components/<Group>/<Name>/` | **Grouped** like web: `Primitives/`, `Patterns/`, `Layout/`, `Overlays/`, `Feedback/`, `Navigation/`, `Cards/`, `Drawer/`. PascalCase group + component (e.g., `components/Primitives/Text/Text.tsx`) |
+| `features/**/types.ts` | single file (add a `types/` folder only if it grows large) |
+| `features/**/ui/` | flat, unless a feature has many screens: then one folder per screen (`profile/ui/settings/`, `publish/ui/steps/`), with its own `i18n/` when the texts are only its own |
+| `components/<Group>/<Name>/` | **Grouped** like web: `Primitives/`, `Patterns/`, `Layout/`, `Overlays/`, `Feedback/`, `Navigation/`, `Cards/`. PascalCase group + component (e.g., `components/Primitives/Text/Text.tsx`) |
 
-Delete `features/**/data/dummy*.ts` — screens must render **live GraphQL data**,
-never fixtures.
+- A component or hook is the default export of a file named after it. Named exports are for
+  its small companions (`SwitchRow`, `RecordField`), `Text`, `Title` and `components/Layout`.
+- `components/` and `hooks/` never import code from `features/`, only types.
+- Comments are one line, and only for what the code can't say.
+- Screens show **live GraphQL data**, never fixtures. What has no data yet stays hidden or
+  says "Próximamente", through a switch in `constants/features.ts`.
 
 ---
 
 ## 8. Per-feature homologation checklist
 
-1. **graphql**: bring `graphql/<domain>/*` to parity with web (copy missing ops,
-   enrich thin ones). Additive and safe — do first.
-2. **types**: copy `features/<name>/types.ts` from web; re-point `@/types/*`.
+1. **graphql**: copy the missing operations from the web and trim them (§2).
+2. **types**: `features/<name>/types.ts`, with exactly the fields the operations ask for.
 3. **hooks**: port each `use*` hook; swap nav/toast/i18n/session deps only.
-4. **i18n**: one file per locale, named as on the web (`es-CL.json`, …); sync keys/copy with web;
-   `i18n/index.ts` registers the bundle via `registerTranslations`.
-5. **screens + ui**: rebuild with RN primitives + StyleSheet + tokens; flatten `ui/`;
-   delete dummy data.
-6. **routes**: wire/verify expo-router files render the screens.
-7. **verify**: `npm run typecheck` and `npm run lint` stay green (baseline is green).
+4. **i18n**: one file per locale, with the same keys in the six; `i18n/index.ts` registers
+   them with `registerTranslations`. `i18n/locales.test.ts` fails if one is missing.
+5. **screens + ui**: `<Name>Screen` with the shared components and Tailwind classes.
+6. **routes**: one file that re-exports the screen; if several screens link to it, add it
+   to `utils/routes.ts`.
+7. **clean up**: delete whatever this left without use, texts included.
+8. **verify**: `npm run check` (types, lint, tests and GraphQL against staging) stays green.
 
 ---
 
-## 9. Feature sequence & status
+## 9. Features & status
 
-Order: shared graphql/types parity per domain → features in dependency order.
+Every screen shows live data.
 
-| Feature | Status | Notes |
+| Feature | What it has | Not here yet |
 | --- | --- | --- |
-| marketplace | ✅ done | live GraphQL end-to-end (list/dept/deptCat/prodCat/detail), server-side filters/pagination, killed dummy usage; `ProductScreen` live via `GET_PRODUCT_BY_ID`. Deferred: `data/dummy*` + old `types/` folder kept (still imported by home/stores/publish/StoreCard); nested `ui/{header,layout,skeletons}` not yet flattened; stores category screens show an honest empty placeholder until stores is homologated. |
-| home | 🟡 partial | `ProductsHighlight` + `UsedProductsSection` now live via marketplace `useProducts` (most-viewed / newest); deleted the big inline dummy array + the empty `useMarketplaceProducts` hook. Deferred: `StoresHighlight` (needs live stores — see stores row); the hardcoded English strings in `MainScreen`/highlights → home i18n bundle. |
-| product | ✅ functional | Detail screen is live via `GET_PRODUCT_BY_ID` (currently in `marketplace/screens/ProductScreen`). Deferred: relocate to `features/product` + web's richer ui (exchange proposal, other-from-seller, propose-exchange). |
-| seller | ✅ done | Built the live storefront from empty: `features/seller` (i18n + `useSellerStorefront` via `GET_SELLER_STOREFRONT` + `Seller` screen with header + product grid); wired `app/seller/[id]` (was an empty stub rendering nothing). Green. Deferred: web's richer seller ui (stats/about/business-info). |
-| stores | ✅ done | Rebuilt to web's category-based store-products model: `getStoreCatalog` + `getStoreCategory/SubCategoryProductsBySlug`, state-only `useStoreProductFilters`, `StoreProductGrid`/`StoreProductCard`, `StoreCategoryList`. Deleted the whole dummy cluster (`dummyStores`, `types/Store`, `useStore`/`useStores`/old `useStoreFilters`, `StoreGrid`, `FeaturedStoresSection`, shared `StoreCard`). Home `StoresHighlight` now shows live store categories. Typecheck+lint green. Deferred: store-product **detail** screen (grid cards are non-navigating until the `store-product` feature exists). |
-| ~~stores (old row)~~ | | | **Model divergence, not just dummy.** Mobile browses *individual stores* (`useStore`/`useStores` are pure dummy stubs — they don't query), but the gateway only exposes `getStoreCatalog` (category taxonomy) + store products *by category* — the web model. Homologating = adopting web's **category-based store-products** model (`useStoreCatalog`, `useProductsByStoreCategory/SubCategory`, `useStoreFilters`, `StoreProductGrid`) — a full rebuild on the scale of marketplace. Also finishes: home `StoresHighlight`, the two `StoreCategoryScreen`/`StoreSubcategoryScreen` empty placeholders left by the marketplace pass, and `StoreCard`/`StoreGrid`. |
-| store-product | ⬜ **missing** | not present on mobile yet |
-| services | ✅ done | Was an **inline fake-data screen written in the route file** (`SERVICE_CATEGORIES`/`FEATURED_SERVICES` hardcoded). Rebuilt to web's model: `graphql/services` at parity, `features/services` (types + `useServicesCatalog`/`useServicesByCategory`/`useServicesBySubcategory` + `ServiceList`/`ServiceCategoryList` + `Services`/`ServiceCategory`/`ServiceSubcategory` screens + i18n), thin routes + 2 new drill-down routes. Live data. Green. |
-| cart | ⬜ | checkout + confirmation |
-| profile | ⬜ | large; web-canonical reference |
-| publish | ⬜ | multi-step create |
-| recycle | ⬜ | |
-| community | ✅ done | Was an inline fake-data route (`POSTS`/`EVENTS` feed hardcoded). The community graphql is **taxonomy-only** (no live post/event queries), so — consistent with the stores decision — rebuilt to web's taxonomy browser: `graphql/community` parity, `features/community` (types + `useCommunityCatalog`/`useCommunityCategory`/`useCommunitySubcategory` + `CommunityList` + `Community`/`CommunityCategory`/`CommunitySubcategory` + i18n), thin routes + 2 new. Live data. Green. The rich post/event feed is **deferred** (needs backend post queries) — shown as a "coming soon" note. |
-| blog | ✅ done | Was an inline fake-data route (`FEATURED_POST`/`POSTS` hardcoded). Rebuilt to web's model: `graphql/blog` parity, `features/blog` (types + `useBlogCatalog`/`useBlogPosts`/`useBlogPost` + `BlogCategoryList`/`BlogPostCard` + `Blog`/`BlogCategory`/`BlogPost` screens + i18n), thin routes + 2 new drill-down routes. Live data. Green. (Post body rendered as plain text — rich/markdown render deferred.) |
-| contact | ⬜ | form + mutation |
-| legal | ⬜ | |
-| tour | ⬜ | |
-| deals | ✅ done | Built from scratch (missing on mobile): `features/deals` (types + `useDeals` [buyer/seller lists + reputation, polling] + `useDealActions` [accept/decline/confirm/cancel/dispute] + `DealCard` + `Deals` screen with buyer/seller tabs + i18n), `app/(deals)` route registered. Live + auth-gated. Deferred: evidence-photo on confirm (image-picker upload); propose flows are triggered from product pages, not here. |
-| search | ✅ done | Built from scratch (missing on mobile): `features/search` (lean flat types + `useSearch` [federated products/store-products/services, market-scoped] + `SearchResultCard` + `Search` screen with live input + i18n), `app/(search)` route registered. Live. Deferred: debounce, store-product/service detail navigation (routes pending), market from location store (defaults to CL). |
-| auth | 🟡 audit | already healthy; align naming (`LoginScreen`→`Login`), locale filenames, `.tsx`→`.ts` hooks, add `useLogout` |
+| auth | sign-in (with an e-mailed code when it's on), sign-up, password recovery, app lock | |
+| home | hero, nearby, highlights of the three catalogs | |
+| marketplace | second-hand catalog by department, and its product page, to ask to buy or to swap | |
+| stores | store products by category, and their page | |
+| services | services by category, their page, booking and quote requests | |
+| reviews | reading them on store products and services, and writing them after buying | |
+| seller | the page of a person, a store or a provider | |
+| search | the three catalogs at once, in the country the person explores | |
+| cart | cart by store, checkout and payment result; second-hand products go through deals | delivery: see below |
+| deals | agreements between people: ask to buy, propose a swap, accept, decline, confirm with photo, cancel, ask EKORU for help | |
+| chat | inbox and conversation | |
+| profile | menu, edit, listings, orders, sales, quotes, bookings, payments, favorites, impact, plan, settings, pausing and deleting the account | connecting Mercado Pago, which is done on the web |
+| publish | wizard and edit screen for second-hand products, store products and services | |
+| recycle | map of recycling points, from OpenStreetMap | |
+| notifications | list, the unread count on the bell and the route each one opens | |
+| legal | terms in force and the gate that asks to accept them | |
+| contact | form, and reporting a listing or an account | |
+| tracking | anonymous counts of items viewed and results opened | |
+| community | categories, events and reservations. **Off** | creating events, attendance and reports |
+| blog | topics and posts. **Off** | rich text: a post is shown as plain text |
 
-Missing graphql domains to add: `checkout`, `deals`, `search`, `subscription`.
+What is off sits behind a switch in `constants/features.ts`, the same ones as the web:
 
-Legend: ⬜ todo · 🔧 in progress · 🟡 minor · ✅ done.
-
-### Existing features — audit (no fake data found)
-| Feature | Wiring | Status |
-| --- | --- | --- |
-| cart | zustand cart state (real, from live add-to-cart) | 🟡 functional; **checkout submission not wired** to `graphql/checkout` yet |
-| contact | REST via `@/api/client` (`sendContactMessage`) | ✅ live |
-| recycle | OpenStreetMap Overpass API (live external points) | ✅ live |
-| legal | static terms/policies | ✅ correct (no data) |
-| profile | GraphQL (10 query/mutation files across 102) | ✅ substantially live; consistency audit deferred |
-| publish | GraphQL submit mutation (`usePublishProduct`) | ✅ live; still imports old `marketplace/types/` (CategoryStep) |
-
-**Every `data/dummy*` file is deleted and every inline-fake screen (services/blog/community) is rebuilt on live data. No fabricated data remains in the app.**
-
-### Still to build (smaller / polish)
-- ✅ ~~deals~~ (built) · ✅ ~~search~~ (built)
-- **store-product detail** screen (store-product grid cards + search STORE_PRODUCT hits are non-navigating until then).
-- **tour** — empty feature folder (onboarding); no route.
-- Wire **cart checkout** to `graphql/checkout` + webpay.
-- **home i18n** bundle (hardcoded English in `MainScreen`), **auth** naming/locale-filename audit.
-- Final cleanup: converge shared `types/product.ts`; delete old `marketplace/types/` folder (last consumer: `publish/CategoryStep`); lint-debt pass (`no-explicit-any` etc.).
+- `community`, `blog`: in the menu as "Próximamente".
+- `homeDelivery`: until there is a delivery partner. It works end to end, at the flat rate
+  that `ekoru-transactions` charges for now: agree on the real one before turning it on.
+- `courierShipping`: needs quotes too. `ekoru-transactions` rejects these orders today.
 
 ---
 
 ## 10. Notes & gotchas
 
-### Shared types: additive-first, converge per-feature
-The shared `types/product.ts` is **deeply diverged** from web (mobile has
-`hasOffer`/`offerPrice`, `id: number`, `Department.departmentName`,
-`ProductCategory.productCategoryName`; web uses `isLiked`, `viewCount`,
-`soldAt`/`soldVia`, `__typename`, and a `translation`-based Department/Category
-shape). Swapping the shared types wholesale would cascade type errors across
-**every** feature at once, breaking the green-at-each-boundary rule.
+### Where a component goes
+`components/` follows the web app's categories: **Primitives** (one control or text:
+Button, Chip, Input, Avatar…), **Patterns** (several primitives together: PageHero,
+SectionCard, ListRow…), **Overlays** (Modal, BottomSheet, PhotoViewer…), **Feedback**
+(Loading, EmptyState, LoadError, Toast…), **Navigation** (Header, TabBar, Drawer),
+**Cards** and **Layout** (the measures and containers every screen shares).
 
-So shared-type homologation is **additive-first**:
-- When a feature's rebuilt code needs a field the shared type lacks, add it as an
-  **optional** field (`isLiked?`, `viewCount?`, …). Optional additions don't break
-  existing consumers.
-- Fully converge a shared type to web's shape only once **all** its consumers have
-  been rebuilt — as its own dedicated milestone, not a side effect of one feature.
+Shared components are one folder with the component in it. A specific one that always
+receives the same data, such as a card, keeps its own `ui/`, `hooks/`, `constants/` and
+`i18n/` inside its folder.
 
-GraphQL files are exempt from this caution: gql documents are untyped
-`DocumentNode`s, so bringing `graphql/**` to web parity never breaks typecheck.
-Do it freely and first.
+### Typed routes
+`tsc` knows the routes from `.expo/types/router.d.ts`, which isn't committed. `expo start`
+keeps it up to date; without it running, `npx expo customize tsconfig.json` writes it
+after adding or renaming a file in `app/`. No route needs a cast.
 
-### Components are grouped like web (done)
-`components/` was flattened PascalCase folders; now grouped into the web app's
-categories: **Primitives** (Button, Text, Title, Input, Select, Checkbox, TextArea,
-Links, DatePicker), **Patterns** (AdBanner, Banner, Breadcrumbs, HeroCarousel,
-Pagination, PaymentCard, SearchBar, UploadImageCard, BiometricGate), **Overlays**
-(Modal, LocationConfirmModal, EnvironmentalImpactModal), **Feedback** (ErrorScreen,
-Toast), **Navigation** (Header, SubHeader, TabBar), **Cards** (MarketplaceCard),
-**Layout** (Container/ScreenContainer/ScreenLayout — moved from the old top-level
-`ui/`), **Drawer**. All ~348 import sites rewritten to `@/components/<Group>/<Name>/…`.
-New components go in the matching group. Typecheck green.
+### Changing something native
+`android/` and `ios/` are generated and aren't committed: a change goes in `app.json`, or in
+a plugin in `plugins/`, and needs a new build.
 
-**Pre-existing lint debt** (not from the migration): scattered `no-explicit-any`,
-`no-non-null-assertion`, and `react-hooks/exhaustive-deps` warnings across some
-components/features mean `npm run lint` (`--max-warnings=0`) was already failing
-before this work. A dedicated lint-cleanup pass is its own task.
+`withShortBuildPaths` lets Android build on Windows. The Ninja that Android installs (1.10)
+stops at paths of 260 characters, so the plugin has CMake shorten them. Delete it once
+Android brings Ninja 1.12, which takes long paths.
 
-### Typed routes: new expo-router routes need a bridge cast
-Expo Router generates the typed-route union from `app/**` on `expo start`/`expo export`.
-When you add a **new** route file, `tsc` won't know it until typegen re-runs, so
-`router.push({ pathname: "/(new)/route", … })` fails to typecheck. Bridge it with
-`as unknown as Href` (import `type Href` from `expo-router`). Once the dev runs
-`expo start`, the route enters the union and the cast can be dropped. Rewriting an
-**existing** route's content needs no cast.
+### Changing screen while something spins
+On the New Architecture, ending a spinner and navigating in two steps crashes ("View
+already has a parent"). The actions of `useAppRouter` take a second argument for the state
+that changes along with the screen: `replace("/(tabs)", () => setLoading(false))`.
 
 ### Leftover git worktree
 `ekoru-mobile/.claude/worktrees/keen-wright-03dfd1/` is a full repo copy from a

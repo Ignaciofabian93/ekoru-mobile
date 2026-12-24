@@ -63,35 +63,18 @@
       "text": "Try a larger distance to see more.",
       "textAtMax": "Check back soon: new products, stores and services join every day.",
       "widen": "Widen to {{radius}} km"
-    },
-    "error": "We couldn't load what's near you. Please try again later."
-  },
-  "stats": {
-    "title": "This is already happening",
-    "subtitle": "An active community changing the way we consume.",
-    "caption": "Products, stores, and services already part of the circular economy.",
-    "items": {
-      "activeUsers": "Active Users",
-      "productsListed": "Products Listed",
-      "ecoStores": "Eco Stores",
-      "ecoServices": "Eco Services",
-      "activeInitiatives": "Active Initiatives"
     }
   },
   "stores": {
     "title": "Eco Stores",
     "subtitle": "Verified sustainable shops",
     "seeAll": "See all",
-    "noStores": "No stores available",
-    "seeStore": "See store",
-    "verified": "Verified"
+    "noStores": "No stores available"
   },
   "storeProducts": {
     "title": "Sustainable Products",
     "subtitle": "Sustainable, quality items",
     "seeAll": "See all",
-    "addToCart": "Add to cart",
-    "outOfStock": "Out of stock",
     "noProducts": "No products available"
   },
   "services": {
@@ -113,15 +96,6 @@
     },
     "seeAll": "See all"
   },
-  "blog": {
-    "title": "From the blog",
-    "subtitle": "Topics to learn, share and live more sustainably",
-    "seeAll": "See all",
-    "explore": "Read articles",
-    "noTopics": "No topics available",
-    "scrollPrevious": "Scroll left",
-    "scrollNext": "Scroll right"
-  },
   "adSections": {
     "marketplace": {
       "title": "Join the circular economy",
@@ -137,11 +111,6 @@
       "title": "Repair and reuse",
       "description": "Give your things a second life with repair and recycling services.",
       "cta": "See services"
-    },
-    "community": {
-      "title": "Swap and share",
-      "description": "Take part in the collaborative economy and reduce waste.",
-      "cta": "See swaps"
     },
     "blog": {
       "title": "Ideas worth sharing",

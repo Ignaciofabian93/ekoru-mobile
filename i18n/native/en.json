@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Find what is near you: products, stores, services and recycling points.",
+    "NSPhotoLibraryUsageDescription": "Choose photos for your profile, your listings and your deals.",
+    "NSCameraUsageDescription": "Take photos for your profile, your listings and your deals.",
+    "NSFaceIDUsageDescription": "Confirm it's you when you sign in or open the app."
+  }
+}

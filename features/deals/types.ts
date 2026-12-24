@@ -1,6 +1,4 @@
-import type { Seller } from "@/types/user";
-
-export type P2PDealType = "SALE" | "EXCHANGE";
+import type { SellerLike } from "@/types/user";
 
 export type P2PStatus =
   | "PROPOSED"
@@ -11,7 +9,6 @@ export type P2PStatus =
   | "CANCELLED"
   | "DECLINED";
 
-/** The slice of a marketplace product a deal carries (federation ref). */
 export interface DealProduct {
   id: number;
   name: string;
@@ -21,38 +18,27 @@ export interface DealProduct {
 
 export interface Deal {
   id: number;
-  type: P2PDealType;
+  type: "SALE" | "EXCHANGE";
   status: P2PStatus;
-  buyerId: string;
-  sellerId: string;
-  /** Note the proposer wrote when opening the deal. */
+  /** What the buyer wrote when they proposed it. */
   message?: string | null;
   compensationAmount: number;
   compensationPayerId?: string | null;
-  /** Set once the party owed the cash gap confirms they received it. */
+  /** Set once the party owed the cash confirms they got it. */
   compensationSettledAt?: string | null;
   confirmationDeadline?: string | null;
   buyerConfirmedAt?: string | null;
   sellerConfirmedAt?: string | null;
-  buyerEvidenceUrl?: string | null;
-  sellerEvidenceUrl?: string | null;
   disputeReason?: string | null;
   cancelReason?: string | null;
-  completedAt?: string | null;
-  createdAt: string;
+  /** What the viewer earned, once it is completed. */
+  myPoints?: number | null;
   product?: DealProduct | null;
   requestedProduct?: DealProduct | null;
   offeredProduct?: DealProduct | null;
-  buyer?: Seller | null;
-  seller?: Seller | null;
+  buyer?: SellerLike;
+  seller?: SellerLike;
 }
 
-export interface P2PReputation {
-  strikes: number;
-  blockedUntil?: string | null;
-  completedCount: number;
-  failedCount: number;
-}
-
-/** Which side the current viewer is on, for choosing available actions. */
+/** The side of the deal the viewer is on. */
 export type DealPerspective = "buyer" | "seller";

@@ -5,12 +5,8 @@
   "meta": {
     "noBusinessName": "Loja sem nome"
   },
-  "count": {
-    "productsOne": "{{value}} produto",
-    "productsOther": "{{value}} produtos",
-    "servicesOne": "{{value}} serviço",
-    "servicesOther": "{{value}} serviços"
-  },
+  "published_one": "{{count}} anúncio",
+  "published_other": "{{count}} anúncios",
   "businessTag": {
     "womanLed": "Liderado por mulheres",
     "zeroWaste": "Lixo zero",
@@ -30,9 +26,5 @@
   "cta": {
     "store": "Explorar loja",
     "provider": "Ver prestador"
-  },
-  "scroller": {
-    "previous": "Ver anteriores",
-    "next": "Ver mais"
   }
 }

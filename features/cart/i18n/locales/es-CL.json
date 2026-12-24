@@ -1,0 +1,105 @@
+{
+  "title": "Tu carrito",
+  "splitNotice": "Tu carrito tiene productos de {{count}} vendedores. Cada vendedor se paga por separado, con su propio botón de pago.",
+  "empty": {
+    "title": "Tu carrito está vacío",
+    "subtitle": "Explora el marketplace y agrega productos para comenzar.",
+    "cta": "Ir al marketplace"
+  },
+  "item": {
+    "remove": "Eliminar"
+  },
+  "actions": {
+    "clear": "Vaciar carrito",
+    "checkout": "Pagar",
+    "add": "Agregar al carro",
+    "inCart": "En tu carro · Ver carro"
+  },
+  "toast": {
+    "added": "Agregado al carrito",
+    "loginRequired": "Inicia sesión para agregar productos al carrito",
+    "outOfStock": "Este producto está sin stock"
+  },
+  "checkout": {
+    "sellerSubtitle": "Pagando a {{seller}}. Elige cómo recibir tu pedido y cómo pagar.",
+    "steps": {
+      "shipping": "Entrega",
+      "payment": "Pago",
+      "review": "Revisar"
+    },
+    "shipping": {
+      "methodTitle": "¿Cómo quieres recibirlo?",
+      "addressTitle": "Dirección de entrega",
+      "free": "Gratis",
+      "methods": {
+        "DELIVERED_TO_HOME": "Envío a domicilio",
+        "DELIVERED_TO_HOME_desc": "Recibe tu pedido en tu dirección.",
+        "IN_HOUSE_PICKUP": "Retiro en local",
+        "IN_HOUSE_PICKUP_desc": "Retira gratis en la dirección del vendedor.",
+        "IN_MID_POINT_PICKUP": "Punto intermedio",
+        "IN_MID_POINT_PICKUP_desc": "El método de punto intermedio se coordina por mensaje, no por pago en línea.",
+        "CARRIER": "Courier (Chilexpress / Starken)",
+        "CARRIER_desc": "Una empresa de transporte te lo lleva."
+      },
+      "form": {
+        "recipientName": "Nombre del destinatario",
+        "address": "Dirección",
+        "addressPlaceholder": "Calle y número, depto/casa",
+        "addressReference": "Referencia (opcional)",
+        "addressReferencePlaceholder": "Block, piso, instrucciones para el repartidor",
+        "phone": "Teléfono de contacto",
+        "phonePlaceholder": "+56 9 ..."
+      }
+    },
+    "payment": {
+      "sectionTitle": "Método de pago",
+      "redirectNotice": "Serás redirigido a {{provider}} para completar el pago de forma segura. Tus datos de tarjeta nunca pasan por Ekoru.",
+      "providers": {
+        "WEBPAY": "Webpay Plus",
+        "WEBPAY_desc": "Tarjetas de crédito, débito y prepago. Procesado por Transbank.",
+        "KHIPU": "Khipu",
+        "KHIPU_desc": "Transferencia bancaria desde tu banco chileno.",
+        "MERCADOPAGO": "MercadoPago",
+        "MERCADOPAGO_desc": "Tarjetas y billetera digital."
+      }
+    },
+    "summary": {
+      "title": "Resumen del pedido",
+      "subtotal": "Subtotal",
+      "total": "Total"
+    },
+    "pay": "Pagar {{amount}}",
+    "errors": {
+      "missingAddress": "Completa la dirección antes de continuar.",
+      "missingShipping": "Elige cómo recibir tu pedido.",
+      "missingPayment": "Selecciona un método de pago.",
+      "createPaymentFailed": "No pudimos iniciar el pago. Intenta nuevamente."
+    }
+  },
+  "confirmation": {
+    "title": {
+      "PAID": "¡Pago confirmado!",
+      "PENDING": "Confirmando tu pago",
+      "FAILED": "El pago no se completó",
+      "UNKNOWN": "Confirmación de pago"
+    },
+    "order": {
+      "PAID": "Tu pedido #{{orderId}} fue confirmado. Recibirás un correo con los detalles.",
+      "UNKNOWN": "No encontramos la información del pago. Si crees que es un error, contáctanos.",
+      "PENDING": "Puede tardar unos segundos. Si cerraste el pago sin terminarlo, tu carro sigue disponible.",
+      "FAILED": "No se hizo ningún cobro. Puedes intentarlo otra vez desde tu carro."
+    },
+    "quote": {
+      "PAID": "Pagaste la cotización #{{quotationId}}. Le avisamos al proveedor y recibirás un correo con el detalle.",
+      "UNKNOWN": "No encontramos la información del pago. Si crees que es un error, contáctanos.",
+      "PENDING": "Puede tardar unos segundos. Si cerraste el pago sin terminarlo, puedes pagar desde tus cotizaciones.",
+      "FAILED": "No se hizo ningún cobro. Puedes intentarlo otra vez desde tus cotizaciones."
+    },
+    "viewQuotes": "Ver mis cotizaciones",
+    "orderNumber": "Número de pedido",
+    "quoteNumber": "Cotización",
+    "amount": "Monto",
+    "viewOrders": "Ver mis pedidos",
+    "checkAgain": "Revisar otra vez"
+  }
+}

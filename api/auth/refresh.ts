@@ -1,30 +1,13 @@
+import { Logout } from "@/api/auth/logout";
 import { REST_URL } from "@/config/endpoints";
 import { clientContextHeaders } from "@/lib/clientContext";
 import useAuthStore from "@/store/useAuthStore";
 
-export type RenewedSession = { token: string; refreshToken?: string; success: boolean };
+type RenewedSession = { token: string; refreshToken?: string };
 
 let inFlight: Promise<RenewedSession | null> | null = null;
 
-/**
- * Renews the session with the stored refresh token and saves what comes back.
- *
- * Sends the stored refresh token in the request body (cookie-based refresh
- * does not work in React Native — tokens are stored in expo-secure-store).
- * Uses bare fetch, not the axios client, so a 401 here can't loop back into
- * the axios interceptor that calls it. Imports nothing from `@/api/client`,
- * which imports this.
- *
- * The gateway rotates the refresh token on every renewal and refuses the used
- * one, so:
- * - the new refresh token is saved with the access token. The app used to keep
- *   the old one, so its second renewal was refused and signed the person out;
- * - one renewal runs at a time (GW-8): the GraphQL link and the REST client
- *   both call this, and whoever asks while one is running gets the same
- *   promise instead of spending the same token twice.
- *
- * Resolves to null when there is no session to renew; never rejects.
- */
+/** Renews the session, one at a time. Null: the gateway refused it. It throws when nobody could tell. */
 export function RefreshToken(): Promise<RenewedSession | null> {
   if (!inFlight) {
     inFlight = renew().finally(() => {
@@ -35,23 +18,27 @@ export function RefreshToken(): Promise<RenewedSession | null> {
 }
 
 async function renew(): Promise<RenewedSession | null> {
-  try {
-    const refreshToken = useAuthStore.getState().refreshToken;
-    if (!refreshToken) return null;
+  const refreshToken = useAuthStore.getState().refreshToken;
+  if (!refreshToken) return null;
 
-    const response = await fetch(`${REST_URL}/refresh`, {
-      method: "POST",
-      headers: { ...clientContextHeaders(), "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken }),
-    });
-    if (!response.ok) return null;
+  // Not the axios client: a 401 here would loop back into its interceptor
+  const response = await fetch(`${REST_URL}/refresh`, {
+    method: "POST",
+    headers: { ...clientContextHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify({ refreshToken }),
+  });
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error(`Session renewal failed (${response.status})`);
 
-    const data = (await response.json()) as RenewedSession;
-    if (!data?.token) return null;
+  const data = (await response.json()) as RenewedSession;
+  if (!data?.token) throw new Error("Session renewal failed (no token)");
 
-    await useAuthStore.getState().updateToken(data.token, data.refreshToken);
-    return data;
-  } catch {
-    return null;
+  // Signed out, or in as someone else, in the meantime: this session is nobody's
+  if (useAuthStore.getState().refreshToken !== refreshToken) {
+    if (data.refreshToken) void Logout(data.refreshToken);
+    throw new Error("The session changed during its renewal");
   }
+
+  await useAuthStore.getState().updateToken(data.token, data.refreshToken);
+  return data;
 }

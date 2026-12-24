@@ -1,218 +1,94 @@
-import { Text } from "@/components/Primitives/Text/Text";
-import { Title } from "@/components/Primitives/Title/Title";
 import UploadImageCard from "@/components/Patterns/UploadImageCard/UploadImageCard";
-import { colors } from "@/design/tokens";
-import * as ImagePicker from "expo-image-picker";
+import Badge from "@/components/Primitives/Badge/Badge";
+import IconButton from "@/components/Primitives/Button/IconButton";
+import { Text } from "@/components/Primitives/Text/Text";
+import useImagePicker, { type ImageSource } from "@/hooks/useImagePicker";
 import { Camera, Image as ImageIcon, X } from "lucide-react-native";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { Image, View } from "react-native";
+import { MAX_PHOTOS } from "../../constants/form";
+import { NAMESPACE } from "../../i18n";
+import type { ListingValues, StepProps } from "../../types";
+import { photoUri } from "../../utils/photo";
 
-const MAX_IMAGES = 4;
-
-interface Props {
-  images: string[];
-  error?: string;
-  onChange: (images: string[]) => void;
+interface PhotosStepProps extends StepProps<ListingValues> {
+  max?: number;
 }
 
-export default function PhotosStep({ images, error, onChange }: Props) {
-  const pickFromGallery = async () => {
-    if (images.length >= MAX_IMAGES) return;
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: "images",
+export default function PhotosStep({ values, errors, set, max = MAX_PHOTOS }: PhotosStepProps) {
+  const { t } = useTranslation(NAMESPACE);
+  const pickImages = useImagePicker();
+  const { images } = values;
+  const isFull = images.length >= max;
+
+  const add = async (source: ImageSource) => {
+    const picked = await pickImages(source, {
       allowsMultipleSelection: true,
-      selectionLimit: MAX_IMAGES - images.length,
-      quality: 0.85,
+      selectionLimit: max - images.length,
     });
-    if (!result.canceled) {
-      const uris = result.assets.map((a) => a.uri);
-      onChange([...images, ...uris].slice(0, MAX_IMAGES));
-    }
-  };
-
-  const pickFromCamera = async () => {
-    if (images.length >= MAX_IMAGES) return;
-    const result = await ImagePicker.launchCameraAsync({
-      quality: 0.85,
-    });
-    if (!result.canceled) {
-      onChange([...images, result.assets[0].uri].slice(0, MAX_IMAGES));
-    }
-  };
-
-  const removeImage = (index: number) => {
-    onChange(images.filter((_, i) => i !== index));
+    if (picked.length > 0) set("images", [...images, ...picked].slice(0, max));
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Title level="h5" weight="semibold">
-          Product photos
-        </Title>
-        <Text size="sm" color="tertiary">
-          {images.length}/{MAX_IMAGES}
+    <>
+      <View className="flex flex-row items-start justify-between gap-4">
+        <Text color="secondary" className="flex-1">
+          {t("photos.hint", { max })}
+        </Text>
+        <Text weight="semibold" color="secondary">
+          {images.length}/{max}
         </Text>
       </View>
-      <Text size="sm" color="secondary" style={styles.subtitle}>
-        Add up to {MAX_IMAGES} photos. The first one will be used as the cover.
-      </Text>
 
-      {/* ── Upload options ──────────────────────────────────── */}
-      <View style={styles.uploadSection}>
-        <View style={styles.uploadRow}>
-          <UploadImageCard
-            onPress={pickFromGallery}
-            title="Photo Library"
-            description="Browse and select from your gallery"
-            icon={ImageIcon}
-            iconStyle={styles.uploadIconGallery}
-            iconColor={colors.primary}
-            disabled={images.length >= MAX_IMAGES}
-          />
-          <UploadImageCard
-            onPress={pickFromCamera}
-            title="Take a Photo"
-            description="Capture a new image with your camera"
-            icon={Camera}
-            iconStyle={styles.uploadIconCamera}
-            iconColor={colors.secondaryDark}
-            disabled={images.length >= MAX_IMAGES}
-          />
-        </View>
+      <View className="flex flex-row gap-3">
+        <UploadImageCard
+          icon={ImageIcon}
+          title={t("photos.gallery")}
+          description={t("photos.galleryHint")}
+          onPress={() => void add("library")}
+          disabled={isFull}
+        />
+        <UploadImageCard
+          icon={Camera}
+          tone="cyan"
+          title={t("photos.camera")}
+          description={t("photos.cameraHint")}
+          onPress={() => void add("camera")}
+          disabled={isFull}
+        />
       </View>
 
-      {/* ── Thumbnail strip ─────────────────────────────────── */}
-      {images.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
-          {images.map((uri, i) => (
-            <View key={uri} style={styles.thumb}>
-              <Image source={{ uri }} style={styles.thumbImg} />
-              {i === 0 && (
-                <View style={styles.coverBadge}>
-                  <Text size="xs" weight="semibold" style={styles.coverText}>
-                    Cover
-                  </Text>
-                </View>
-              )}
-              <Pressable style={styles.removeBtn} onPress={() => removeImage(i)} hitSlop={6}>
-                <X size={12} color="#fff" strokeWidth={2.5} />
-              </Pressable>
+      {images.length > 0 ? (
+        <View className="flex flex-row flex-wrap gap-2.5">
+          {images.map((uri, index) => (
+            <View key={uri} className="relative size-25 overflow-hidden rounded-lg">
+              <Image source={{ uri: photoUri(uri) }} className="size-full" />
+              {index === 0 ? (
+                <Badge label={t("photos.cover")} className="absolute bottom-1.5 left-1.5" />
+              ) : null}
+              <IconButton
+                icon={X}
+                label={t("photos.remove", { index: index + 1 })}
+                variant="overlay"
+                size="sm"
+                onPress={() =>
+                  set(
+                    "images",
+                    images.filter((image) => image !== uri),
+                  )
+                }
+                className="absolute top-1 right-1"
+              />
             </View>
           ))}
-        </ScrollView>
-      )}
+        </View>
+      ) : null}
 
-      {error && (
-        <Text size="sm" style={styles.error}>
-          {error}
+      {errors.images ? (
+        <Text size="sm" color="error" accessibilityLiveRegion="polite">
+          {errors.images}
         </Text>
-      )}
-    </View>
+      ) : null}
+    </>
   );
 }
-
-const THUMB_SIZE = 100;
-
-const styles = StyleSheet.create({
-  container: {
-    gap: 12,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  subtitle: {
-    lineHeight: 20,
-    marginTop: -4,
-  },
-  strip: {
-    gap: 10,
-    paddingVertical: 4,
-    paddingHorizontal: 2,
-  },
-  thumb: {
-    width: THUMB_SIZE,
-    height: THUMB_SIZE,
-    borderRadius: 12,
-    overflow: "hidden",
-    position: "relative",
-  },
-  thumbImg: {
-    width: THUMB_SIZE,
-    height: THUMB_SIZE,
-  },
-  coverBadge: {
-    position: "absolute",
-    bottom: 6,
-    left: 6,
-    backgroundColor: colors.primary,
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  coverText: {
-    color: "#fff",
-    fontSize: 10,
-  },
-  removeBtn: {
-    position: "absolute",
-    top: 6,
-    right: 6,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: "rgba(0,0,0,0.55)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  uploadSection: {
-    // marginTop: 4,
-    // gap: 8,
-  },
-  uploadLabel: {
-    letterSpacing: 0.6,
-    marginBottom: 2,
-  },
-  uploadRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  uploadCard: {
-    flex: 1,
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    backgroundColor: colors.backgroundSecondary,
-    borderRadius: 16,
-    paddingVertical: 20,
-    paddingHorizontal: 12,
-    borderWidth: 1.5,
-    borderColor: colors.borderStrong,
-  },
-  uploadCardPressed: {
-    backgroundColor: colors.backgroundTertiary,
-  },
-  uploadIconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 2,
-  },
-  uploadIconGallery: {
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.borderFocus,
-  },
-  uploadIconCamera: {
-    backgroundColor: "#ecfeff",
-    borderWidth: 1,
-    borderColor: "#a5f3fc",
-  },
-  error: {
-    color: colors.danger,
-  },
-});

@@ -3,20 +3,19 @@
     "title": "Configuración",
     "subtitle": "Personaliza tu experiencia y gestiona tus preferencias."
   },
-  "about": {
-    "title": "Acerca de",
-    "version": "Versión",
-    "termsOfService": "Términos y Políticas"
-  },
-  "currency": "Moneda",
-  "language": "Idioma",
+  "saveFailed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
   "notifications": {
     "title": "Notificaciones",
-    "push": "Notificaciones push",
     "email": "Notificaciones por email",
-    "permissionDenied": "Permiso denegado. Actívalo en los ajustes del sistema.",
-    "saveFailed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
-    "hint": "Controlan lo que Ekoru te envía. Las notificaciones dentro de la app siempre aparecen."
+    "hint": "Controla los correos que Ekoru te envía. Las notificaciones dentro de la app siempre aparecen."
+  },
+  "privacy": {
+    "title": "Privacidad",
+    "hint": "Controla qué ven otras personas en tu perfil.",
+    "socials": "Mostrar mis redes sociales",
+    "socialsDescription": "Tu perfil mostrará los enlaces a tus redes.",
+    "address": "Mostrar mi dirección",
+    "addressDescription": "Tu perfil mostrará tu dirección."
   },
   "security": {
     "title": "Seguridad",
@@ -24,13 +23,40 @@
     "twoFactorDescription": "Al iniciar sesión te pediremos un código que enviamos a tu correo.",
     "biometric": "Usar huella o rostro en este teléfono",
     "biometricDescription": "En este teléfono confirmarás con tu huella o tu rostro en vez del código.",
-    "biometricUnavailable": "Este teléfono no tiene huella ni rostro configurados, así que usarás el código del correo.",
+    "biometricUnavailable": "Este teléfono no puede usar tu huella o tu rostro en vez del código, así que lo recibirás por correo.",
     "biometricPrompt": "Confirma que eres tú",
     "twoFactorOn": "Verificación activada",
     "twoFactorOnMessage": "La próxima vez que inicies sesión te pediremos un código de tu correo.",
     "twoFactorOff": "Verificación desactivada",
     "twoFactorOffMessage": "Ya no te pediremos un código al iniciar sesión.",
-    "saveFailed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
-    "biometricFailed": "No pudimos configurar tu huella o rostro. Inténtalo de nuevo."
+    "biometricFailed": "No pudimos configurar tu huella o rostro. Inténtalo de nuevo.",
+    "appLock": "Bloquear la app",
+    "appLockDescription": "Te pediremos tu huella o tu rostro para abrir EKORU en este teléfono."
+  },
+  "language": "Idioma",
+  "account": {
+    "title": "Tu cuenta",
+    "pause": "Desactivar cuenta",
+    "pauseDescription": "Oculta tu perfil y tus publicaciones hasta que vuelvas.",
+    "pauseTitle": "¿Desactivar tu cuenta?",
+    "pauseMessage": "Nadie verá tu perfil ni tus publicaciones. Podrás reactivarla aquí cuando quieras.",
+    "pauseConfirm": "Desactivar",
+    "paused": "Tu cuenta está desactivada",
+    "pausedMessage": "Nadie ve tu perfil ni tus publicaciones. Puedes reactivarla en la configuración.",
+    "resume": "Reactivar cuenta",
+    "resumeDescription": "Tu perfil y tus publicaciones volverán a verse.",
+    "resumed": "Tu cuenta está activa otra vez",
+    "delete": "Eliminar cuenta",
+    "deleteDescription": "Borra tu cuenta y tus datos para siempre.",
+    "deleteTitle": "¿Eliminar tu cuenta para siempre?",
+    "deleteMessage": "Borraremos tus datos y tus publicaciones dejarán de estar disponibles. Esta acción no se puede deshacer.",
+    "deleteConfirm": "Eliminar",
+    "deleteFailed": "No pudimos eliminar tu cuenta",
+    "deleted": "Tu cuenta fue eliminada"
+  },
+  "about": {
+    "title": "Acerca de",
+    "version": "Versión",
+    "termsOfService": "Términos y Políticas"
   }
 }

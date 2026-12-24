@@ -17,8 +17,7 @@ The root configuration for the Expo app:
 | `version` | `1.0.0` | App version shown in stores |
 | `scheme` | `ekoru` | Deep link scheme (`ekoru://`) |
 | `orientation` | `portrait` | Locked to portrait mode |
-| `newArchEnabled` | `true` | React Native New Architecture enabled |
-| `userInterfaceStyle` | `automatic` | Follows system light/dark mode |
+| `userInterfaceStyle` | `light` | The app has one theme |
 
 ### Platform-specific settings
 
@@ -27,7 +26,7 @@ The root configuration for the Expo app:
 
 **Android:**
 - Adaptive icon with foreground image and white background
-- Edge-to-edge display enabled
+- Edge-to-edge display, as Expo always has it
 - Predictive back gesture disabled
 
 **Web:**
@@ -37,17 +36,24 @@ The root configuration for the Expo app:
 
 ### Expo Plugins
 
-```json
-"plugins": [
-  "expo-router",
-  "expo-localization",
-  "expo-secure-store"
-]
-```
+| Plugin | For |
+|---|---|
+| `expo-router` | File-based navigation |
+| `expo-splash-screen` | The logo while the app starts |
+| `expo-dev-client` | Development builds, without the floating button that covered the app's menu |
+| `expo-localization` | Device locale detection |
+| `expo-secure-store` | Encrypted on-device storage, and the text of the Face ID permission |
+| `expo-location`, `expo-image-picker` | The texts of the location, photo and camera permissions |
+| `@maplibre/maplibre-react-native/app.plugin.js` | The map of recycling points. Named by its file because the Expo extension for VS Code does not find it otherwise |
+| `@react-native-community/datetimepicker` | Native date picker |
+| `./plugins/withShortBuildPaths` | Building Android on Windows, where long paths stop it |
+| `@sentry/react-native/expo` | Error reports with readable stack traces, on Android also for the native code that release builds rename |
 
-- `expo-router` — file-based navigation
-- `expo-localization` — device locale detection
-- `expo-secure-store` — encrypted on-device storage (requires native build)
+The permission texts in `app.json` are in English. iOS shows the ones in `i18n/native/` on phones in Spanish, French or Portuguese; Android writes its own. The app asks for the location only while in use, and never for the microphone.
+
+`expo-local-authentication` needs no entry: Expo applies its own.
+
+**Any change here, the permission texts included, needs a new native build.** An update of the JavaScript doesn't carry it.
 
 ### Experimental Features
 
@@ -65,130 +71,130 @@ Enables TypeScript types for all Expo Router route paths.
 
 **File:** `config/environment.ts`
 
-The app reads the environment from:
-1. `NEXT_PUBLIC_ENVIRONMENT` env var
-2. `ENVIRONMENT` env var
-3. Falls back to `"development"`
+The app reads the environment from `EXPO_PUBLIC_ENVIRONMENT`, and falls back to `"development"`.
 
 **File:** `config/endpoints.ts`
 
-Each environment points to a different API gateway:
+Each environment points to an API gateway:
 
-| Environment | GraphQL Endpoint |
-|---|---|
-| `development` | `http://192.168.0.5:4000/graphql` (local network IP) |
-| `qa` | `https://qa.gateway.ekoru.cl/graphql` |
-| `production` | `https://gateway.ekoru.cl/graphql` |
+| Environment | API | Web app |
+|---|---|---|
+| `development` | `https://staging-api.ekoru.cl` | `https://staging-app.ekoru.cl` |
+| `staging` | `https://staging-api.ekoru.cl` | `https://staging-app.ekoru.cl` |
+| `production` | `https://api.ekoru.cl` | `https://app.ekoru.cl` |
 
-> **Note:** The local development IP (`192.168.0.5`) needs to match the machine running the API server. Update this when working from a different network.
+> **Note:** To use an API on your own machine, change `devBase` in `config/endpoints.ts` to its address in the local network. Don't commit it.
 
 ---
 
 ## Running the App Locally
 
-Scripts defined in `package.json`:
+The app has native modules that **Expo Go doesn't include** (MMKV, MapLibre, Sentry), so it runs in a **development build**: a version of the app with them inside, that loads the JavaScript from your computer.
 
 ```bash
-# Start Expo dev server (opens QR code for Expo Go or dev build)
-npm start
-
-# Open directly on Android emulator or device
+# Make a development build on this computer and install it
 npm run android
-
-# Open directly on iOS simulator or device
 npm run ios
 
-# Open in browser (web)
-npm run web
-
-# Run tests
-npm test
-```
-
-### Development with Expo Go vs Development Build
-
-**Expo Go** is the Expo sandbox app available on app stores. It works for most features but does not support native modules that require custom native code.
-
-**Development Build** is a custom version of the app installed directly on the device. It includes all native plugins (like `expo-secure-store` and `expo-local-authentication`) and is required for testing biometric auth and secure storage.
-
-To create a development build with EAS:
-
-```bash
-# Install EAS CLI globally
+# …or make it with EAS
 npm install -g eas-cli
-
-# Log in to your Expo account
 eas login
-
-# Build a development client for Android
 eas build --profile development --platform android
-
-# Build a development client for iOS
 eas build --profile development --platform ios
 ```
 
-Once installed, start the dev server and connect:
+With the build installed, only the dev server is needed. Make another one when a native package or `app.json` changes. The `android/` folder is generated and git ignores it, so make it again first: `npx expo prebuild --platform android`.
 
 ```bash
-npx expo start --dev-client
+npm start
 ```
 
 ---
 
 ## EAS Build Profiles
 
-EAS build profiles are defined in `eas.json` (to be configured). Common profile structure:
+**File:** `eas.json`
+
+| Profile | Distribution | Environment | Android output |
+|---|---|---|---|
+| `development` | Internal | development | APK (debug), with the dev client |
+| `preview` | Internal | staging | APK |
+| `production` | Store | production | AAB (release) |
+
+All profiles extend a `base` config that sets Node 22 and a shared cache key.
+
+`preview` and `production` are release builds, and Android shrinks those: R8 removes the native code that looks unused and renames the rest. A library that works in development can fail there; the `expo-build-properties` plugin gives it the rules it needs, in `android.extraProguardRules`. None needs them today. Each build sends Sentry the list of names, next to the source maps, so `SENTRY_AUTH_TOKEN` has to be set.
+
+`autoIncrement: true` on the production profile lets EAS manage build numbers automatically so you don't have to bump them manually before every release.
+
+Before compiling, `preview` and `production` run `npm run check` (`scripts/eas-build-checks.cjs`): types, lint, tests and every GraphQL operation against staging. A failure stops the build, so deploy to staging what a new operation needs before building.
+
+---
+
+## Links to EKORU
+
+A link to an item or a seller of `app.ekoru.cl` opens in the app. `app.json` claims them (`intentFilters` for Android, `associatedDomains` for iOS), and `app/+native-intent.ts` turns `/es-CL/product/12` into the app's `/product/12`.
+
+Phones only trust the app once the web publishes these two files, in `public/.well-known/` of ekoru-web-app.
+
+`assetlinks.json`, with the SHA-256 that `eas credentials` shows for Android. An app installed from Google Play is signed by Google: add the one in Play Console → App signing too.
+
+```json
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "cl.ekoru.app",
+      "sha256_cert_fingerprints": ["SHA256_OF_THE_BUILD"]
+    }
+  }
+]
+```
+
+`apple-app-site-association`, without an extension and served as `application/json`, with the Apple team id and the `bundleIdentifier` of `app.json`:
 
 ```json
 {
-  "build": {
-    "development": {
-      "developmentClient": true,
-      "distribution": "internal",
-      "env": {
-        "ENVIRONMENT": "development"
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["APPLE_TEAM_ID.BUNDLE_IDENTIFIER"],
+        "components": [
+          { "/": "/*/product/*" },
+          { "/": "/*/store-product/*" },
+          { "/": "/*/service/*" },
+          { "/": "/*/seller/*" }
+        ]
       }
-    },
-    "preview": {
-      "distribution": "internal",
-      "env": {
-        "ENVIRONMENT": "qa"
-      }
-    },
-    "production": {
-      "env": {
-        "ENVIRONMENT": "production"
-      }
-    }
+    ]
   }
 }
 ```
 
-| Profile | Purpose | Distribution |
-|---|---|---|
-| `development` | Dev client with hot reload | Internal (testers) |
-| `preview` | QA testing against staging API | Internal (testers) |
-| `production` | App Store / Play Store submission | Public |
+To try a link on Android before that, with the phone connected:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "https://app.ekoru.cl/es-CL/product/12" cl.ekoru.app
+```
 
 ---
 
 ## Key Dependencies
 
-| Package | Version | Purpose |
-|---|---|---|
-| `expo` | ~54.0.33 | Core Expo SDK |
-| `react-native` | 0.81.5 | React Native runtime |
-| `react` | 19.1.0 | React library |
-| `expo-router` | ~6.0.23 | File-based navigation |
-| `expo-secure-store` | ~15.0.8 | Encrypted key-value storage |
-| `expo-local-authentication` | ~17.0.8 | Biometric / Face ID |
-| `expo-localization` | ~17.0.8 | Device locale detection |
-| `@apollo/client` | ^4.1.4 | GraphQL client |
-| `zustand` | ^5.0.11 | State management |
-| `nativewind` | ^4.2.1 | Tailwind CSS for React Native |
-| `react-i18next` | ^16.5.4 | i18n / translations |
-| `react-native-maps` | 1.20.1 | Map rendering |
-| `lucide-react-native` | ^0.564.0 | Icon set |
+| Package | Purpose |
+|---|---|
+| `expo` (SDK 58), `react-native` 0.88, `react` 19.3 | Runtime |
+| `expo-router` | File-based navigation |
+| `expo-secure-store` | Encrypted storage for the session |
+| `react-native-mmkv` | Fast storage for the cart and the settings |
+| `expo-local-authentication` | Fingerprint and face |
+| `expo-localization`, `react-i18next` | Locale detection and translations |
+| `@apollo/client` 4 | GraphQL client |
+| `zustand` | State management |
+| `nativewind` | Tailwind CSS for React Native |
+| `@maplibre/maplibre-react-native` | The recycling map, with the free tiles of OpenFreeMap: no key |
+| `lucide-react-native` | Icon set |
 
 ---
 
@@ -199,48 +205,21 @@ EAS build profiles are defined in `eas.json` (to be configured). Common profile 
 Runs on every PR and push to `main` / `develop`:
 
 1. Install dependencies (`npm ci`)
-2. TypeScript type check (`tsc --noEmit`)
-3. Jest test suite (`npm test`)
+2. Generate the types of the routes (`expo customize tsconfig.json`)
+3. TypeScript type check (`tsc --noEmit`)
+4. ESLint (`expo lint`)
+5. Jest test suite (`npm test`)
 
 EAS builds and store submissions are triggered manually via the EAS CLI — not automated.
 
 ---
 
-## EAS Build Profiles
-
-**File:** `eas.json`
-
-| Profile | Distribution | Environment | Android output |
-|---|---|---|---|
-| `development` | Internal | development (local IP) | APK (debug) |
-| `preview` | Internal | qa | APK |
-| `production` | Store | production | AAB (release) |
-
-All profiles extend a `base` config that sets Node 22 and a shared cache key.
-
-`autoIncrement: true` on the production profile lets EAS manage build numbers automatically so you don't have to bump them manually before every release.
-
----
-
 ## New Architecture
 
-The app runs with React Native's **New Architecture** enabled (`newArchEnabled: true`). This activates:
+The app runs with React Native's **New Architecture**, which is Expo's default. This activates:
 
 - **JSI (JavaScript Interface)** — synchronous native module calls
 - **Fabric** — new concurrent rendering engine
 - **TurboModules** — lazy-loaded native modules
 
 All dependencies must be compatible with the New Architecture. Verify compatibility when adding new native packages.
-
----
-
-## Assets
-
-| Asset | Path |
-|---|---|
-| App icon | `assets/images/logo.png` |
-| Splash screen | `assets/images/logo.png` |
-| Adaptive icon (Android) | `assets/images/logo.png` |
-| Favicon (Web) | `assets/images/logo.png` |
-
-The splash background color is `#ffffff` (white).

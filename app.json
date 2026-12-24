@@ -7,13 +7,12 @@
     "icon": "./assets/images/favicon.png",
     "scheme": "ekoru",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      },
+      "associatedDomains": ["applinks:app.ekoru.cl"]
     },
     "android": {
       "adaptiveIcon": {
@@ -22,12 +21,37 @@
       },
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "pan",
-      "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.ACCESS_COARSE_LOCATION"
+      "package": "cl.ekoru.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "app.ekoru.cl",
+              "pathPattern": "/.*/product/.*"
+            },
+            {
+              "scheme": "https",
+              "host": "app.ekoru.cl",
+              "pathPattern": "/.*/store-product/.*"
+            },
+            {
+              "scheme": "https",
+              "host": "app.ekoru.cl",
+              "pathPattern": "/.*/service/.*"
+            },
+            {
+              "scheme": "https",
+              "host": "app.ekoru.cl",
+              "pathPattern": "/.*/seller/.*"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
       ],
-      "package": "cl.ekoru.app"
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "web": {
       "bundler": "metro",
@@ -36,42 +60,58 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.png",
+          "imageWidth": 200,
+          "backgroundColor": "#ffffff"
+        }
+      ],
+      [
+        "expo-dev-client",
+        {
+          "toolsButton": false
+        }
+      ],
       "expo-localization",
       [
         "expo-secure-store",
         {
-          "faceIDPermission": "Allow EKORU to use Face ID to confirm it's you when you sign in."
+          "faceIDPermission": "Confirm it's you when you sign in or open the app."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow EKORU to use your location to find nearby recycling points.",
-          "locationAlwaysAndWhenInUsePermission": "Allow EKORU to use your location to find nearby recycling points."
+          "locationWhenInUsePermission": "Find what is near you: products, stores, services and recycling points.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
         }
       ],
+      "@maplibre/maplibre-react-native/app.plugin.js",
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow EKORU to access your photo library to update your profile and cover photo.",
-          "cameraPermission": "Allow EKORU to use your camera to take a profile or cover photo."
+          "photosPermission": "Choose photos for your profile, your listings and your deals.",
+          "cameraPermission": "Take photos for your profile, your listings and your deals.",
+          "microphonePermission": false
         }
       ],
       "@react-native-community/datetimepicker",
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "usesCleartextTraffic": true
-          }
-        }
-      ],
+      "./plugins/withShortBuildPaths",
       [
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",
           "project": "react-native",
-          "organization": "ekoru"
+          "organization": "ekoru",
+          "experimental_android": {
+            "enableAndroidGradlePlugin": true,
+            "uploadNativeSymbols": false
+          }
         }
       ]
     ],
@@ -83,6 +123,12 @@
       "eas": {
         "projectId": "cf10f8ec-4f1a-4d0f-b038-85184173a473"
       }
+    },
+    "locales": {
+      "en": "./i18n/native/en.json",
+      "es": "./i18n/native/es.json",
+      "fr": "./i18n/native/fr.json",
+      "pt-BR": "./i18n/native/pt-BR.json"
     }
   }
 }

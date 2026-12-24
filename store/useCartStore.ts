@@ -3,17 +3,9 @@ import { useMemo } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-/**
- * Where a cart line came from, as on the web (`ekoru-web-app/store/useCartStore.ts`):
- * - "marketplace": a person's single used item, so the quantity is always 1;
- * - "store": a business's stock-managed product, bounded by `maxStock`.
- */
-export type CartItemSource = "marketplace" | "store";
-
+/** A store's product; a person's used one is bought as a deal instead, and paid in cash. */
 export interface CartItem {
-  /** The id in its own catalogue; marketplace and store ids can collide. */
   productId: number;
-  source: CartItemSource;
   name: string;
   image?: string;
   unitPrice: number;
@@ -21,53 +13,37 @@ export interface CartItem {
   currency: "CLP";
   sellerId: string;
   sellerName?: string;
-  /** Units available, for store lines. */
+  /** Units available. */
   maxStock?: number;
 }
 
-/**
- * One order is one seller (transactions refuses an order that spans two), so
- * the cart is split into per-seller groups and each is ordered and paid on its
- * own. The source is part of the key so a person and a store never merge.
- */
+/** One store's lines, which are ordered and paid on their own. */
 export interface CartGroup {
+  /** The seller's id. */
   id: string;
-  source: CartItemSource;
-  sellerId: string;
   sellerName?: string;
   items: CartItem[];
   subtotal: number;
   count: number;
 }
 
-export const cartGroupId = (source: CartItemSource, sellerId: string): string => `${source}:${sellerId}`;
-
-const sameLine = (item: CartItem, productId: number, source: CartItemSource) =>
-  item.productId === productId && item.source === source;
-
-/** Clamps a wanted quantity to what the source allows. */
-export function clampQuantity(source: CartItemSource, wanted: number, maxStock?: number): number {
-  if (source === "marketplace") return 1;
-  const upper = typeof maxStock === "number" ? maxStock : Infinity;
-  return Math.min(Math.max(wanted, 1), upper);
-}
+/** Clamps a wanted quantity to the stock. */
+export const clampQuantity = (wanted: number, maxStock = Infinity): number =>
+  Math.min(Math.max(wanted, 1), maxStock);
 
 /** Splits the lines into per-seller groups, in the order they were first added. */
 export function groupItems(items: CartItem[]): CartGroup[] {
   const groups = new Map<string, CartGroup>();
   for (const item of items) {
-    const id = cartGroupId(item.source, item.sellerId);
-    const group = groups.get(id);
+    const group = groups.get(item.sellerId);
     if (group) {
       group.items.push(item);
       group.subtotal += item.unitPrice * item.quantity;
       group.count += item.quantity;
       if (!group.sellerName && item.sellerName) group.sellerName = item.sellerName;
     } else {
-      groups.set(id, {
-        id,
-        source: item.source,
-        sellerId: item.sellerId,
+      groups.set(item.sellerId, {
+        id: item.sellerId,
         sellerName: item.sellerName,
         items: [item],
         subtotal: item.unitPrice * item.quantity,
@@ -81,8 +57,8 @@ export function groupItems(items: CartItem[]): CartGroup[] {
 interface CartState {
   items: CartItem[];
   addItem: (item: Omit<CartItem, "quantity"> & { quantity?: number }) => void;
-  removeItem: (productId: number, source: CartItemSource) => void;
-  updateQuantity: (productId: number, source: CartItemSource, quantity: number) => void;
+  removeItem: (productId: number) => void;
+  updateQuantity: (productId: number, quantity: number) => void;
   /** Removes one seller's lines, once that seller's order is paid. */
   clearGroup: (groupId: string) => void;
   clearCart: () => void;
@@ -104,46 +80,54 @@ const useCartStore = create<CartState>()(
 
       addItem: ({ quantity = 1, ...line }) =>
         set((state) => {
-          const existing = state.items.find((i) => sameLine(i, line.productId, line.source));
+          const existing = state.items.find((i) => i.productId === line.productId);
           if (existing) {
             // Stock may have changed since the line was added.
             const maxStock = line.maxStock ?? existing.maxStock;
             return {
               items: state.items.map((i) =>
-                sameLine(i, line.productId, line.source)
-                  ? { ...i, maxStock, quantity: clampQuantity(i.source, i.quantity + quantity, maxStock) }
+                i.productId === line.productId
+                  ? { ...i, maxStock, quantity: clampQuantity(i.quantity + quantity, maxStock) }
                   : i,
               ),
             };
           }
           return {
-            items: [...state.items, { ...line, quantity: clampQuantity(line.source, quantity, line.maxStock) }],
+            items: [...state.items, { ...line, quantity: clampQuantity(quantity, line.maxStock) }],
           };
         }),
 
-      removeItem: (productId, source) =>
-        set((state) => ({ items: state.items.filter((i) => !sameLine(i, productId, source)) })),
+      removeItem: (productId) =>
+        set((state) => ({ items: state.items.filter((i) => i.productId !== productId) })),
 
-      updateQuantity: (productId, source, quantity) =>
+      updateQuantity: (productId, quantity) =>
         set((state) => ({
           items:
             quantity <= 0
-              ? state.items.filter((i) => !sameLine(i, productId, source))
+              ? state.items.filter((i) => i.productId !== productId)
               : state.items.map((i) =>
-                  sameLine(i, productId, source)
-                    ? { ...i, quantity: clampQuantity(i.source, quantity, i.maxStock) }
-                    : i,
+                  i.productId === productId ? { ...i, quantity: clampQuantity(quantity, i.maxStock) } : i,
                 ),
         })),
 
       clearGroup: (groupId) =>
         set((state) => ({
-          items: state.items.filter((i) => cartGroupId(i.source, i.sellerId) !== groupId),
+          items: state.items.filter((i) => i.sellerId !== groupId),
         })),
 
       clearCart: () => set({ items: [] }),
     }),
-    { name: "ekoru_cart", storage: cartStorage, partialize: (state) => ({ items: state.items }) },
+    {
+      name: "ekoru_cart",
+      storage: cartStorage,
+      partialize: (state) => ({ items: state.items }),
+      version: 1,
+      // Older carts could also hold people's used products
+      migrate: (stored) => {
+        const { items } = stored as { items: (CartItem & { source?: string })[] };
+        return { items: items.filter(({ source }) => source === "store") };
+      },
+    },
   ),
 );
 
@@ -155,7 +139,7 @@ export const useCartGroups = (): CartGroup[] => {
 
 export const useCartCount = () => useCartStore((s) => s.items.reduce((sum, i) => sum + i.quantity, 0));
 
-export const useIsInCart = (source: CartItemSource, productId: number) =>
-  useCartStore((s) => s.items.some((i) => sameLine(i, productId, source)));
+export const useIsInCart = (productId: number) =>
+  useCartStore((s) => s.items.some((i) => i.productId === productId));
 
 export default useCartStore;

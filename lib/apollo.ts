@@ -1,11 +1,6 @@
-import {
-  ApolloClient,
-  ApolloLink,
-  HttpLink,
-  InMemoryCache,
-} from "@apollo/client";
+import { ApolloClient, ApolloLink, HttpLink, InMemoryCache } from "@apollo/client";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
-import { SetContextLink, setContext } from "@apollo/client/link/context";
+import { setContext, SetContextLink } from "@apollo/client/link/context";
 import { onError } from "@apollo/client/link/error";
 import { Observable } from "rxjs";
 
@@ -14,9 +9,7 @@ import { GRAPHQL_URL } from "@/config/endpoints";
 import { clientContextHeaders } from "@/lib/clientContext";
 import useAuthStore from "@/store/useAuthStore";
 
-// Who is asking (lib/clientContext), on every operation. An operation run with
-// `context: { anonymous: true }` goes without the install and session ids.
-// Headers the operation sets itself win.
+// Who is asking; `context: { anonymous: true }` leaves out the install and session ids.
 const clientContextLink = new SetContextLink((prevContext) => ({
   headers: {
     ...clientContextHeaders({ anonymous: prevContext.anonymous === true }),
@@ -24,7 +17,6 @@ const clientContextLink = new SetContextLink((prevContext) => ({
   },
 }));
 
-// Attaches the stored JWT to every GraphQL request as an Authorization header.
 const authLink = setContext((_, { headers }) => {
   const token = useAuthStore.getState().token;
   return {
@@ -35,11 +27,8 @@ const authLink = setContext((_, { headers }) => {
   };
 });
 
-// On UNAUTHENTICATED errors or HTTP 401, renew the session once and retry the
-// failed operation once. Operations that fail together share one renewal
-// (`RefreshToken`, GW-8), as does the REST client. If the renewal fails, log
-// the user out.
-export const errorLink = onError(({ error, operation, forward }) => {
+// On a 401, renews the session once and retries; signs out only if the gateway refuses.
+const errorLink = onError(({ error, operation, forward }) => {
   const isUnauthenticated =
     (CombinedGraphQLErrors.is(error) &&
       error.errors.some(
@@ -58,7 +47,7 @@ export const errorLink = onError(({ error, operation, forward }) => {
 
   return new Observable((observer) => {
     let retry: { unsubscribe: () => void } | undefined;
-    void RefreshToken().then((renewed) => {
+    RefreshToken().then((renewed) => {
       if (!renewed) {
         void useAuthStore.getState().logout();
         observer.complete();
@@ -66,18 +55,16 @@ export const errorLink = onError(({ error, operation, forward }) => {
       }
 
       // RefreshToken saved the new tokens; authLink reads them on the retry.
-      operation.setContext(
-        ({ headers = {} }: { headers: Record<string, string> }) => ({
-          refreshAttempted: true,
-          headers: { ...headers, Authorization: `Bearer ${renewed.token}` },
-        }),
-      );
+      operation.setContext(({ headers = {} }: { headers: Record<string, string> }) => ({
+        refreshAttempted: true,
+        headers: { ...headers, Authorization: `Bearer ${renewed.token}` },
+      }));
       retry = forward(operation).subscribe({
         next: observer.next.bind(observer),
         error: observer.error.bind(observer),
         complete: observer.complete.bind(observer),
       });
-    });
+    }, observer.error.bind(observer));
     return () => retry?.unsubscribe();
   });
 });
@@ -87,6 +74,15 @@ const httpLink = new HttpLink({ uri: GRAPHQL_URL });
 const client = new ApolloClient({
   link: ApolloLink.from([errorLink, clientContextLink, authLink, httpLink]),
   cache: new InMemoryCache(),
+});
+
+/** Time for the screens of the last account to drop their queries: a reset asks again for the active ones. */
+const RESET_DELAY_MS = 100;
+
+// Nobody sees what the last account left in the cache.
+useAuthStore.subscribe(({ seller }, { seller: last }) => {
+  if (!last || last.id === seller?.id) return;
+  setTimeout(() => void client.resetStore().catch(() => undefined), RESET_DELAY_MS);
 });
 
 export default client;

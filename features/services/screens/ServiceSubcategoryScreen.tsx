@@ -1,0 +1,38 @@
+import { ServiceCard } from "@/components/Cards/ProductCards";
+import { CategoryPage } from "@/components/Patterns/Catalog";
+import useCategoryListing from "@/hooks/useCategoryListing";
+import { routes } from "@/utils/routes";
+import { useLocalSearchParams } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { NAMESPACE } from "../i18n";
+
+const WALLPAPER = require("@/assets/images/wallpaper-1.jpg");
+
+type Params = { slug: string; name?: string; catSlug: string; catName?: string };
+
+export default function ServiceSubcategoryScreen() {
+  const { t } = useTranslation(NAMESPACE);
+  const { slug, name, catSlug, catName } = useLocalSearchParams<Params>();
+  const { items, ...list } = useCategoryListing("serviceSubCategory", slug);
+  const { translation, subCategory } = list.category ?? {};
+  const category = catName ? { slug: catSlug, name: catName } : null;
+
+  return (
+    <CategoryPage
+      list={list}
+      title={name ?? translation?.subCategory ?? subCategory ?? t("services")}
+      subtitle={t("serviceSubcategorySubtitle")}
+      wallpaper={WALLPAPER}
+      parents={[
+        { label: t("services"), href: "/(services)" },
+        ...(category ? [{ label: category.name, href: routes.serviceCategory(category) }] : []),
+      ]}
+      listTitle={t("services")}
+      empty={t("noServices")}
+    >
+      {items.map((service) => (
+        <ServiceCard key={service.id} service={service} />
+      ))}
+    </CategoryPage>
+  );
+}

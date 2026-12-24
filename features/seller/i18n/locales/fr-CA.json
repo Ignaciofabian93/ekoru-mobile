@@ -1,7 +1,62 @@
 {
-  "storefront": "Boutique",
-  "products": "Produits",
-  "noProducts": "Ce vendeur n'a pas encore de produits",
-  "verified": "Vérifié",
-  "itemsListed": "articles publiés"
+  "catalog": {
+    "title": "Annonces",
+    "empty": "Ce vendeur n'a pas encore d'annonces.",
+    "emptyHint": "Revenez plus tard pour de nouveaux produits."
+  },
+  "storeCatalog": {
+    "title": "Produits"
+  },
+  "serviceCatalog": {
+    "title": "Services"
+  },
+  "tabs": {
+    "listings": "Annonces",
+    "info": "À propos"
+  },
+  "stats": {
+    "listings_one": "Annonce",
+    "listings_other": "Annonces",
+    "categories_one": "Catégorie",
+    "categories_other": "Catégories",
+    "memberFor": "Membre depuis"
+  },
+  "memberFor": {
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "months_one": "{{count}} mois",
+    "months_other": "{{count}} mois",
+    "years_one": "{{count}} an",
+    "years_other": "{{count}} ans"
+  },
+  "details": {
+    "title": "Détails du vendeur",
+    "sellerType": "Type de compte",
+    "businessType": "Type d'activité",
+    "location": "Localisation",
+    "email": "Courriel",
+    "website": "Site web",
+    "links": "Retrouvez-le sur"
+  },
+  "businessTypes": {
+    "RETAIL": "Vente",
+    "SERVICES": "Services",
+    "MIXED": "Mixte"
+  },
+  "policies": {
+    "title": "Acheter dans cette boutique",
+    "shipping": "Livraison",
+    "returns": "Retours"
+  },
+  "services": {
+    "title": "Services",
+    "area": "Zone de service",
+    "radius": "Rayon de déplacement",
+    "experience": "Expérience",
+    "certifications": "Certifications"
+  },
+  "hours": {
+    "title": "Horaires d'ouverture",
+    "closed": "Fermé"
+  }
 }

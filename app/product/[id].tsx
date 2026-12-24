@@ -1,5 +1,1 @@
-import ProductScreen from "@/features/marketplace/screens/ProductScreen";
-
-export default function ProductPage() {
-  return <ProductScreen />;
-}
+export { default } from "@/features/marketplace/screens/ProductScreen";

@@ -1,23 +1,20 @@
+import useAuthStore from "@/store/useAuthStore";
+import type { ListingType } from "@/types/general";
 import { usePathname } from "expo-router";
 import { useEffect } from "react";
-import useAuthStore from "@/store/useAuthStore";
 import { viewSourceFor } from "../navigation";
-import { trackItemView, type TrackedItemType } from "../track";
+import { trackItemView } from "../track";
 
-/** Items already counted since the app opened, so going back and forth counts once. */
+/** Counted since the app opened: going back and forth counts once. */
 const counted = new Set<string>();
 
-/**
- * Counts one view of an item screen once the item has loaded. The seller's own
- * visits are left out, so a business checking its listings does not inflate
- * its figures; that waits for the session to load, to know who is looking.
- */
+/** Counts one view of a listing once it has loaded, except its seller's own visits. */
 export default function useTrackItemView({
   itemType,
   itemId,
   sellerId,
 }: {
-  itemType: TrackedItemType;
+  itemType: ListingType;
   itemId?: number | string | null;
   sellerId?: string | null;
 }): void {

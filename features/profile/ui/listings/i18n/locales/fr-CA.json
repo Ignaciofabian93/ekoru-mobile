@@ -1,0 +1,49 @@
+{
+  "title": "Mes annonces",
+  "subtitle": "Tout ce que vous avez publié au même endroit",
+  "loadError": "Impossible de charger vos annonces",
+  "publish": "Nouvelle annonce",
+  "status": {
+    "active": "Actives",
+    "drafts": "Brouillons",
+    "sold": "Vendues"
+  },
+  "empty": {
+    "active": {
+      "title": "Rien pour l'instant",
+      "description": "Commencez à publier pour voir ici tout ce que vous offrez."
+    },
+    "drafts": {
+      "title": "Aucun brouillon",
+      "description": "Ce que vous retirez sans le supprimer apparaîtra ici."
+    },
+    "sold": {
+      "title": "Rien de vendu pour l'instant",
+      "description": "Ce que vous vendez ou échangez reste ici quelques jours."
+    }
+  },
+  "actions": {
+    "view": "Voir l'annonce",
+    "edit": "Modifier",
+    "activate": "Publier",
+    "deactivate": "Déplacer aux brouillons",
+    "delete": "Supprimer"
+  },
+  "toggle": {
+    "activated": "Votre annonce est active",
+    "deactivated": "Déplacé aux brouillons",
+    "error": "Impossible de changer son état"
+  },
+  "delete": {
+    "title": "Supprimer cette annonce ?",
+    "description": "\"{{name}}\" sera retiré de vos annonces. Cette action est irréversible.",
+    "confirm": "Supprimer",
+    "cancel": "Conserver",
+    "success": "Annonce supprimée",
+    "error": "Impossible de supprimer l'annonce"
+  },
+  "types": {
+    "STORE_PRODUCT": "Produits",
+    "SERVICE": "Services"
+  }
+}

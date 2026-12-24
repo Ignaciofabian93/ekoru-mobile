@@ -9,80 +9,37 @@ import {
   UPDATE_QUOTATION,
 } from "@/graphql/services/quotations";
 import useAppRouter from "@/hooks/useAppRouter";
+import { attempt, errorMessage } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { showError } from "@/lib/toast";
-import type { CreatePaymentResponse } from "@/types/checkout";
-import { useMutation, useQuery } from "@apollo/client/react";
+import type { PaymentHandoff } from "@/types/checkout";
+import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { NAMESPACE } from "../i18n";
+import type { Quotation, QuoteReply } from "../utils/quotations";
+import useRecords from "./useRecords";
 
-export type QuotationStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "COMPLETED" | "CANCELLED" | "EXPIRED";
+const refetchQueries = [{ query: GET_MY_QUOTATIONS }, { query: GET_MY_PROVIDER_QUOTATIONS }];
 
-export interface Quotation {
-  id: string;
-  serviceId: number;
-  clientId: string;
-  providerId: string;
-  title: string;
-  description: string;
-  estimatedPrice?: number | null;
-  finalPrice?: number | null;
-  /** Minutes. */
-  estimatedDuration?: number | null;
-  status: QuotationStatus;
-  clientNotes?: string | null;
-  providerNotes?: string | null;
-  declineReason?: string | null;
-  /** Set once the client paid the accepted quote (WEB-4). */
-  paidAt?: string | null;
-  createdAt: string;
-  service?: { id: string; name: string; displayImage?: string | null; sellerId: string } | null;
-}
-
-export interface QuoteReply {
-  id: string;
-  estimatedPrice: number;
-  estimatedDuration?: number;
-  providerNotes?: string;
-}
-
-interface Connection<T> {
-  nodes: T[];
-}
-
-async function attempt(fn: () => Promise<unknown>, title: string): Promise<boolean> {
-  try {
-    await fn();
-    return true;
-  } catch (error) {
-    showError({ title, message: error instanceof Error ? error.message : "" });
-    return false;
-  }
-}
-
-/**
- * Both sides of service quotes (MOB-3), as the web's quotes inbox (WEB-4). A
- * seller is a client on some quotes and the provider on others, so both lists
- * load and the screen splits them into tabs. The client accepts or declines
- * once there is a price, and pays an accepted quote through Mercado Pago; the
- * provider answers a pending one with a price.
- */
-export function useQuotations({ errorTitle }: { errorTitle: string }) {
+/** The quotes the seller asked for, to accept and pay, and the ones to answer as a provider. */
+export default function useQuotations() {
+  const { t } = useTranslation(NAMESPACE);
   const { replace } = useAppRouter();
-  const sent = useQuery<{ myQuotations: Connection<Quotation> }>(GET_MY_QUOTATIONS, {
-    fetchPolicy: "cache-and-network",
-  });
-  const received = useQuery<{ myProviderQuotations: Connection<Quotation> }>(GET_MY_PROVIDER_QUOTATIONS, {
-    fetchPolicy: "cache-and-network",
-  });
-  const refetchQueries = [{ query: GET_MY_QUOTATIONS }, { query: GET_MY_PROVIDER_QUOTATIONS }];
-  const [acceptQuotation, s1] = useMutation(ACCEPT_QUOTATION, { refetchQueries });
-  const [declineQuotation, s2] = useMutation(DECLINE_QUOTATION, { refetchQueries });
-  const [updateQuotation, s3] = useMutation(UPDATE_QUOTATION, { refetchQueries });
-  const [createQuotationPayment] = useMutation<{
-    createQuotationPayment: Pick<CreatePaymentResponse, "paymentId" | "status" | "redirect">;
-  }>(CREATE_QUOTATION_PAYMENT);
-  // The quote being paid, so only that card's button spins.
+  const sent = useRecords<Quotation>(GET_MY_QUOTATIONS, "myQuotations");
+  const received = useRecords<Quotation>(GET_MY_PROVIDER_QUOTATIONS, "myProviderQuotations");
+  const [acceptQuotation, accepting] = useMutation(ACCEPT_QUOTATION, { refetchQueries });
+  const [declineQuotation, declining] = useMutation(DECLINE_QUOTATION, { refetchQueries });
+  const [updateQuotation, updating] = useMutation(UPDATE_QUOTATION, { refetchQueries });
+  const [createQuotationPayment] = useMutation<{ createQuotationPayment: PaymentHandoff }>(
+    CREATE_QUOTATION_PAYMENT,
+  );
   const [payingId, setPayingId] = useState<string | null>(null);
+
+  const accept = (id: string) => attempt(() => acceptQuotation({ variables: { id } }), t("quotes.error"));
+  const decline = (id: string) => attempt(() => declineQuotation({ variables: { id } }), t("quotes.error"));
+  const respond = (input: QuoteReply) =>
+    attempt(() => updateQuotation({ variables: { input } }), t("quotes.error"));
 
   const pay = async (id: string) => {
     setPayingId(id);
@@ -95,29 +52,25 @@ export function useQuotations({ errorTitle }: { errorTitle: string }) {
         },
       });
       const payment = data?.createQuotationPayment;
-      if (!payment) throw new Error("createQuotationPayment no devolvió datos");
+      if (!payment) throw new Error("The payment came back empty");
       await openPaymentHandoff(payment.redirect);
-      // The confirmation screen asks the API what happened, as after checkout.
-      replace({ pathname: "/(cart)/confirmation", params: { paymentId: payment.paymentId, kind: "quote" } });
+      const params = { paymentId: payment.paymentId, kind: "quote" };
+      replace({ pathname: "/(cart)/confirmation", params }, () => setPayingId(null));
     } catch (error) {
-      logger.error("[Quotes] payment failed:", error);
-      showError({ title: errorTitle, message: error instanceof Error ? error.message : "" });
-    } finally {
+      logger.error("Quote payment", error);
+      showError({ title: t("quotes.error"), message: errorMessage(error) });
       setPayingId(null);
     }
   };
 
   return {
-    sent: sent.data?.myQuotations.nodes ?? [],
-    received: received.data?.myProviderQuotations.nodes ?? [],
-    loading: (sent.loading && !sent.data) || (received.loading && !received.data),
-    refreshing: sent.loading || received.loading,
-    refetch: () => Promise.all([sent.refetch(), received.refetch()]),
-    busy: s1.loading || s2.loading || s3.loading,
-    accept: (id: string) => attempt(() => acceptQuotation({ variables: { id } }), errorTitle),
-    decline: (id: string) => attempt(() => declineQuotation({ variables: { id } }), errorTitle),
-    respond: (input: QuoteReply) => attempt(() => updateQuotation({ variables: { input } }), errorTitle),
-    pay,
+    sent,
+    received,
+    busy: accepting.loading || declining.loading || updating.loading,
     payingId,
+    accept,
+    decline,
+    respond,
+    pay,
   };
 }

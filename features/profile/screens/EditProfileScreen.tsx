@@ -1,155 +1,57 @@
+import { MainLayout, PageBody } from "@/components/Layout";
 import MainButton from "@/components/Primitives/Button/MainButton";
 import { Save } from "lucide-react-native";
-import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, View } from "react-native";
-import { AVATAR_PROTRUDE, COVER_HEIGHT } from "../constants/imageSize";
-import useProfileData from "../hooks/useProfileData";
-import { NAMESPACE } from "../i18n";
+import useEditProfile from "../hooks/useEditProfile";
 import BusinessInfoForm from "../ui/editProfile/BusinessInfoForm";
 import ContactForm from "../ui/editProfile/ContactForm";
+import { NAMESPACE } from "../ui/editProfile/i18n";
 import LocationForm from "../ui/editProfile/LocationForm";
 import PersonInfoForm from "../ui/editProfile/PersonInfoForm";
-import { OuterContainer, ScrollContainer } from "../ui/layout/Container";
-import CoverImage from "../ui/main/CoverImage";
-import PhotoPicker from "../ui/main/PhotoPicker";
-import ProfileImage from "../ui/main/ProfileImage";
-import ProfileImageModal from "../ui/main/ProfileImageModal";
+import ProfilePhotos from "../ui/main/ProfilePhotos";
 
 export default function EditProfileScreen() {
-  const {
-    seller,
-    profileImage,
-    coverImage,
-    initials,
-    personProfile,
-    bizProfile,
-    personValues,
-    bizValues,
-    contactValues,
-    locationValues,
-    isSaving,
-    setPersonValues,
-    setBizValues,
-    setContactValues,
-    handleLocationChange,
-    handleSave,
-  } = useProfileData();
   const { t } = useTranslation(NAMESPACE);
+  const form = useEditProfile();
 
-  // ── Photo upload state ──────────────────────────────────────────────────────
-  const [profileModalVisible, setProfileModalVisible] = useState(false);
-  const [pickerSheetVisible, setPickerSheetVisible] = useState(false);
-  const [pickerTarget, setPickerTarget] = useState<"profile" | "cover">("profile");
-  const [uploadingProfile, setUploadingProfile] = useState(false);
-  const [uploadingCover, setUploadingCover] = useState(false);
-  const modalAnim = useRef(new Animated.Value(0)).current;
-
-  // ── Profile image modal ─────────────────────────────────────────────────────
-  const openProfileModal = () => {
-    if (!profileImage) return;
-    setProfileModalVisible(true);
-    Animated.spring(modalAnim, {
-      toValue: 1,
-      damping: 20,
-      stiffness: 200,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  const closeProfileModal = () => {
-    Animated.timing(modalAnim, {
-      toValue: 0,
-      duration: 180,
-      useNativeDriver: true,
-    }).start(() => setProfileModalVisible(false));
-  };
-
-  // ── Picker sheet ────────────────────────────────────────────────────────────
-  const openPickerSheet = (target: "profile" | "cover") => {
-    setPickerTarget(target);
-    setPickerSheetVisible(true);
-  };
+  const footer = (
+    <MainButton
+      text={t("saveChanges")}
+      loadingText={t("saving")}
+      onPress={form.handleSave}
+      rightIcon={Save}
+      loading={form.isSaving}
+      size="lg"
+      fullWidth
+    />
+  );
 
   return (
-    <OuterContainer enableBottomInset>
-      <ScrollContainer>
-        {/* ── Cover + overlapping avatar ─────────────────────────────────── */}
-        <View style={{ height: COVER_HEIGHT, marginBottom: AVATAR_PROTRUDE + 16 }}>
-          <CoverImage
-            coverImage={coverImage}
-            uploadingCover={uploadingCover}
-            openPickerSheet={openPickerSheet}
-          />
-          <ProfileImage
-            profileImage={profileImage}
-            initials={initials}
-            uploadingProfile={uploadingProfile}
-            openPickerSheet={openPickerSheet}
-            openProfileModal={openProfileModal}
-          />
-        </View>
-
-        {/* ── Person fields ───────────────────────────────────────────────── */}
-        {personProfile && (
+    <MainLayout footer={footer}>
+      <ProfilePhotos />
+      <PageBody>
+        {form.personProfile ? (
           <PersonInfoForm
-            values={personValues}
-            onChange={(key, value) => setPersonValues((prev) => ({ ...prev, [key]: value }))}
+            values={form.personValues}
+            onChange={(key, value) => form.setPersonValues((prev) => ({ ...prev, [key]: value }))}
           />
-        )}
-
-        {/* ── Business fields ─────────────────────────────────────────────── */}
-        {bizProfile && (
+        ) : null}
+        {form.bizProfile ? (
           <BusinessInfoForm
-            values={bizValues}
-            onChange={(key, value) => setBizValues((prev) => ({ ...prev, [key]: value }))}
+            values={form.bizValues}
+            onChange={(key, value) => form.setBizValues((prev) => ({ ...prev, [key]: value }))}
           />
-        )}
-
-        {/* ── Location ────────────────────────────────────────────────────── */}
+        ) : null}
         <LocationForm
-          values={locationValues}
-          onChange={handleLocationChange}
-          fallback={{
-            country: seller?.country,
-            region: seller?.region,
-            city: seller?.city,
-            county: seller?.county,
-          }}
+          values={form.locationValues}
+          onLocationChange={form.handleLocationChange}
+          onAddressChange={form.setAddress}
         />
-
-        {/* ── Contact ─────────────────────────────────────────────────────── */}
         <ContactForm
-          values={contactValues}
-          onChange={(key, value) => setContactValues((prev) => ({ ...prev, [key]: value }))}
+          values={form.contactValues}
+          onChange={(key, value) => form.setContactValues((prev) => ({ ...prev, [key]: value }))}
         />
-
-        <MainButton
-          text={t("saveChanges")}
-          loadingText={t("saving")}
-          onPress={handleSave}
-          rightIcon={Save}
-          loading={isSaving}
-          style={{ marginHorizontal: 20, marginBottom: 20, marginTop: 20 }}
-        />
-      </ScrollContainer>
-
-      {/* ── Profile image fullscreen modal ─────────────────────────────────── */}
-      <ProfileImageModal
-        profileModalVisible={profileModalVisible}
-        closeProfileModal={closeProfileModal}
-        modalAnim={modalAnim}
-        profileImage={profileImage}
-      />
-
-      {/* ── Photo picker bottom sheet ──────────────────────────────────────── */}
-      <PhotoPicker
-        pickerSheetVisible={pickerSheetVisible}
-        setPickerSheetVisible={setPickerSheetVisible}
-        pickerTarget={pickerTarget}
-        setUploadingCover={setUploadingCover}
-        setUploadingProfile={setUploadingProfile}
-      />
-    </OuterContainer>
+      </PageBody>
+    </MainLayout>
   );
 }

@@ -12,6 +12,9 @@ jest.mock("@/store/useAuthStore", () => ({
   },
 }));
 
+jest.mock("@/api/auth/logout", () => ({ Logout: jest.fn() }));
+
+import { Logout } from "./logout";
 import { RefreshToken } from "./refresh";
 
 const answer = (status: number, body: unknown) =>
@@ -63,6 +66,25 @@ describe("RefreshToken (GW-8)", () => {
     expect(mockUpdateToken).not.toHaveBeenCalled();
   });
 
+  it("throws, instead of refusing, when the gateway is down or out of reach", async () => {
+    fetchMock.mockReturnValueOnce(answer(503, {}));
+    await expect(RefreshToken()).rejects.toThrow("503");
+
+    fetchMock.mockRejectedValueOnce(new Error("fetch failed: no connection"));
+    await expect(RefreshToken()).rejects.toThrow("fetch failed");
+    expect(mockUpdateToken).not.toHaveBeenCalled();
+  });
+
+  it("drops a session that was signed out while it renewed", async () => {
+    fetchMock.mockReturnValue(answer(201, { token: "new-access", refreshToken: "new-refresh" }));
+    const renewal = RefreshToken();
+    mockStoredRefresh = null;
+
+    await expect(renewal).rejects.toThrow("changed");
+    expect(mockUpdateToken).not.toHaveBeenCalled();
+    expect(Logout).toHaveBeenCalledWith("new-refresh");
+  });
+
   it("answers null without a call when there is no refresh token", async () => {
     mockStoredRefresh = null;
 
@@ -71,9 +93,7 @@ describe("RefreshToken (GW-8)", () => {
   });
 
   it("starts a new renewal once the previous one finished", async () => {
-    fetchMock.mockImplementation(() =>
-      answer(201, { token: "t", refreshToken: "r", success: true }),
-    );
+    fetchMock.mockImplementation(() => answer(201, { token: "t", refreshToken: "r", success: true }));
 
     await RefreshToken();
     await RefreshToken();

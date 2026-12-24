@@ -1,0 +1,42 @@
+{
+  "map": {
+    "locating": "Obteniendo ubicación…",
+    "loadingPoints": "Cargando puntos…",
+    "loadingSlow": "Cargando los puntos de tu zona… la primera vez puede tardar hasta un minuto.",
+    "count_one": "{{count}} punto en {{radius}}",
+    "count_other": "{{count}} puntos en {{radius}}",
+    "centerOnMe": "Centrar en mi ubicación"
+  },
+  "radius": {
+    "label": "Distancia",
+    "option": "{{km}} km"
+  },
+  "permission": {
+    "title": "Permiso de ubicación requerido",
+    "retry": "Intentar de nuevo",
+    "hint": "Activá el permiso de ubicación en la configuración del teléfono para encontrar puntos de reciclaje cercanos."
+  },
+  "error": {
+    "title": "No se pudo cargar el mapa",
+    "noPosition": "No encontramos tu ubicación"
+  },
+  "point": {
+    "fallbackName": "Punto de reciclaje",
+    "noMaterials": "Materiales aceptados no especificados"
+  },
+  "materials": {
+    "glass": "Vidrio",
+    "paper": "Papel",
+    "cardboard": "Cartón",
+    "plastic": "Plástico",
+    "plastic_bottles": "Botellas",
+    "cans": "Latas",
+    "aluminium": "Aluminio",
+    "metal": "Metales",
+    "clothes": "Ropa",
+    "batteries": "Pilas y baterías",
+    "electronics": "Electrónica",
+    "organic": "Orgánico",
+    "wood": "Madera"
+  }
+}

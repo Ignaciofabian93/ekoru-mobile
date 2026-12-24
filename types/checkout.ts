@@ -1,16 +1,6 @@
 import type { PaymentStatus } from "./enums";
 
-/**
- * Checkout contract shared with the web app (`ekoru-web-app/types/checkout.ts`).
- * Keep the two in step: both talk to the same `createOrder` / `createPayment`
- * mutations on the transactions subgraph.
- */
-
-export type ShippingMethod =
-  | "DELIVERED_TO_HOME"
-  | "IN_HOUSE_PICKUP"
-  | "IN_MID_POINT_PICKUP"
-  | "CARRIER";
+export type ShippingMethod = "DELIVERED_TO_HOME" | "IN_HOUSE_PICKUP" | "IN_MID_POINT_PICKUP" | "CARRIER";
 
 export type PaymentProviderId = "WEBPAY" | "KHIPU" | "MERCADOPAGO";
 
@@ -26,64 +16,35 @@ export type ShippingAddressInput = {
   phone: string;
 };
 
-export type CheckoutItemInput = {
-  /** Marketplace (peer-to-peer) product. Mutually exclusive with storeProductId. */
-  productId?: number;
-  /** Store (business catalogue) product. Mutually exclusive with productId. */
-  storeProductId?: number;
-  quantity: number;
-};
-
 export type CreateOrderInput = {
-  items: CheckoutItemInput[];
+  items: { storeProductId: number; quantity: number }[];
   shippingMethod: ShippingMethod;
   shippingAddress?: ShippingAddressInput;
-  currency: string;
-};
-
-export type CreateOrderResponse = {
-  id: number;
-  subtotal: number;
-  shippingCost: number;
-  taxAmount: number;
-  total: number;
   currency: string;
 };
 
 export type CreatePaymentInput = {
   orderId: number;
   provider: PaymentProviderId;
-  /** Absolute URL the provider sends the buyer back to. */
+  /** Where the provider sends the buyer back to. */
   returnUrl: string;
 };
 
-export type WebpayRedirect = {
-  kind: "WEBPAY_FORM";
-  url: string;
-  token: string;
-};
+/** Webpay takes a form with the token; the others, a plain link. */
+export type PaymentRedirect =
+  | { kind: "WEBPAY_FORM"; url: string; token: string }
+  | { kind: "EXTERNAL"; url: string };
 
-export type ExternalRedirect = {
-  kind: "EXTERNAL";
-  url: string;
-};
-
-export type CreatePaymentResponse = {
+/** A payment that has started, and where the buyer makes it. */
+export type PaymentHandoff = {
   paymentId: string;
-  provider: PaymentProviderId;
-  status: PaymentStatus;
-  redirect: WebpayRedirect | ExternalRedirect;
+  redirect: PaymentRedirect;
 };
 
-export type PaymentStatusResponse = {
-  id: string;
+export type PaymentResult = {
   status: PaymentStatus;
   amount: number;
-  currency: string;
   orderId: number | null;
-  /** Set instead of `orderId` when the payment settles a service quote. */
+  /** Instead of `orderId`, when it pays an accepted service quote. */
   quotationId?: number | null;
-  provider: PaymentProviderId;
-  providerTransactionId?: string | null;
-  paidAt?: string | null;
 };

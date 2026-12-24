@@ -1,75 +1,45 @@
+import { uploadProductImage } from "@/api/images";
+import { ACCEPT_DEAL, CANCEL_DEAL, CONFIRM_DEAL, DECLINE_DEAL } from "@/graphql/deals/mutations";
+import { MY_DEALS_AS_BUYER, MY_DEALS_AS_SELLER } from "@/graphql/deals/queries";
+import { attempt } from "@/lib/errors";
+import { showSuccess } from "@/lib/toast";
 import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-
-import {
-  ACCEPT_DEAL,
-  CANCEL_DEAL,
-  CONFIRM_DEAL,
-  DECLINE_DEAL,
-  DISPUTE_DEAL,
-} from "@/graphql/deals/mutations";
-import { MY_DEALS_AS_BUYER, MY_DEALS_AS_SELLER } from "@/graphql/deals/queries";
-import { uploadProductImage } from "@/api/products/images";
-import { showError, showSuccess } from "@/lib/toast";
-
 import { NAMESPACE } from "../i18n";
 
-const REFETCH = [{ query: MY_DEALS_AS_BUYER }, { query: MY_DEALS_AS_SELLER }];
+const OPTIONS = { refetchQueries: [{ query: MY_DEALS_AS_BUYER }, { query: MY_DEALS_AS_SELLER }] };
 
-/**
- * Deal state transitions. Lists are refetched so the UI reflects the new status.
- * `confirmDeal` uploads the evidence photo first (reusing the product image
- * pipeline) — the server rejects a receiver's confirmation without one.
- */
+/** What each party can do with a deal. */
 export default function useDealActions() {
   const { t } = useTranslation(NAMESPACE);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [accept] = useMutation(ACCEPT_DEAL, OPTIONS);
+  const [decline] = useMutation(DECLINE_DEAL, OPTIONS);
+  const [confirm] = useMutation(CONFIRM_DEAL, OPTIONS);
+  const [cancel] = useMutation(CANCEL_DEAL, OPTIONS);
 
-  const opts = { refetchQueries: REFETCH, awaitRefetchQueries: false };
-  const [accept] = useMutation(ACCEPT_DEAL, opts);
-  const [decline] = useMutation(DECLINE_DEAL, opts);
-  const [confirm] = useMutation(CONFIRM_DEAL, opts);
-  const [dispute] = useMutation(DISPUTE_DEAL, opts);
-  const [cancel] = useMutation(CANCEL_DEAL, opts);
-
-  async function run<T>(id: number, fn: () => Promise<T>): Promise<T | null> {
+  const run = async (id: number, action: () => Promise<unknown>, doneMessage?: string) => {
     setBusyId(id);
-    try {
-      return await fn();
-    } catch (err) {
-      showError({ message: err instanceof Error ? err.message : t("genericError") });
-      return null;
-    } finally {
-      setBusyId(null);
-    }
-  }
+    const isDone = await attempt(action, t("genericError"));
+    setBusyId(null);
+    if (isDone && doneMessage) showSuccess({ message: doneMessage });
+  };
 
   return {
     busyId,
-    acceptDeal: (id: number) =>
-      run(id, async () => {
-        await accept({ variables: { id } });
-        showSuccess({ message: t("toastAccepted") });
-      }),
-    declineDeal: (id: number, reason?: string) =>
-      run(id, () => decline({ variables: { id, reason } })),
-    /**
-     * `photoUri` is a local image URI; it is uploaded before confirming.
-     * `compensationSettled` is the cash receiver's "I got the top-up" tick —
-     * the server refuses their confirmation without it.
-     */
+    acceptDeal: (id: number) => run(id, () => accept({ variables: { id } }), t("toastAccepted")),
+    declineDeal: (id: number) => run(id, () => decline({ variables: { id } })),
+    cancelDeal: (id: number) => run(id, () => cancel({ variables: { id } })),
+    /** Whoever gets an item sends its photo, and whoever gets cash says so: the server asks for both. */
     confirmDeal: (id: number, photoUri?: string, compensationSettled?: boolean) =>
-      run(id, async () => {
-        const evidenceUrl = photoUri
-          ? await uploadProductImage(photoUri)
-          : undefined;
-        await confirm({ variables: { id, evidenceUrl, compensationSettled } });
-        showSuccess({ message: t("toastConfirmed") });
-      }),
-    disputeDeal: (id: number, reason: string) =>
-      run(id, () => dispute({ variables: { id, reason } })),
-    cancelDeal: (id: number, reason?: string) =>
-      run(id, () => cancel({ variables: { id, reason } })),
+      run(
+        id,
+        async () => {
+          const evidenceUrl = photoUri ? (await uploadProductImage(photoUri)).imageUrl : undefined;
+          await confirm({ variables: { id, evidenceUrl, compensationSettled } });
+        },
+        t("toastConfirmed"),
+      ),
   };
 }

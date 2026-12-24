@@ -1,5 +1,1 @@
-import ContactScreen from "@/features/contact/screen/ContactScreen";
-
-export default function ContactPage() {
-  return <ContactScreen />;
-}
+export { default } from "@/features/contact/screens/ContactScreen";

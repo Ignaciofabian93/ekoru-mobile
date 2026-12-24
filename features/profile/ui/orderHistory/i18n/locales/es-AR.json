@@ -21,7 +21,8 @@
     "title": "Sin pedidos todavía",
     "subtitle": "Tu historial de compras aparecerá acá."
   },
-  "error": "No pudimos cargar tus pedidos. Deslizá hacia abajo para reintentar.",
+  "error": "No pudimos cargar tus pedidos",
   "pay": "Pagar {{amount}}",
-  "payHint": "Pagás con Mercado Pago. Si no se paga en una hora, el pedido se cancela."
+  "payHint": "Pagás con Mercado Pago. Si no se paga en una hora, el pedido se cancela.",
+  "payError": "No pudimos iniciar el pago"
 }

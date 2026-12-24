@@ -1,25 +1,52 @@
-import React, { useEffect, useState } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { CARD_WIDTH } from "../constants/settings";
-import { cardStyles } from "../styles";
+import { CARD_HEIGHT, CARD_WIDTH } from "@/components/Layout/settings";
+import { useEffect, useState, type ReactNode } from "react";
+import { View, type ViewStyle } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+  type AnimatedStyle,
+} from "react-native-reanimated";
+import { FLIP_DURATION } from "../constants/settings";
 
 interface CardWrapperProps {
   isFlipped: boolean;
-  front: React.ReactNode;
-  back: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
+  front: ReactNode;
+  back: ReactNode;
 }
 
-const FLIP = { duration: 500, easing: Easing.out(Easing.cubic) };
+interface FaceProps {
+  isShown: boolean;
+  style: AnimatedStyle<ViewStyle>;
+  children: ReactNode;
+}
 
-export default function CardWrapper({ isFlipped, front, back, style }: CardWrapperProps) {
+function Face({ isShown, style, children }: FaceProps) {
+  return (
+    <Animated.View
+      className="absolute inset-0 rounded-2xl border border-slate-400/40 bg-surface shadow-md"
+      style={[{ backfaceVisibility: "hidden" }, style]}
+      pointerEvents={isShown ? "auto" : "none"}
+      accessibilityElementsHidden={!isShown}
+      importantForAccessibility={isShown ? "auto" : "no-hide-descendants"}
+    >
+      <View className="flex-1 overflow-hidden rounded-2xl">{children}</View>
+    </Animated.View>
+  );
+}
+
+/** The two faces of a card, in the size every card shares. */
+export default function CardWrapper({ isFlipped, front, back }: CardWrapperProps) {
   const rotation = useSharedValue(isFlipped ? 180 : 0);
   const [hasFlipped, setHasFlipped] = useState(isFlipped);
   if (isFlipped && !hasFlipped) setHasFlipped(true);
 
   useEffect(() => {
-    rotation.value = withTiming(isFlipped ? 180 : 0, FLIP);
+    rotation.value = withTiming(isFlipped ? 180 : 0, {
+      duration: FLIP_DURATION,
+      easing: Easing.out(Easing.cubic),
+    });
   }, [isFlipped, rotation]);
 
   const frontStyle = useAnimatedStyle(() => ({
@@ -33,33 +60,13 @@ export default function CardWrapper({ isFlipped, front, back, style }: CardWrapp
   }));
 
   return (
-    <View style={[styles.scene, { width: CARD_WIDTH }, style]}>
-      <Animated.View
-        style={[cardStyles.face, frontStyle]}
-        pointerEvents={isFlipped ? "none" : "auto"}
-        accessibilityElementsHidden={isFlipped}
-        importantForAccessibility={isFlipped ? "no-hide-descendants" : "auto"}
-      >
-        <View style={cardStyles.clip}>{front}</View>
-      </Animated.View>
-
-      <Animated.View
-        style={[cardStyles.face, styles.back, backStyle]}
-        pointerEvents={isFlipped ? "auto" : "none"}
-        accessibilityElementsHidden={!isFlipped}
-        importantForAccessibility={isFlipped ? "auto" : "no-hide-descendants"}
-      >
-        <View style={[cardStyles.clip, cardStyles.fill]}>{hasFlipped ? back : null}</View>
-      </Animated.View>
+    <View style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}>
+      <Face isShown={!isFlipped} style={frontStyle}>
+        {front}
+      </Face>
+      <Face isShown={isFlipped} style={backStyle}>
+        {hasFlipped ? back : null}
+      </Face>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  scene: {
-    width: "100%",
-  },
-  back: {
-    ...StyleSheet.absoluteFillObject,
-  },
-});

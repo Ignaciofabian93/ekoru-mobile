@@ -1,5 +1,1 @@
-import ProfileScreen from "@/features/profile/screens/ProfileScreen";
-
-export default function Profile() {
-  return <ProfileScreen />;
-}
+export { default } from "@/features/profile/screens/ProfileScreen";

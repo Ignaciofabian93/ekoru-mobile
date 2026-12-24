@@ -2,24 +2,22 @@ import { DEFAULT_PAYMENT_PROVIDER } from "@/features/cart/constants/shippingMeth
 import { openPaymentHandoff, paymentReturnUrl } from "@/features/cart/utils/paymentHandoff";
 import { CREATE_PAYMENT } from "@/graphql/checkout/mutations";
 import useAppRouter from "@/hooks/useAppRouter";
+import { errorMessage } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { showError } from "@/lib/toast";
-import type { CreatePaymentInput, CreatePaymentResponse } from "@/types/checkout";
+import type { CreatePaymentInput, PaymentHandoff } from "@/types/checkout";
 import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
-import { type BuyerOrder, orderCartGroup } from "../utils/orders";
+import { useTranslation } from "react-i18next";
+import { NAMESPACE } from "../ui/orderHistory/i18n";
+import type { BuyerOrder } from "../utils/orders";
 
-/**
- * Pays an order still waiting for payment, from the order history (WEB-24):
- * a buyer who left Mercado Pago's page comes back here. It starts a new
- * payment for the same order; transactions refunds a second charge on its own,
- * so an older attempt that still goes through can't charge the buyer twice.
- */
-export function useOrderPayment() {
+/** Pays an order left unpaid; the API refunds a second charge for the same order. */
+export default function useOrderPayment() {
+  const { t } = useTranslation(NAMESPACE);
   const { replace } = useAppRouter();
-  // The order being paid, so only that card's button spins.
   const [payingId, setPayingId] = useState<string | null>(null);
-  const [createPayment] = useMutation<{ createPayment: CreatePaymentResponse }, { input: CreatePaymentInput }>(
+  const [createPayment] = useMutation<{ createPayment: PaymentHandoff }, { input: CreatePaymentInput }>(
     CREATE_PAYMENT,
   );
 
@@ -36,20 +34,13 @@ export function useOrderPayment() {
         },
       });
       const payment = data?.createPayment;
-      if (!payment) throw new Error("createPayment no devolvió datos");
+      if (!payment) throw new Error("The payment came back empty");
       await openPaymentHandoff(payment.redirect);
-      const group = orderCartGroup(order);
-      replace({
-        pathname: "/(cart)/confirmation",
-        params: { paymentId: payment.paymentId, orderId: order.id, ...(group ? { group } : {}) },
-      });
+      const params = { paymentId: payment.paymentId, orderId: order.id, group: order.sellerId };
+      replace({ pathname: "/(cart)/confirmation", params }, () => setPayingId(null));
     } catch (error) {
-      logger.error("[Orders] payment failed:", error);
-      showError({
-        title: "No pudimos iniciar el pago",
-        message: error instanceof Error ? error.message : "Inténtalo nuevamente en unos minutos",
-      });
-    } finally {
+      logger.error("Order payment", error);
+      showError({ title: t("payError"), message: errorMessage(error) });
       setPayingId(null);
     }
   };

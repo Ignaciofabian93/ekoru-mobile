@@ -3,20 +3,19 @@
     "title": "Configurações",
     "subtitle": "Personalize sua experiência e gerencie suas preferências."
   },
-  "about": {
-    "title": "Sobre",
-    "version": "Versão",
-    "termsOfService": "Termos e Políticas"
-  },
-  "currency": "Moeda",
-  "language": "Idioma",
+  "saveFailed": "Não conseguimos salvar a alteração. Tente novamente.",
   "notifications": {
     "title": "Notificações",
-    "push": "Notificações push",
     "email": "Notificações por e-mail",
-    "permissionDenied": "Permissão negada. Ative-a nas configurações do sistema.",
-    "saveFailed": "Não conseguimos salvar a alteração. Tente novamente.",
-    "hint": "Controlam o que a Ekoru envia para você. As notificações dentro do app sempre aparecem."
+    "hint": "Controla os e-mails que a Ekoru envia para você. As notificações dentro do app sempre aparecem."
+  },
+  "privacy": {
+    "title": "Privacidade",
+    "hint": "Controle o que outras pessoas veem no seu perfil.",
+    "socials": "Mostrar minhas redes sociais",
+    "socialsDescription": "Seu perfil mostrará os links das suas redes.",
+    "address": "Mostrar meu endereço",
+    "addressDescription": "Seu perfil mostrará seu endereço."
   },
   "security": {
     "title": "Segurança",
@@ -24,13 +23,40 @@
     "twoFactorDescription": "Ao entrar, pediremos um código que enviamos ao seu e-mail.",
     "biometric": "Usar impressão digital ou rosto neste celular",
     "biometricDescription": "Neste celular, você confirma com sua impressão digital ou seu rosto em vez do código.",
-    "biometricUnavailable": "Este celular não tem impressão digital nem rosto configurados, então você usará o código do e-mail.",
+    "biometricUnavailable": "Este celular não pode usar sua impressão digital ou seu rosto em vez do código, então você o receberá por e-mail.",
     "biometricPrompt": "Confirme que é você",
     "twoFactorOn": "Verificação ativada",
     "twoFactorOnMessage": "Na próxima vez que você entrar, pediremos um código do seu e-mail.",
     "twoFactorOff": "Verificação desativada",
     "twoFactorOffMessage": "Não pediremos mais um código quando você entrar.",
-    "saveFailed": "Não conseguimos salvar a alteração. Tente novamente.",
-    "biometricFailed": "Não conseguimos configurar sua impressão digital ou seu rosto. Tente novamente."
+    "biometricFailed": "Não conseguimos configurar sua impressão digital ou seu rosto. Tente novamente.",
+    "appLock": "Bloquear o app",
+    "appLockDescription": "Pediremos sua impressão digital ou seu rosto para abrir a EKORU neste celular."
+  },
+  "language": "Idioma",
+  "account": {
+    "title": "Sua conta",
+    "pause": "Desativar conta",
+    "pauseDescription": "Oculta seu perfil e seus anúncios até você voltar.",
+    "pauseTitle": "Desativar sua conta?",
+    "pauseMessage": "Ninguém verá seu perfil nem seus anúncios. Você poderá reativá-la aqui quando quiser.",
+    "pauseConfirm": "Desativar",
+    "paused": "Sua conta está desativada",
+    "pausedMessage": "Ninguém vê seu perfil nem seus anúncios. Você pode reativá-la nas configurações.",
+    "resume": "Reativar conta",
+    "resumeDescription": "Seu perfil e seus anúncios voltarão a aparecer.",
+    "resumed": "Sua conta está ativa de novo",
+    "delete": "Excluir conta",
+    "deleteDescription": "Apaga sua conta e seus dados para sempre.",
+    "deleteTitle": "Excluir sua conta para sempre?",
+    "deleteMessage": "Apagaremos seus dados e seus anúncios deixarão de estar disponíveis. Esta ação não pode ser desfeita.",
+    "deleteConfirm": "Excluir",
+    "deleteFailed": "Não conseguimos excluir sua conta",
+    "deleted": "Sua conta foi excluída"
+  },
+  "about": {
+    "title": "Sobre",
+    "version": "Versão",
+    "termsOfService": "Termos e Políticas"
   }
 }

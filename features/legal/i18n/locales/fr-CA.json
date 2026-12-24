@@ -2,7 +2,6 @@
   "screenTitle": "Termes, Politiques et Conditions",
   "version": "Version {{version}}, en vigueur depuis le {{date}}",
   "unavailable": "Nous n'avons pas pu charger les Termes et Politiques.",
-  "retry": "Réessayer",
   "gate": {
     "title": "Nous avons mis à jour les Termes et Politiques",
     "firstTitle": "Acceptez les Termes et Politiques",

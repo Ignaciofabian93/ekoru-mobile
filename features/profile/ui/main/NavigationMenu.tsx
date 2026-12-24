@@ -1,81 +1,26 @@
-import { Text } from "@/components/Primitives/Text/Text";
-import { Title } from "@/components/Primitives/Title/Title";
-import { colors } from "@/design/tokens";
-import { type Href, useRouter } from "expo-router";
-import { ChevronRight } from "lucide-react-native";
+import ListRow, { ListGroup } from "@/components/Patterns/ListRow/ListRow";
+import Badge from "@/components/Primitives/Badge/Badge";
+import useAppRouter from "@/hooks/useAppRouter";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
-import { useMenuRows } from "../../constants/menuRows";
+import useMenuRows from "../../hooks/useMenuRows";
 import { NAMESPACE } from "./i18n";
 
 export default function NavigationMenu() {
-  const router = useRouter();
   const { t } = useTranslation(NAMESPACE);
-  const menuRows = useMenuRows();
+  const { navigate } = useAppRouter();
+  const rows = useMenuRows();
 
   return (
-    <>
-      <Title level="h6" weight="semibold" style={styles.sectionTitle}>
-        {t("account")}
-      </Title>
-      <View style={styles.menuCard}>
-        {menuRows.map((row, index) => {
-          const Icon = row.icon;
-          return (
-            <Pressable
-              key={row.route}
-              style={[styles.menuRow, index < menuRows.length - 1 && styles.menuRowBorder]}
-              onPress={() => router.push(row.route as Href)}
-            >
-              <View style={styles.menuRowLeft}>
-                <View style={styles.iconWrap}>
-                  <Icon size={18} strokeWidth={1.5} color={colors.primary} />
-                </View>
-                <Text style={styles.menuRowLabel}>{row.label}</Text>
-              </View>
-              <ChevronRight size={18} color="#9ca3af" strokeWidth={1.5} />
-            </Pressable>
-          );
-        })}
-      </View>
-    </>
+    <ListGroup title={t("account")}>
+      {rows.map(({ label, icon, route, count }) => (
+        <ListRow
+          key={label}
+          icon={icon}
+          title={label}
+          onPress={() => navigate(route)}
+          trailing={count ? <Badge label={String(count)} tone="rose" className="self-center" /> : undefined}
+        />
+      ))}
+    </ListGroup>
   );
 }
-
-const styles = StyleSheet.create({
-  sectionTitle: {
-    marginBottom: 8,
-    marginHorizontal: 20,
-  },
-  menuCard: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    overflow: "hidden",
-    marginHorizontal: 20,
-  },
-  menuRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 15,
-    paddingHorizontal: 16,
-  },
-  menuRowBorder: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#e5e7eb",
-  },
-  menuRowLeft: { flexDirection: "row", alignItems: "center", gap: 12 },
-  iconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    backgroundColor: `${colors.primary}18`,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  menuRowLabel: {
-    fontSize: 15,
-    fontFamily: "Cabin_500Medium",
-    color: "#1f2937",
-  },
-});

@@ -3,40 +3,51 @@
     "title": "Assinatura",
     "subtitle": "Escolha o plano que melhor se adapta a você e gere um impacto positivo no planeta."
   },
+  "names": {
+    "FREEMIUM": "Grátis",
+    "STARTUP": "Start-up",
+    "BASIC": "Básico",
+    "ADVANCED": "Avançado",
+    "EXPERT": "Especialista"
+  },
   "currentPlan": {
     "title": "Plano atual",
-    "status": "Ativo"
+    "status": "Ativo",
+    "until": "Ativo até {{date}}",
+    "oneOff": "Não renova sozinho."
   },
   "availablePlans": {
     "title": "Planos disponíveis",
-    "monthly": "Mensal",
-    "yearly": "Anual"
+    "subtitle": "Você paga um período por vez. Não renova sozinho: quando termina, você decide se continua."
   },
-  "loadingPlans": "Carregando planos...",
   "noPlansAvailable": "Desculpe, não há planos disponíveis no momento.",
-  "selectPlan": "Selecionar plano",
-  "confirmModal": {
-    "title": "Confirmar assinatura",
-    "upgradingTo": "Mudando para",
-    "billedMonthly": "Cobrado mensalmente",
-    "billedYearly": "Cobrado anualmente",
-    "subscribe": "Assinar {{plan}}",
-    "cancel": "Cancelar",
-    "webpayNote": "Você pagará no Webpay. Ao voltar ao app, seu plano é ativado assim que o pagamento for confirmado."
+  "unavailable": "Ainda não disponível no seu país",
+  "months_one": "{{count}} mês",
+  "months_other": "{{count}} meses",
+  "perMonth": "Equivale a {{price}} por mês",
+  "saving": "Economize {{percent}}%",
+  "action": {
+    "start": "Escolher plano",
+    "extend": "Somar {{months}}",
+    "upgrade": "Mudar para este plano"
   },
-  "downgradeConfirm": {
-    "title": "Confirmar mudança de plano",
-    "message": "Tem certeza de que deseja mudar para {{plan}}? Você perderá acesso aos seguintes recursos:",
-    "confirmButton": "Sim, mudar para {{plan}}",
-    "cancelButton": "Não, manter meu plano atual"
+  "hint": {
+    "extend": "É somado depois de {{date}}.",
+    "upgrade": "Começa hoje, e o que resta do seu plano atual é convertido em dias.",
+    "wait": "Disponível quando seu plano atual terminar."
+  },
+  "noRefunds": "Você paga o período completo adiantado e ele não é reembolsado. Você pode estender ou mudar de plano quando quiser.",
+  "terms": "Ver os termos",
+  "confirm": {
+    "title": "Confirmar assinatura",
+    "pay": "Pagar {{price}}",
+    "paymentNote": "Você pagará no Mercado Pago. Ao voltar ao app, seu plano é ativado assim que o pagamento for confirmado."
   },
   "feedback": {
     "activatedTitle": "Plano ativado",
-    "activated": "Agora você tem o plano {{plan}}.",
+    "activated": "Seu plano {{plan}} está ativo até {{date}}.",
     "pendingTitle": "Pagamento não confirmado",
     "pending": "Ainda não vemos o pagamento. Se você o concluiu, seu plano será ativado em alguns minutos.",
-    "failedTitle": "Não conseguimos iniciar o pagamento",
-    "downgradedTitle": "Plano atualizado",
-    "downgraded": "Você voltou ao plano gratuito."
+    "failedTitle": "Não conseguimos iniciar o pagamento"
   }
 }

@@ -1,83 +1,58 @@
-import { colors, fontFamily, fontSize } from "@/design/tokens";
-import { Bean, Sprout, TreePalm, TreePine } from "lucide-react-native";
+import SoftGradient from "@/components/Primitives/Gradient/SoftGradient";
+import { Text } from "@/components/Primitives/Text/Text";
+import { tones, type Tone } from "@/design/tokens";
+import { Bean, Sprout, TreePalm, TreePine, type LucideIcon } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { View } from "react-native";
 import { NAMESPACE } from "./i18n";
 
-function computeLevel(password: string): 0 | 1 | 2 | 3 | 4 {
-  if (!password) return 0;
-  let score = 0;
-  if (password.length >= 6) score++;
-  if (password.length >= 10) score++;
-  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
-  if (/\d/.test(password)) score++;
-  if (/[^A-Za-z0-9]/.test(password)) score++;
-  if (score === 0) return 1;
-  if (score <= 2) return 2;
-  if (score <= 3) return 3;
-  return 4;
-}
-
-const SEGMENT_COLORS = [
-  colors.danger, // level 1 — red
-  "#f97316", // level 2 — orange
-  colors.accent, // level 3 — amber
-  colors.primary, // level 4 — lime
+/** From the weakest to the strongest. */
+const LEVELS: { name: string; tone: Tone; icon: LucideIcon; iconSize: number }[] = [
+  { name: "seed", tone: "red", icon: Bean, iconSize: 14 },
+  { name: "sprout", tone: "orange", icon: Sprout, iconSize: 18 },
+  { name: "sapling", tone: "amber", icon: TreePalm, iconSize: 20 },
+  { name: "tree", tone: "sage", icon: TreePine, iconSize: 22 },
 ];
 
-const LABEL_KEYS = ["strength_seed", "strength_sprout", "strength_sapling", "strength_tree"] as const;
-
-function NatureIcon({ level, color }: { level: 0 | 1 | 2 | 3 | 4; color: string }) {
-  if (level === 4) return <TreePine size={22} color={color} strokeWidth={1.5} />;
-  if (level === 3) return <TreePalm size={20} color={color} strokeWidth={1.5} />;
-  if (level === 2) return <Sprout size={18} color={color} strokeWidth={1.5} />;
-  return <Bean size={14} color={color} strokeWidth={1.5} />;
+/** Index in LEVELS. */
+function getStrength(password: string): number {
+  const checks = [
+    password.length >= 6,
+    password.length >= 10,
+    /[A-Z]/.test(password) && /[a-z]/.test(password),
+    /\d/.test(password),
+    /[^A-Za-z0-9]/.test(password),
+  ];
+  const score = checks.filter(Boolean).length;
+  if (score === 0) return 0;
+  if (score <= 2) return 1;
+  return score === 3 ? 2 : 3;
 }
 
 export default function PasswordStrengthMeter({ password }: { password: string }) {
   const { t } = useTranslation(NAMESPACE);
-  const level = computeLevel(password);
-  // if (level === 0) return null;
+  if (!password) return null;
 
-  const color = SEGMENT_COLORS[level - 1];
-  const labelKey = LABEL_KEYS[level - 1];
+  const strength = getStrength(password);
+  const { name, tone, icon: Icon, iconSize } = LEVELS[strength];
 
   return (
-    <View style={styles.container}>
-      <View style={styles.bars}>
-        {([1, 2, 3, 4] as const).map((seg) => (
-          <View key={seg} style={[styles.segment, { backgroundColor: seg <= level ? color : "#e5e7eb" }]} />
-        ))}
+    <View className="flex flex-col gap-1.5">
+      <View className="flex flex-row gap-1">
+        {LEVELS.map((level, index) =>
+          index <= strength ? (
+            <SoftGradient key={level.name} tone={tone} className="h-1.5 flex-1 rounded-full border-0" />
+          ) : (
+            <View key={level.name} className="h-1.5 flex-1 rounded-full bg-border-strong" />
+          ),
+        )}
       </View>
-      <View style={styles.row}>
-        {level !== 0 && <NatureIcon level={level} color={color} />}
-        <Text style={[styles.label, { color }]}>{t(labelKey)}</Text>
+      <View className="flex flex-row items-center gap-1.5">
+        <Icon size={iconSize} color={tones[tone]} strokeWidth={1.5} />
+        <Text size="sm" weight="medium" style={{ color: tones[tone] }} accessibilityLiveRegion="polite">
+          {t(`strength_${name}`)}
+        </Text>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: 6,
-    marginTop: 2,
-  },
-  bars: {
-    flexDirection: "row",
-    gap: 4,
-  },
-  segment: {
-    flex: 1,
-    height: 4,
-    borderRadius: 2,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  label: {
-    fontFamily: fontFamily.medium,
-    fontSize: fontSize.sm,
-  },
-});

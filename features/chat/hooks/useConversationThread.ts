@@ -1,8 +1,3 @@
-import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { AppState } from "react-native";
-
 import {
   BLOCK_CONVERSATION,
   MARK_CONVERSATION_READ,
@@ -11,7 +6,13 @@ import {
   UNBLOCK_CONVERSATION,
 } from "@/graphql/chat/mutations";
 import { CONVERSATION, CONVERSATION_MESSAGES } from "@/graphql/chat/queries";
-import { showError, showSuccess } from "@/lib/toast";
+import { attempt } from "@/lib/errors";
+import { showSuccess } from "@/lib/toast";
+import { useApolloClient, useMutation, useQuery } from "@apollo/client/react";
+import { useIsFocused } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { AppState } from "react-native";
 import type { ChatConversation, ChatMessage } from "../types";
 import { mergeMessages } from "../utils";
 
@@ -24,20 +25,16 @@ interface MessagesResponse {
   conversationMessages: { nodes: ChatMessage[]; hasMore: boolean };
 }
 
-/**
- * One open conversation (MOB-5), the same contract as the web's hook: header,
- * messages oldest first, and the actions. New messages arrive by polling with
- * `after` while the app is in the foreground; opening the thread and every
- * poll that brings someone else's message marks it read.
- */
-export function useConversationThread(conversationId: number) {
+/** One open conversation: its messages, oldest first, and what can be done with it. */
+export default function useConversationThread(conversationId: number) {
   const client = useApolloClient();
   const { t } = useTranslation();
+  const isFocused = useIsFocused();
 
-  const { data, error } = useQuery<{ conversation: ChatConversation }>(CONVERSATION, {
+  const { data, error, refetch } = useQuery<{ conversation: ChatConversation }>(CONVERSATION, {
     variables: { id: conversationId },
     fetchPolicy: "cache-and-network",
-    pollInterval: 15000,
+    pollInterval: isFocused ? 15_000 : 0,
   });
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -45,12 +42,8 @@ export function useConversationThread(conversationId: number) {
   const [loaded, setLoaded] = useState(false);
   const newestId = useRef<number | null>(null);
 
-  const [markReadMutation] = useMutation(MARK_CONVERSATION_READ, {
-    refetchQueries: READ_REFETCH,
-  });
-  const [sendMutation, { loading: sending }] = useMutation<{ sendMessage: ChatMessage }>(
-    SEND_MESSAGE,
-  );
+  const [markReadMutation] = useMutation(MARK_CONVERSATION_READ, { refetchQueries: READ_REFETCH });
+  const [sendMutation, { loading: sending }] = useMutation<{ sendMessage: ChatMessage }>(SEND_MESSAGE);
   const [reportMutation] = useMutation(REPORT_MESSAGE);
   const [blockMutation] = useMutation(BLOCK_CONVERSATION);
   const [unblockMutation] = useMutation(UNBLOCK_CONVERSATION);
@@ -98,8 +91,10 @@ export function useConversationThread(conversationId: number) {
     };
   }, [fetchMessages, add, markRead]);
 
+  // Only while the thread is what's on screen: what it brings counts as read.
   useEffect(() => {
-    const timer = setInterval(() => {
+    if (!isFocused) return;
+    const check = () => {
       if (AppState.currentState !== "active" || newestId.current === null) return;
       fetchMessages({ after: newestId.current })
         .then((page) => {
@@ -107,54 +102,47 @@ export function useConversationThread(conversationId: number) {
           if (page.nodes.some((message) => !message.mine)) markRead();
         })
         .catch(() => undefined);
-    }, POLL_MS);
+    };
+    check();
+    const timer = setInterval(check, POLL_MS);
     return () => clearInterval(timer);
-  }, [fetchMessages, add, markRead]);
+  }, [isFocused, fetchMessages, add, markRead]);
 
+  /** Scrolling up again retries it. */
   const loadOlder = async () => {
     const oldest = messages[0]?.id;
-    if (!oldest) return;
-    const page = await fetchMessages({ before: oldest });
+    if (!oldest || !hasMore) return;
+    const page = await fetchMessages({ before: oldest }).catch(() => null);
+    if (!page) return;
     add(page.nodes);
     setHasMore(page.hasMore);
   };
 
-  const send = async (body: string): Promise<boolean> => {
-    try {
+  const send = (body: string) =>
+    attempt(async () => {
       const { data: sent } = await sendMutation({ variables: { conversationId, body } });
-      if (sent?.sendMessage) add([sent.sendMessage]);
-      return true;
-    } catch (err) {
-      showError({
-        title: t("chat.sendFailed"),
-        message: err instanceof Error ? err.message : "",
-      });
-      return false;
-    }
-  };
+      if (sent) add([sent.sendMessage]);
+    }, t("chat.sendFailed"));
 
   const report = async (messageId: number) => {
-    try {
-      await reportMutation({ variables: { messageId } });
-      showSuccess({ title: t("chat.reported"), message: "" });
-    } catch (err) {
-      showError({ title: t("chat.actionFailed"), message: err instanceof Error ? err.message : "" });
-    }
+    const isReported = await attempt(
+      () => reportMutation({ variables: { messageId } }),
+      t("chat.actionFailed"),
+    );
+    if (isReported) showSuccess({ title: t("chat.reported"), message: "" });
   };
 
-  const setBlocked = async (blocked: boolean) => {
-    try {
-      await (blocked ? blockMutation : unblockMutation)({ variables: { conversationId } });
-    } catch (err) {
-      showError({ title: t("chat.actionFailed"), message: err instanceof Error ? err.message : "" });
-    }
-  };
+  const setBlocked = (blocked: boolean) =>
+    attempt(
+      () => (blocked ? blockMutation : unblockMutation)({ variables: { conversationId } }),
+      t("chat.actionFailed"),
+    );
 
   return {
     conversation: data?.conversation ?? null,
     error,
+    refetch,
     messages,
-    hasMore,
     loaded,
     sending,
     send,

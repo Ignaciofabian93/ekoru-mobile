@@ -33,5 +33,58 @@
   "cashConfirmReceived": "Confirmo que recibí los {{amount}} de compensación.",
   "cashSettled": "Compensación en efectivo confirmada",
   "uploadPhoto": "Subir foto del producto recibido",
-  "changePhoto": "Cambiar foto"
+  "changePhoto": "Cambiar foto",
+  "subtitle": "Compras y ventas en efectivo, en persona. Confirma la entrega con una foto.",
+  "awaitingOther": "Confirmaste — esperando a la otra parte.",
+  "party": {
+    "buyer": "Comprador",
+    "seller": "Vendedor"
+  },
+  "loadError": "No pudimos cargar tus tratos",
+  "viewDeal": "Ver mi trato",
+  "requestPurchase": "Solicitar compra",
+  "swap": "Intercambiar",
+  "cashHint": "Se paga en efectivo, en persona, cuando recibes el producto.",
+  "sold": "Este producto ya se vendió",
+  "reserved": "Reservado para otra persona",
+  "reason": "Motivo",
+  "underReview": "EKORU está revisando este trato.",
+  "pointsEarned": "Ganaste {{points}} eco-puntos con este trato.",
+  "purchase": {
+    "title": "¿Solicitar la compra?",
+    "message": "Le avisaremos a quien lo vende. Si acepta, se juntan y le pagas {{price}} en efectivo.",
+    "confirm": "Solicitar"
+  },
+  "proposal": {
+    "sent": "Solicitud enviada",
+    "sentMessage": "Te avisaremos cuando te respondan.",
+    "failed": "No pudimos enviar tu solicitud"
+  },
+  "swapForm": {
+    "title": "Propón un intercambio",
+    "notFound": "Este producto ya no está disponible",
+    "receive": "Tú recibes",
+    "interests": "Le interesa: {{list}}",
+    "offer": "Tú ofreces",
+    "noProducts": "No tienes publicaciones activas para ofrecer",
+    "publish": "Publicar un producto",
+    "noCash": "Los precios son parecidos: nadie pone dinero.",
+    "message": "Mensaje (opcional)",
+    "messagePlaceholder": "Cuéntale más sobre lo que ofreces…",
+    "points": "Al completarlo, cada uno gana al menos {{points}} eco-puntos.",
+    "send": "Enviar propuesta"
+  },
+  "problem": {
+    "open": "Tengo un problema",
+    "deal": "Trato n.º {{id}}",
+    "title": "Cuéntanos qué pasó",
+    "placeholder": "Ej.: el producto no está como se mostró",
+    "cancel": "Cancelar el trato",
+    "cancelHint": "Los productos quedan libres y la otra persona verá tu motivo.",
+    "dispute": "Pedir ayuda a EKORU",
+    "disputeHint": "Revisaremos lo que pasó. Mientras tanto, el trato queda en pausa.",
+    "send": "Enviar",
+    "cancelDone": "Cancelaste el trato",
+    "disputeDone": "Revisaremos tu caso"
+  }
 }

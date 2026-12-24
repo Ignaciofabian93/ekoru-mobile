@@ -1,8 +1,10 @@
 import { GET_PAYMENT_STATUS } from "@/graphql/checkout/queries";
+import useOnReturn from "@/hooks/useOnReturn";
 import useCartStore from "@/store/useCartStore";
-import type { PaymentStatusResponse } from "@/types/checkout";
+import type { PaymentResult } from "@/types/checkout";
+import { NetworkStatus } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /** Payment states the backend will not move away from. */
 const FINAL_STATUSES = [
@@ -20,43 +22,43 @@ const POLL_TIMEOUT_MS = 90_000;
 
 export type PaymentOutcome = "PENDING" | "PAID" | "FAILED" | "UNKNOWN";
 
-/**
- * Resolves what happened to a payment after the buyer came back from the
- * provider's browser session.
- *
- * The app never sees the provider's result: the redirect lands on the gateway,
- * which commits the payment and knows the truth. So the confirmation screen
- * asks — repeatedly, while the state is still moving — instead of assuming the
- * payment succeeded because the browser closed.
- */
-export function usePaymentResult(paymentId?: string, groupId?: string) {
+/** What happened to a payment. The app never sees the result, so it asks the API until it settles. */
+export default function usePaymentResult(paymentId?: string, groupId?: string) {
   const clearGroup = useCartStore((s) => s.clearGroup);
+  // Asking again starts another round of polling
+  const [round, setRound] = useState(0);
 
-  const { data, loading, error, startPolling, stopPolling } = useQuery<{
-    payment: PaymentStatusResponse | null;
+  const { data, loading, networkStatus, refetch, startPolling, stopPolling } = useQuery<{
+    payment: PaymentResult | null;
   }>(GET_PAYMENT_STATUS, {
     variables: { paymentId },
     skip: !paymentId,
     fetchPolicy: "network-only",
-    pollInterval: POLL_INTERVAL_MS,
   });
 
   const status = data?.payment?.status;
   const isFinal = !!status && (FINAL_STATUSES as readonly string[]).includes(status);
+  const isPending = Boolean(paymentId) && !isFinal;
 
   useEffect(() => {
-    if (isFinal) stopPolling();
-  }, [isFinal, stopPolling]);
-
-  useEffect(() => {
-    if (!paymentId || isFinal) return;
+    if (!isPending) return;
+    startPolling(POLL_INTERVAL_MS);
     const timer = setTimeout(stopPolling, POLL_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [paymentId, isFinal, stopPolling]);
+    return () => {
+      clearTimeout(timer);
+      stopPolling();
+    };
+  }, [isPending, round, startPolling, stopPolling]);
 
-  // The seller's lines are only dropped once the money is in: an abandoned or
-  // failed payment leaves them so the buyer can retry without rebuilding them.
-  // Other sellers' lines stay for their own checkout; a quote has none.
+  const checkAgain = useCallback(() => {
+    refetch().catch(() => undefined);
+    setRound((count) => count + 1);
+  }, [refetch]);
+
+  // Back from the bank's app, the payment may have gone through
+  useOnReturn(isPending, checkAgain);
+
+  // Only once the money is in, so a failed payment can be tried again
   useEffect(() => {
     if (status === "COMPLETED" && groupId) clearGroup(groupId);
   }, [status, groupId, clearGroup]);
@@ -73,7 +75,7 @@ export function usePaymentResult(paymentId?: string, groupId?: string) {
     payment: data?.payment ?? null,
     outcome,
     loading: loading && !data,
-    error,
-    retry: () => startPolling(POLL_INTERVAL_MS),
+    isChecking: networkStatus === NetworkStatus.refetch,
+    checkAgain,
   };
 }

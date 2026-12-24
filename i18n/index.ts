@@ -30,10 +30,7 @@ i18n.use(initReactI18next).init({
   showSupportNotice: false,
 });
 
-/**
- * Adds a feature's translations under its namespace. It asks for every
- * supported locale, so one left out fails the type-check.
- */
+/** Adds a feature's translations; a missing locale fails the type-check. */
 export function registerTranslations(
   namespace: string,
   translations: Record<SupportedLanguage, object>,

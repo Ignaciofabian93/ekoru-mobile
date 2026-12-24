@@ -1,147 +1,53 @@
-import { Pressable } from "@/components/Primitives/Pressable/Pressable";
 import { Text } from "@/components/Primitives/Text/Text";
-import { adBanner, borderRadius, colors, shadows, type AdBannerVariant } from "@/design/tokens";
+import { adBanner, type AdBannerVariant } from "@/design/tokens";
 import { LinearGradient } from "expo-linear-gradient";
 import { ArrowRight } from "lucide-react-native";
-import React from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, View } from "react-native";
 
-export type { AdBannerVariant };
-
-export interface AdBannerProps {
-  icon?: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
-  title?: string;
+interface AdBannerProps {
+  title: string;
   description?: string;
   ctaText: string;
   onPress: () => void;
   variant?: AdBannerVariant;
-  style?: StyleProp<ViewStyle>;
 }
 
-export default function AdBanner({
-  // icon: Icon,
-  title,
-  description,
-  ctaText,
-  onPress,
-  variant = "green",
-  style,
-}: AdBannerProps) {
-  const tone = adBanner[variant];
+export default function AdBanner({ title, description, ctaText, onPress, variant = "green" }: AdBannerProps) {
+  const { gradient, diagonal, accent } = adBanner[variant];
 
   return (
-    <View style={[styles.shadow, style]}>
+    <View className="rounded-2xl bg-surface shadow-sm">
       <LinearGradient
-        colors={tone.gradient}
-        start={{ x: 0, y: tone.diagonal ? 0 : 0.5 }}
-        end={{ x: 1, y: tone.diagonal ? 1 : 0.5 }}
-        style={styles.banner}
+        colors={gradient}
+        start={{ x: 0, y: diagonal ? 0 : 0.5 }}
+        end={{ x: 1, y: diagonal ? 1 : 0.5 }}
+        className="flex flex-col gap-4 overflow-hidden rounded-2xl border border-black/5 p-5"
       >
-        <View style={[styles.decor, styles.decorTop]} />
-        <View style={[styles.decor, styles.decorBottom]} />
+        <View className="absolute -top-14 -right-10 size-40 rounded-full bg-white/10" />
+        <View className="absolute -bottom-16 -left-8 size-36 rounded-full bg-white/10" />
 
-        <View style={styles.content}>
-          {/* {Icon && (
-            <View style={styles.iconTile}>
-              <Icon size={30} color={colors.white} strokeWidth={1.75} />
-            </View>
-          )} */}
-
-          <View style={styles.body}>
-            {title ? (
-              <Text size="base" weight="bold" color="white" align="center">
-                {title}
-              </Text>
-            ) : null}
-            {description ? (
-              <Text size="sm" color="white" align="center" style={styles.description}>
-                {description}
-              </Text>
-            ) : null}
-          </View>
-
-          <Pressable
-            onPress={onPress}
-            accessibilityRole="link"
-            style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
-          >
-            <Text size="sm" weight="bold" style={{ color: tone.accent }}>
-              {ctaText}
+        <View className="flex flex-col gap-1">
+          <Text weight="bold" color="white" align="center">
+            {title}
+          </Text>
+          {description ? (
+            <Text size="sm" color="white" align="center" className="leading-5 opacity-80">
+              {description}
             </Text>
-            <ArrowRight size={16} strokeWidth={2.5} color={tone.accent} />
-          </Pressable>
+          ) : null}
         </View>
+
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="link"
+          className="flex flex-row items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2.5 shadow-sm active:opacity-85"
+        >
+          <Text size="sm" weight="bold" style={{ color: accent }}>
+            {ctaText}
+          </Text>
+          <ArrowRight size={16} strokeWidth={2.5} color={accent} />
+        </Pressable>
       </LinearGradient>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  shadow: {
-    borderRadius: borderRadius["2xl"],
-    backgroundColor: colors.surface,
-    ...shadows.sm,
-  },
-  banner: {
-    borderRadius: borderRadius["2xl"],
-    overflow: "hidden",
-    paddingHorizontal: 20,
-    paddingVertical: 20,
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.05)",
-  },
-  decor: {
-    position: "absolute",
-    borderRadius: borderRadius.full,
-    backgroundColor: "rgba(255,255,255,0.10)",
-  },
-  decorTop: {
-    width: 160,
-    height: 160,
-    top: -56,
-    right: -40,
-  },
-  decorBottom: {
-    width: 144,
-    height: 144,
-    bottom: -64,
-    left: -32,
-  },
-  content: {
-    alignItems: "center",
-    gap: 16,
-  },
-  iconTile: {
-    width: 56,
-    height: 56,
-    borderRadius: borderRadius.xl,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "rgba(255,255,255,0.15)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.25)",
-  },
-  body: {
-    alignSelf: "stretch",
-    gap: 4,
-  },
-  description: {
-    opacity: 0.8,
-    lineHeight: 20,
-  },
-  cta: {
-    alignSelf: "stretch",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.white,
-    ...shadows.sm,
-  },
-  ctaPressed: {
-    opacity: 0.85,
-  },
-});

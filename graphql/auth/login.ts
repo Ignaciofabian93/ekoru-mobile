@@ -1,9 +1,9 @@
 import { gql } from "@apollo/client";
 
 import {
-  SELLER_FIELDS_FRAGMENT,
-  PERSON_PROFILE_FIELDS_FRAGMENT,
   BUSINESS_PROFILE_FIELDS_FRAGMENT,
+  PERSON_PROFILE_FIELDS_FRAGMENT,
+  SELLER_FIELDS_FRAGMENT,
 } from "../users/fragments";
 
 export const GET_ME = gql`

@@ -1,0 +1,31 @@
+{
+  "results_one": "{{count}} result",
+  "results_other": "{{count}} results",
+  "available_one": "{{count}} available",
+  "available_other": "{{count}} available",
+  "subcategories_one": "{{count}} subcategory",
+  "subcategories_other": "{{count}} subcategories",
+  "notFound": "We couldn't find this category",
+  "filters": {
+    "title": "Filters",
+    "search": "Search",
+    "searchPlaceholder": "Search products...",
+    "price": "Price range",
+    "min": "Min",
+    "max": "Max",
+    "condition": "Condition",
+    "exchange": "Exchangeable",
+    "exchangeHint": "Only show items available for exchange",
+    "offer": "On offer only",
+    "offerHint": "Show only products on offer",
+    "reset": "Reset",
+    "apply": "Apply filters",
+    "noMatches": "No products match your filters"
+  },
+  "pages": {
+    "perPage": "Per page",
+    "page": "Page {{page}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  }
+}

@@ -14,7 +14,7 @@ jest.mock("react-i18next", () => ({
   }),
 }));
 jest.mock("@/components/Navigation/i18n", () => ({ NAMESPACE: "navigation" }));
-jest.mock("@/components/Navigation/Header/CustomHeader", () => () => null);
+jest.mock("@/components/Navigation/Header/AppHeader", () => () => null);
 jest.mock("@/components/Navigation/TabBar/CustomTabBar", () => () => null);
 jest.mock("@/lib/storage", () => ({
   storage: {
@@ -37,7 +37,6 @@ jest.mock("expo-router", () => {
 function addToCart(productId: number, quantity: number) {
   useCartStore.getState().addItem({
     productId,
-    source: "store",
     name: "Botella",
     unitPrice: 1000,
     currency: "CLP",
@@ -52,26 +51,26 @@ describe("TabLayout", () => {
     useCartStore.getState().clearCart();
   });
 
-  it("has five tabs with publish in the middle", () => {
-    render(<TabLayout />);
+  it("has five tabs with publish in the middle", async () => {
+    await render(<TabLayout />);
     const visible = [...mockScreens].filter(([, options]) => options.href !== null).map(([name]) => name);
     expect(visible).toEqual(["index", "recycle", "publish", "cart", "profile"]);
   });
 
-  it("counts the cart's units on its tab, with no badge while it is empty", () => {
-    render(<TabLayout />);
+  it("counts the cart's units on its tab, with no badge while it is empty", async () => {
+    await render(<TabLayout />);
     expect(mockScreens.get("cart")).toMatchObject({
       tabBarBadge: undefined,
       tabBarAccessibilityLabel: "a11y.cart",
     });
 
-    act(() => addToCart(1, 1));
+    await act(() => addToCart(1, 1));
     expect(mockScreens.get("cart")).toMatchObject({
       tabBarBadge: 1,
       tabBarAccessibilityLabel: "a11y.cartWithOneItem",
     });
 
-    act(() => addToCart(2, 3));
+    await act(() => addToCart(2, 3));
     expect(mockScreens.get("cart")).toMatchObject({
       tabBarBadge: 4,
       tabBarAccessibilityLabel: "a11y.cartWithItems 4",

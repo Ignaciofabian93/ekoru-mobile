@@ -1,51 +1,14 @@
 import { gql } from "@apollo/client";
 
-/**
- * The counterparty on a deal (buyer or seller), resolved via federation against
- * the users subgraph. Enough to show who they are + where they're from, matching
- * what the useSellerData hooks read (profile name/avatar, county, verified).
- */
-export const DEAL_PARTY_FIELDS = gql`
-  fragment DealPartyFields on Seller {
-    id
-    email
-    phone
-    sellerType
-    isVerified
-    profile {
-      ... on PersonProfile {
-        id
-        displayName
-        firstName
-        lastName
-        profileImage
-      }
-      ... on BusinessProfile {
-        id
-        businessName
-        logo
-      }
-    }
-    county {
-      id
-      county
-    }
-  }
-`;
+import { SELLER_NAME_FIELDS_FRAGMENT } from "../users/fragments";
 
-/**
- * Peer-to-peer marketplace deals (cash sales + exchanges) from the transactions
- * subgraph. `product` / `requestedProduct` / `offeredProduct` and `buyer` /
- * `seller` are federation refs (marketplace / users) pulled inline.
- */
+/** Sales and exchanges between people. */
 export const DEAL_FIELDS = gql`
-  ${DEAL_PARTY_FIELDS}
+  ${SELLER_NAME_FIELDS_FRAGMENT}
   fragment DealFields on P2PDeal {
     id
     type
     status
-    buyerId
-    sellerId
     message
     compensationAmount
     compensationPayerId
@@ -53,17 +16,14 @@ export const DEAL_FIELDS = gql`
     confirmationDeadline
     buyerConfirmedAt
     sellerConfirmedAt
-    buyerEvidenceUrl
-    sellerEvidenceUrl
     disputeReason
     cancelReason
-    completedAt
-    createdAt
+    myPoints
     buyer {
-      ...DealPartyFields
+      ...SellerNameFields
     }
     seller {
-      ...DealPartyFields
+      ...SellerNameFields
     }
     product {
       id
@@ -104,20 +64,27 @@ export const MY_DEALS_AS_SELLER = gql`
   }
 `;
 
-export const GET_DEAL = gql`
-  ${DEAL_FIELDS}
-  query GetDeal($id: Int!) {
-    deal(id: $id) {
-      ...DealFields
+/** Just enough to count the ones waiting for the viewer. */
+export const PENDING_DEALS = gql`
+  query PendingDeals {
+    myDealsAsBuyer {
+      id
+      status
+      buyerConfirmedAt
+    }
+    myDealsAsSeller {
+      id
+      status
+      sellerConfirmedAt
     }
   }
 `;
 
+/** What the server decides on: from which gap an exchange takes cash, and the least each one earns. */
 export const P2P_DEAL_SETTINGS = gql`
   query P2PDealSettings {
     p2pDealSettings {
       compensationThresholdClp
-      confirmWindowHours
       completionPoints
     }
   }
@@ -126,10 +93,7 @@ export const P2P_DEAL_SETTINGS = gql`
 export const MY_P2P_REPUTATION = gql`
   query MyP2PReputation {
     myP2PReputation {
-      strikes
       blockedUntil
-      completedCount
-      failedCount
     }
   }
 `;

@@ -1,22 +1,15 @@
 {
   "services": "Serviços",
   "headerSubtitle": "Encontre serviços sustentáveis perto de você.",
-  "searchServices": "Buscar serviços...",
   "browseCategories": "Explorar categorias",
-  "available": "disponíveis",
   "subcategories": "Subcategorias",
-  "featuredServices": "Serviços em destaque",
   "provider": "Prestador",
-  "quotation": "Orçamento",
   "noServices": "Ainda sem serviços",
   "offerService": "Ofereça seu serviço ecológico",
   "serviceCategorySubtitle": "Explore serviços nesta categoria.",
   "serviceSubcategorySubtitle": "Serviços disponíveis nesta subcategoria.",
   "products": "Serviços",
-  "results": "resultados",
-  "rows": "Linhas",
   "detail": {
-    "title": "Serviço",
     "notFound": "Este serviço não está mais disponível.",
     "summary": {
       "from": "A partir de",
@@ -24,17 +17,7 @@
       "onQuotation": "A combinar",
       "onQuotationHint": "O prestador envia um orçamento de acordo com o trabalho",
       "noPrice": "Preço sob consulta",
-      "noReviews": "Ainda sem avaliações",
-      "available": "Disponível agora",
-      "unavailable": "Indisponível no momento",
-      "reviews_one": "{{count}} avaliação",
-      "reviews_other": "{{count}} avaliações"
-    },
-    "pricingTypes": {
-      "FIXED": "Preço fixo",
-      "QUOTATION": "Sob orçamento",
-      "HOURLY": "Por hora",
-      "PACKAGE": "Por pacote"
+      "available": "Disponível agora"
     },
     "details": {
       "title": "Detalhes do serviço",
@@ -47,11 +30,11 @@
       "advanceBooking": "Agendamento com antecedência",
       "advanceBookingValue": "{{days}} dias",
       "yes": "Sim",
-      "no": "Não"
+      "no": "Não",
+      "priceRange": "Faixa de preço"
     },
     "actions": {
       "book": "Agendar este serviço",
-      "ownListing": "Este é o seu serviço — você não pode contratar a si mesmo.",
       "requestQuote": "Solicitar orçamento",
       "quotesUnavailable": "Este serviço é orçado conforme o trabalho, e o prestador ainda não recebe pagamentos na EKORU. Enquanto isso, mande uma mensagem."
     },
@@ -69,8 +52,7 @@
       "sentTitle": "Agendamento solicitado",
       "sentBody": "O prestador vai confirmar em breve. Acompanhe em Perfil → Meus agendamentos.",
       "errors": {
-        "missingDate": "Escolha uma data para o agendamento",
-        "failed": "Não conseguimos enviar o agendamento. Tente novamente."
+        "failed": "Não conseguimos enviar o agendamento"
       },
       "datePlaceholder": "Escolha uma data",
       "confirmDate": "Confirmar",
@@ -92,9 +74,18 @@
       "sentBody": "Avisaremos quando o prestador responder. Acompanhe em Perfil → Meus orçamentos.",
       "viewQuotes": "Ver meus orçamentos",
       "errors": {
-        "incomplete": "Adicione um assunto e descreva o que você precisa",
-        "failed": "Não conseguimos enviar a solicitação. Tente novamente."
+        "failed": "Não conseguimos enviar a solicitação"
       }
+    },
+    "packages": {
+      "title": "Pacotes deste prestador",
+      "validity_one": "Válido por {{count}} dia",
+      "validity_other": "Válido por {{count}} dias",
+      "unnamedItem": "Serviço incluído"
+    },
+    "faqs": {
+      "title": "Perguntas frequentes"
     }
-  }
+  },
+  "offerServiceCta": "Publicar um serviço"
 }

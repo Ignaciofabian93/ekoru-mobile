@@ -2,10 +2,34 @@
   "community": "Communauté",
   "headerSubtitle": "Connectez-vous avec des personnes qui partagent vos valeurs.",
   "browseCategories": "Explorer les catégories",
-  "available": "disponibles",
   "subcategories": "Sous-catégories",
-  "noSubcategories": "Aucune sous-catégorie pour l'instant",
-  "communityCategorySubtitle": "Explorez les thèmes de la communauté.",
-  "communitySubcategorySubtitle": "Contenu de la communauté pour ce thème.",
-  "comingSoon": "Publications et événements bientôt disponibles."
+  "communityCategorySubtitle": "Explorez ses thèmes et les prochains événements.",
+  "communitySubcategorySubtitle": "Événements et ateliers sur ce thème.",
+  "notFound": "Introuvable",
+  "events": {
+    "title": "Événements et ateliers",
+    "subtitle": "Organisés par des entreprises Ekoru. Réservez votre place. C'est gratuit.",
+    "empty": "Aucun événement à venir pour le moment. Revenez bientôt.",
+    "places": "{{left}} places sur {{total}} restantes",
+    "attending_one": "{{count}} personne y participe",
+    "attending_other": "{{count}} personnes y participent",
+    "reserve": "Réserver une place",
+    "full": "Complet",
+    "youAreIn": "Votre place est réservée",
+    "cancel": "Annuler ma place",
+    "join": "Rejoindre en ligne",
+    "online": "En ligne",
+    "reserveIntro": "L'organisateur a besoin d'un nom et d'un courriel pour vous attendre.",
+    "registered": "Votre place est réservée.",
+    "cancelled": "Votre place a été libérée.",
+    "form": {
+      "name": "Nom complet",
+      "email": "Courriel",
+      "confirm": "Confirmer la réservation"
+    },
+    "errors": {
+      "register": "Nous n'avons pas pu réserver votre place",
+      "cancel": "Nous n'avons pas pu annuler votre place."
+    }
+  }
 }

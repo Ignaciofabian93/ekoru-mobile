@@ -1,9 +1,8 @@
 import { Tabs } from "expo-router";
 import { House, Leaf, PackagePlus, ShoppingCart, UserRound } from "lucide-react-native";
-import React from "react";
 import { useTranslation } from "react-i18next";
 
-import CustomHeader from "@/components/Navigation/Header/CustomHeader";
+import AppHeader from "@/components/Navigation/Header/AppHeader";
 import { NAMESPACE } from "@/components/Navigation/i18n";
 import CustomTabBar from "@/components/Navigation/TabBar/CustomTabBar";
 import { useCartCount } from "@/store/useCartStore";
@@ -24,7 +23,7 @@ export default function TabLayout() {
     <Tabs
       tabBar={(props) => <CustomTabBar {...props} />}
       screenOptions={{
-        header: (props) => <CustomHeader {...props} />,
+        header: () => <AppHeader />,
       }}
     >
       <Tabs.Screen

@@ -18,7 +18,6 @@
   },
   "info": {
     "title": "Outras formas de falar com a gente",
-    "email": "contacto@ekoru.cl",
     "responseTime": "Geralmente respondemos em até 24 horas"
   },
   "success": {
@@ -28,5 +27,33 @@
   "error": {
     "title": "Algo deu errado",
     "message": "Não conseguimos enviar sua mensagem. Tente novamente ou escreva diretamente para nós."
+  },
+  "report": {
+    "link": "Denunciar anúncio",
+    "linkSeller": "Denunciar conta",
+    "title": "O que há de errado?",
+    "intro": "Nossa equipe vai analisar. A outra pessoa não saberá quem denunciou.",
+    "reasons": {
+      "SCAM": "Possível golpe",
+      "PROHIBITED": "Algo que não pode ser vendido",
+      "MISLEADING": "Informação falsa",
+      "INAPPROPRIATE": "Conteúdo ofensivo",
+      "SPAM": "Spam",
+      "OTHER": "Outro motivo"
+    },
+    "hints": {
+      "SCAM": "Pede pagamento fora da EKORU ou não entrega.",
+      "PROHIBITED": "Itens ilegais, falsificados ou perigosos.",
+      "MISLEADING": "As fotos, o preço ou a descrição não correspondem.",
+      "INAPPROPRIATE": "Textos ou imagens que agridem outras pessoas.",
+      "SPAM": "Publicidade ou anúncios repetidos.",
+      "OTHER": "Conte o que acontece nos detalhes."
+    },
+    "details": "Detalhes",
+    "detailsPlaceholder": "O que nos ajude a analisar",
+    "send": "Enviar denúncia",
+    "sent": "Obrigado por avisar",
+    "sentHint": "Vamos analisar em breve.",
+    "error": "Não conseguimos enviar sua denúncia. Tente novamente."
   }
 }

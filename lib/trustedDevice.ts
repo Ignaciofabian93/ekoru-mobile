@@ -1,21 +1,12 @@
 import * as SecureStore from "expo-secure-store";
 
-/**
- * This phone's trust for biometric sign-in (WEB-20).
- *
- * The gateway gives an enrolled phone an id and a secret. The id is kept
- * plainly and sent with every sign-in, so the gateway knows to offer
- * biometrics. The secret sits in the keychain behind the fingerprint or face
- * (`requireAuthentication`), and reading it is what shows the prompt. The OS
- * throws the key away when biometrics change (a new fingerprint, a new face),
- * so someone who adds their own can't use it.
- */
+// Trust for biometric sign-in: the secret sits behind the fingerprint or face (docs/authentication.md).
 
 const DEVICE_ID_KEY = "trusted_device_id";
 const DEVICE_SECRET_KEY = "trusted_device_secret";
 
 /** What reading the secret came to. */
-export type SecretRead =
+type SecretRead =
   | { status: "ok"; secret: string }
   /** The person cancelled or the scan failed: offer the email code, keep the phone. */
   | { status: "cancelled" }

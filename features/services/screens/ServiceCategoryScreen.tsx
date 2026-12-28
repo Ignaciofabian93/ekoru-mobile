@@ -1,5 +1,5 @@
 import { ServiceCard } from "@/components/Cards/ProductCards";
-import { CategoryPage } from "@/components/Patterns/Catalog";
+import { BusinessRow, CategoryPage } from "@/components/Patterns/Catalog";
 import useCategoryListing from "@/hooks/useCategoryListing";
 import { routes } from "@/utils/routes";
 import { useLocalSearchParams } from "expo-router";
@@ -12,7 +12,7 @@ export default function ServiceCategoryScreen() {
   const { t } = useTranslation(NAMESPACE);
   const { slug, name } = useLocalSearchParams<{ slug: string; name?: string }>();
   const { items, ...list } = useCategoryListing("serviceCategory", slug);
-  const { translation, category: fallbackName, subcategories = [] } = list.category ?? {};
+  const { id, translation, category: fallbackName, subcategories } = list.category ?? {};
   const category = { slug, name: name ?? translation?.category ?? fallbackName ?? t("services") };
 
   return (
@@ -22,19 +22,14 @@ export default function ServiceCategoryScreen() {
       subtitle={t("serviceCategorySubtitle")}
       wallpaper={WALLPAPER}
       parents={[{ label: t("services"), href: "/(services)" }]}
-      links={{
-        title: t("subcategories"),
-        items: subcategories.flatMap(({ translation: sub }) =>
-          sub
-            ? [
-                {
-                  name: sub.subCategory,
-                  href: routes.serviceSubcategory({ slug: sub.slug, name: sub.subCategory }, category),
-                },
-              ]
-            : [],
-        ),
-      }}
+      businesses={
+        <BusinessRow kind="services" categoryId={id} title={t("providersIn", { name: category.name })} />
+      }
+      links={subcategories?.flatMap(({ translation: sub }) => {
+        if (!sub) return [];
+        const subcategory = { slug: sub.slug, name: sub.subCategory };
+        return { name: sub.subCategory, href: routes.serviceSubcategory(subcategory, category) };
+      })}
       listTitle={t("services")}
       empty={t("noServices")}
     >

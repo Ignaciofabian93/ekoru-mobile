@@ -1,5 +1,5 @@
 import { ServiceCard } from "@/components/Cards/ProductCards";
-import { CategoryPage } from "@/components/Patterns/Catalog";
+import { BusinessRow, CategoryPage } from "@/components/Patterns/Catalog";
 import useCategoryListing from "@/hooks/useCategoryListing";
 import { routes } from "@/utils/routes";
 import { useLocalSearchParams } from "expo-router";
@@ -14,7 +14,7 @@ export default function ServiceSubcategoryScreen() {
   const { t } = useTranslation(NAMESPACE);
   const { slug, name, catSlug, catName } = useLocalSearchParams<Params>();
   const { items, ...list } = useCategoryListing("serviceSubCategory", slug);
-  const { translation, subCategory } = list.category ?? {};
+  const { serviceCategoryId, translation, subCategory } = list.category ?? {};
   const category = catName ? { slug: catSlug, name: catName } : null;
 
   return (
@@ -27,6 +27,15 @@ export default function ServiceSubcategoryScreen() {
         { label: t("services"), href: "/(services)" },
         ...(category ? [{ label: category.name, href: routes.serviceCategory(category) }] : []),
       ]}
+      businesses={
+        category ? (
+          <BusinessRow
+            kind="services"
+            categoryId={serviceCategoryId}
+            title={t("providersIn", { name: category.name })}
+          />
+        ) : undefined
+      }
       listTitle={t("services")}
       empty={t("noServices")}
     >

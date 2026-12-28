@@ -53,6 +53,43 @@ describe("the cache of the API", () => {
   });
 });
 
+it("keeps apart two results of a search that share an id", () => {
+  const query = gql`
+    query Search {
+      search {
+        items {
+          id
+          type
+          product {
+            id
+          }
+          service {
+            id
+          }
+        }
+      }
+    }
+  `;
+  const items = [
+    {
+      __typename: "SearchResultItem",
+      id: 4,
+      type: "PRODUCT",
+      product: { __typename: "Product", id: 4 },
+      service: null,
+    },
+    {
+      __typename: "SearchResultItem",
+      id: 4,
+      type: "SERVICE",
+      product: null,
+      service: { __typename: "Service", id: 4 },
+    },
+  ];
+  client.writeQuery({ query, data: { search: { __typename: "SearchResponse", items } } });
+  expect(client.readQuery({ query })).toEqual({ search: { __typename: "SearchResponse", items } });
+});
+
 describe("a request with an expired token", () => {
   const ask = () => client.query({ query: INBOX, fetchPolicy: "network-only" });
   const answer = (body: unknown) =>

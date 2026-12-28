@@ -2,7 +2,7 @@
   "services": "Services",
   "headerSubtitle": "Trouvez des services durables près de chez vous.",
   "browseCategories": "Explorer les catégories",
-  "subcategories": "Sous-catégories",
+  "providersIn": "Prestataires : {{name}}",
   "provider": "Prestataire",
   "noServices": "Aucun service pour l'instant",
   "offerService": "Proposez votre service écologique",

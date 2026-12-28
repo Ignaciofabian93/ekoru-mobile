@@ -2,22 +2,15 @@ import ListPlaceholder from "@/components/Feedback/ListPlaceholder/ListPlacehold
 import { MainLayout, VerticalScroll } from "@/components/Layout";
 import type { Crumb } from "@/components/Patterns/Breadcrumb/Breadcrumb";
 import PageHero from "@/components/Patterns/PageHero/PageHero";
-import Chip from "@/components/Primitives/Chip/Chip";
-import { Text } from "@/components/Primitives/Text/Text";
-import useAppRouter from "@/hooks/useAppRouter";
-import type { Href } from "expo-router";
 import { LayoutGrid } from "lucide-react-native";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { View, type ImageSourcePropType } from "react-native";
+import type { ImageSourcePropType } from "react-native";
 import { NAMESPACE } from "../i18n";
+import CategoryLinks, { type CategoryLinksProps } from "./CategoryLinks";
 import Listing, { type ListingProps } from "./Listing";
 
-interface CategoryLinks {
-  title: string;
-  items: { name: string; href: Href }[];
-}
-
-interface CategoryPageProps extends Omit<ListingProps, "title" | "list"> {
+interface CategoryPageProps extends Omit<ListingProps, "title" | "list" | "toolbar">, CategoryLinksProps {
   list: ListingProps["list"] & { category: unknown };
   /** The category's name. */
   title: string;
@@ -25,35 +18,19 @@ interface CategoryPageProps extends Omit<ListingProps, "title" | "list"> {
   wallpaper: ImageSourcePropType;
   /** The pages above it, topmost first. */
   parents: Crumb[];
-  /** The categories inside it. */
-  links?: CategoryLinks;
+  /** Who sells in it, between the cover and the list. */
+  businesses?: ReactNode;
   listTitle: string;
 }
 
-function Links({ title, items }: CategoryLinks) {
-  const { navigate } = useAppRouter();
-
-  return (
-    <View className="mx-2 flex flex-col gap-3">
-      <Text size="xs" weight="semibold" color="secondary" className="uppercase tracking-wider">
-        {title}
-      </Text>
-      <View className="flex flex-row flex-wrap gap-2">
-        {items.map(({ name, href }) => (
-          <Chip key={name} label={name} selected role="link" onPress={() => navigate(href)} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-/** The page of a category: its hero, the categories inside it and what it lists. */
+/** The page of a category: its hero, who sells in it, the categories inside it and what it lists. */
 export default function CategoryPage({
   title,
   subtitle,
   wallpaper,
   parents,
   links,
+  businesses,
   list,
   listTitle,
   ...listing
@@ -76,9 +53,9 @@ export default function CategoryPage({
           empty={{ icon: LayoutGrid, title: t("notFound") }}
         />
       ) : (
-        <VerticalScroll>
-          {links && links.items.length > 0 ? <Links {...links} /> : null}
-          <Listing {...listing} title={listTitle} list={list} />
+        <VerticalScroll className="gap-6 pt-6">
+          {businesses}
+          <Listing {...listing} title={listTitle} list={list} toolbar={<CategoryLinks links={links} />} />
         </VerticalScroll>
       )}
     </MainLayout>

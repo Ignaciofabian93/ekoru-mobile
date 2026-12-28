@@ -2,7 +2,7 @@
   "services": "Serviços",
   "headerSubtitle": "Encontre serviços sustentáveis perto de você.",
   "browseCategories": "Explorar categorias",
-  "subcategories": "Subcategorias",
+  "providersIn": "Prestadores em {{name}}",
   "provider": "Prestador",
   "noServices": "Ainda sem serviços",
   "offerService": "Ofereça seu serviço ecológico",

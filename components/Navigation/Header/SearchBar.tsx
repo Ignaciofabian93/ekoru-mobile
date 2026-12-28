@@ -7,20 +7,30 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Search } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, TextInput, View } from "react-native";
+import { Keyboard, Pressable, TextInput, View } from "react-native";
 
-/** The header's search: submitting opens the search screen with the term. */
-export default function SearchBar() {
+interface SearchBarProps {
+  /** What the results on screen are for, only there. */
+  term?: string;
+}
+
+/** The app's only search: it opens the results or, over them, changes what they are for. */
+export default function SearchBar({ term }: SearchBarProps) {
   const { t } = useTranslation(NAMESPACE);
-  const { navigate } = useAppRouter();
-  const [query, setQuery] = useState("");
+  const { navigate, setParams } = useAppRouter();
+  const [query, setQuery] = useState(term ?? "");
   const [isFocused, setIsFocused] = useState(false);
 
   const submit = () => {
-    const term = query.trim();
-    if (!term) return;
-    navigate({ pathname: "/(search)", params: { q: term } });
-    setQuery("");
+    const q = query.trim();
+    if (!q) return;
+    if (term === undefined) {
+      navigate({ pathname: "/(search)", params: { q } });
+      setQuery("");
+    } else {
+      Keyboard.dismiss();
+      setParams({ q });
+    }
   };
 
   return (
@@ -42,6 +52,7 @@ export default function SearchBar() {
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           onSubmitEditing={submit}
+          selectTextOnFocus={term !== undefined}
           returnKeyType="search"
         />
       </View>

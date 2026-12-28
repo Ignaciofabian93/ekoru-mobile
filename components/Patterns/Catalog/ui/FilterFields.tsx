@@ -1,0 +1,58 @@
+import { ListGroup, SwitchRow } from "@/components/Patterns/ListRow/ListRow";
+import Field from "@/components/Primitives/Field/Field";
+import Input from "@/components/Primitives/Input/Input";
+import { Text } from "@/components/Primitives/Text/Text";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { NAMESPACE } from "../i18n";
+import type { FilterForm } from "./FilterSheet";
+
+type FieldProps<F> = Pick<FilterForm<F>, "draft" | "onChange">;
+
+const onlyDigits = (value: string) => value.replace(/\D/g, "");
+
+/** From one price to another; either can stay empty. */
+export function PriceRange({ draft, onChange }: FieldProps<{ minPrice: string; maxPrice: string }>) {
+  const { t } = useTranslation(NAMESPACE);
+
+  return (
+    <Field label={t("filters.price")}>
+      <View className="flex flex-row items-center gap-3">
+        <View className="flex-1">
+          <Input
+            type="number"
+            placeholder={t("filters.min")}
+            accessibilityLabel={`${t("filters.price")}: ${t("filters.min")}`}
+            value={draft.minPrice}
+            onChangeText={(price) => onChange({ minPrice: onlyDigits(price) })}
+          />
+        </View>
+        <Text color="tertiary">–</Text>
+        <View className="flex-1">
+          <Input
+            type="number"
+            placeholder={t("filters.max")}
+            accessibilityLabel={`${t("filters.price")}: ${t("filters.max")}`}
+            value={draft.maxPrice}
+            onChangeText={(price) => onChange({ maxPrice: onlyDigits(price) })}
+          />
+        </View>
+      </View>
+    </Field>
+  );
+}
+
+export function OfferSwitch({ draft, onChange }: FieldProps<{ hasOffer: boolean }>) {
+  const { t } = useTranslation(NAMESPACE);
+
+  return (
+    <ListGroup>
+      <SwitchRow
+        title={t("filters.offer")}
+        description={t("filters.offerHint")}
+        value={draft.hasOffer}
+        onChange={(hasOffer) => onChange({ hasOffer })}
+      />
+    </ListGroup>
+  );
+}

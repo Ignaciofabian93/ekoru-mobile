@@ -1,65 +1,74 @@
 import { CardSkeleton } from "@/components/Cards/ProductCards";
 import ListPlaceholder from "@/components/Feedback/ListPlaceholder/ListPlaceholder";
 import { CardGrid, ScreenSection, SectionHeader } from "@/components/Layout";
-import { EMPTY_FILTERS, type ListControls } from "@/hooks/useListFilters";
-import type { PageInfo } from "@/types/general";
+import type { FilterControls } from "@/hooks/useListFilters";
 import { Leaf } from "lucide-react-native";
 import { Children, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n";
-import Filters, { type FilterField } from "./Filters";
-import Pagination from "./Pagination";
+import Pagination, { type PagedList } from "./Pagination";
 
 export interface ListingProps {
   title: string;
   /** A list the server pages, as `useCategoryListing` returns it. */
-  list: ListControls & {
-    pageInfo?: PageInfo;
-    loading: boolean;
-    error?: unknown;
-    refetch: () => unknown;
-  };
-  /** Filters it has besides search and price; without it, it has none. */
-  filterFields?: readonly FilterField[];
+  list: PagedList &
+    Pick<FilterControls<unknown>, "hasActiveFilters" | "resetFilters"> & {
+      loading: boolean;
+      error?: unknown;
+      refetch: () => unknown;
+    };
+  /** Its filter button. */
+  filters?: ReactNode;
+  /** A line over its cards, e.g. the categories inside this one. */
+  toolbar?: ReactNode;
   /** What it says with nothing to list. */
   empty: string;
+  emptyHint?: string;
+  /** What it says when it can't load. */
+  errorTitle?: string;
   /** Its cards. */
   children: ReactNode;
 }
 
 /** A page of cards, with its filters and the way to the other pages. */
-export default function Listing({ title, list, filterFields, empty, children }: ListingProps) {
+export default function Listing({
+  title,
+  list,
+  filters,
+  toolbar,
+  empty,
+  emptyHint,
+  errorTitle,
+  children,
+}: ListingProps) {
   const { t } = useTranslation(NAMESPACE);
-  const { pageInfo, loading, filters, hasActiveFilters, setFilters } = list;
+  const { pageInfo, loading, hasActiveFilters, resetFilters } = list;
   const isEmpty = !loading && Children.count(children) === 0;
-  const clearFilters = { label: t("filters.reset"), onPress: () => setFilters(EMPTY_FILTERS) };
 
   return (
     <ScreenSection>
       <SectionHeader
         title={title}
         subtitle={pageInfo ? t("results", { count: pageInfo.totalCount }) : undefined}
-        trailing={
-          filterFields ? (
-            <Filters
-              fields={filterFields}
-              filters={filters}
-              isActive={hasActiveFilters}
-              onApply={setFilters}
-            />
-          ) : undefined
-        }
+        trailing={filters}
       />
+
+      {toolbar}
 
       {isEmpty ? (
         <ListPlaceholder
           error={list.error}
+          errorTitle={errorTitle}
           onRetry={list.refetch}
-          empty={{
-            icon: Leaf,
-            title: hasActiveFilters ? t("filters.noMatches") : empty,
-            action: hasActiveFilters ? clearFilters : undefined,
-          }}
+          empty={
+            hasActiveFilters
+              ? {
+                  icon: Leaf,
+                  title: t("filters.noMatches"),
+                  action: { label: t("filters.reset"), onPress: resetFilters },
+                }
+              : { icon: Leaf, title: empty, description: emptyHint }
+          }
         />
       ) : (
         <CardGrid loading={loading} skeleton={CardSkeleton}>

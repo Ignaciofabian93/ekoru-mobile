@@ -6,8 +6,14 @@ import BackSide from "./BackSide";
 import CardWrapper from "./CardWrapper";
 import FrontSide from "./FrontSide";
 
+interface StoreProductCardProps {
+  product: StoreListProduct;
+  /** For what else opening it does, e.g. count the tap. */
+  onOpen?: () => void;
+}
+
 /** A store's product. It opens its own page. */
-export default function StoreProductCard({ product }: { product: StoreListProduct }) {
+export default function StoreProductCard({ product, onOpen }: StoreProductCardProps) {
   const { navigate } = useAppRouter();
   const { isFlipped, onFlip, isLiked, onLike } = useProductCard(product, "store");
   const { id, name, images, price, hasOffer, offerPrice, stock, isLowStock, materials, seller } = product;
@@ -29,7 +35,7 @@ export default function StoreProductCard({ product }: { product: StoreListProduc
           reviews={product.reviewsNumber}
           isSoldOut={isSoldOut}
           lowStock={isLowStock && !isSoldOut ? stock : undefined}
-          onPress={() => navigate(routes.storeProduct(id))}
+          onPress={() => navigate(routes.storeProduct(id), onOpen)}
           onFlip={onFlip}
           isLiked={isLiked}
           onLike={onLike}

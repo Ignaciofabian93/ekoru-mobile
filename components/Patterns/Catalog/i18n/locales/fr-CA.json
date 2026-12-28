@@ -20,7 +20,7 @@
     "offerHint": "Afficher uniquement les produits en promotion",
     "reset": "Réinitialiser",
     "apply": "Appliquer les filtres",
-    "noMatches": "Aucun produit ne correspond à vos filtres"
+    "noMatches": "Aucun résultat ne correspond à vos filtres"
   },
   "pages": {
     "perPage": "Par page",

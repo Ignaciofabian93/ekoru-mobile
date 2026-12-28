@@ -8,7 +8,7 @@
   "products": "Products",
   "noProductsYet": "No products yet",
   "browseCategories": "Browse categories",
-  "subcategories": "Subcategories",
+  "storesIn": "Stores in {{name}}",
   "product": {
     "notFound": "Product not found",
     "materials": "Materials",

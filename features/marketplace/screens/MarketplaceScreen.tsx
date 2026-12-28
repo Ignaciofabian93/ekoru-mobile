@@ -1,6 +1,6 @@
 import { MarketplaceCard } from "@/components/Cards/ProductCards";
 import { MainLayout, VerticalScroll } from "@/components/Layout";
-import { Listing } from "@/components/Patterns/Catalog";
+import { Filters, Listing } from "@/components/Patterns/Catalog";
 import PageHero from "@/components/Patterns/PageHero/PageHero";
 import { useTranslation } from "react-i18next";
 import { PRODUCT_FILTERS } from "../constants/filters";
@@ -20,7 +20,7 @@ export default function MarketplaceScreen() {
         <Listing
           title={t("featuredProducts")}
           list={list}
-          filterFields={PRODUCT_FILTERS}
+          filters={<Filters list={list} fields={PRODUCT_FILTERS} />}
           empty={t("noProductsYet")}
         >
           {items.map((product) => (

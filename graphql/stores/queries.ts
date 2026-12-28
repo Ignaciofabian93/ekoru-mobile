@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 
-import { SELLER_HEADER_FRAGMENT } from "../users/fragments";
+import { SELLER_HEADER_FRAGMENT, SELLER_NAME_FIELDS_FRAGMENT } from "../users/fragments";
 import { STORE_PRODUCT_CARD_FIELDS_FRAGMENT } from "./fragments";
 
 export const GET_STORES_CATALOG = gql`
@@ -250,11 +250,24 @@ export const GET_STORE_SUB_CATEGORY_PRODUCTS_BY_SLUG = gql`
       }
       storeSubCategory {
         id
+        storeCategoryId
         translation {
           id
           name
           slug
         }
+      }
+    }
+  }
+`;
+
+/** The stores with something on sale in a category, those with the most first. */
+export const GET_STORE_SELLERS = gql`
+  ${SELLER_NAME_FIELDS_FRAGMENT}
+  query GetStoreSellers($categoryId: ID!, $limit: Int = 24) {
+    businesses: getStoreSellers(categoryId: $categoryId, limit: $limit) {
+      seller {
+        ...SellerNameFields
       }
     }
   }

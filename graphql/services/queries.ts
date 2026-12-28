@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 
-import { SELLER_HEADER_FRAGMENT } from "../users/fragments";
+import { SELLER_HEADER_FRAGMENT, SELLER_NAME_FIELDS_FRAGMENT } from "../users/fragments";
 import { SERVICE_CARD_FIELDS_FRAGMENT } from "./fragments";
 
 export const GET_SERVICES_CATALOG = gql`
@@ -209,11 +209,24 @@ export const GET_SERVICE_SUB_CATEGORY_SERVICES_BY_SLUG = gql`
       }
       serviceSubCategory {
         id
+        serviceCategoryId
         subCategory
         translation {
           id
           subCategory
         }
+      }
+    }
+  }
+`;
+
+/** The providers with a service in a category, those with the most first. */
+export const GET_SERVICE_PROVIDERS = gql`
+  ${SELLER_NAME_FIELDS_FRAGMENT}
+  query GetServiceProviders($categoryId: ID!, $limit: Int = 24) {
+    businesses: getServiceProviders(categoryId: $categoryId, limit: $limit) {
+      seller {
+        ...SellerNameFields
       }
     }
   }

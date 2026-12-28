@@ -1,13 +1,21 @@
 {
-  "search": "Search",
-  "placeholder": "Search products, stores, services...",
-  "startTyping": "Start typing to search",
+  "heading": "Results for \"{{query}}\"",
+  "start": "What are you looking for?",
+  "startHint": "Type a product or service in the search bar above.",
   "noResults": "No results for \"{{query}}\"",
-  "typePRODUCT": "Product",
-  "typeSTORE_PRODUCT": "Store",
-  "typeSERVICE": "Service",
   "emptyHint": "Try different or more general keywords.",
   "loadError": "We couldn't run your search",
-  "results_one": "{{count}} result",
-  "results_other": "{{count}} results"
+  "types": {
+    "ALL": "All",
+    "PRODUCTS": "Products",
+    "SERVICES": "Services"
+  },
+  "sort": {
+    "label": "Sort by",
+    "RELEVANCE": "Most relevant",
+    "PRICE_ASC": "Price: low to high",
+    "PRICE_DESC": "Price: high to low",
+    "RATING": "Top rated"
+  },
+  "categories": "Categories"
 }

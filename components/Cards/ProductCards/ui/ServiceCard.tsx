@@ -7,8 +7,14 @@ import BackSide from "./BackSide";
 import CardWrapper from "./CardWrapper";
 import FrontSide from "./FrontSide";
 
+interface ServiceCardProps {
+  service: ServiceNode;
+  /** For what else opening it does, e.g. count the tap. */
+  onOpen?: () => void;
+}
+
 /** A service on offer. It opens its own page. */
-export default function ServiceCard({ service }: { service: ServiceNode }) {
+export default function ServiceCard({ service, onOpen }: ServiceCardProps) {
   const { navigate } = useAppRouter();
   const { isFlipped, onFlip, isLiked, onLike } = useProductCard(service, "service");
   const { id, name, description, displayImage, basePrice, duration, serviceCategory, seller } = service;
@@ -26,7 +32,7 @@ export default function ServiceCard({ service }: { service: ServiceNode }) {
           reviews={service.reviewCount}
           duration={duration ? formatDuration(duration) : undefined}
           category={serviceCategory?.subCategory}
-          onPress={() => navigate(routes.service(id))}
+          onPress={() => navigate(routes.service(id), onOpen)}
           onFlip={onFlip}
           isLiked={isLiked}
           onLike={onLike}

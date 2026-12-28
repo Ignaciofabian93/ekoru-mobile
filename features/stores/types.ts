@@ -6,11 +6,15 @@ export interface StoreCatalogCategory extends NamedSlug {
 }
 
 export interface StoreSubCategoryDetail {
+  /** The category it is in. */
+  storeCategoryId: number;
   translation: NamedSlug | null;
 }
 
-export interface StoreCategoryDetail extends StoreSubCategoryDetail {
-  storeSubCategory: StoreSubCategoryDetail[];
+export interface StoreCategoryDetail {
+  id: number;
+  translation: NamedSlug | null;
+  storeSubCategory: Pick<StoreSubCategoryDetail, "translation">[];
 }
 
 /** One material a store declares, and its share of the product, 0–100. */

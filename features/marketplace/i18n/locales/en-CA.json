@@ -7,8 +7,6 @@
   "browseDepartments": "Browse Departments",
   "featuredProducts": "Featured Products",
   "department": "Department",
-  "categories": "CATEGORIES",
-  "subcategories": "SUBCATEGORIES",
   "products": "Products",
   "noProductsYet": "No products yet",
   "noProductsSubtitle": "Products in {{categoryName}} will appear here soon",

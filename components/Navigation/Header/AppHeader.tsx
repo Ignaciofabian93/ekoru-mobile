@@ -4,7 +4,6 @@ import IconButton from "@/components/Primitives/Button/IconButton";
 import { useDrawer } from "@/context/DrawerContext";
 import { colors } from "@/design/tokens";
 import { useIsAuthenticated } from "@/store/useAuthStore";
-import { useSegments } from "expo-router";
 import { ArrowLeft, FlaskConical, Menu } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Image, Pressable, View } from "react-native";
@@ -17,15 +16,15 @@ const LOGO = require("@/assets/images/logo.png");
 interface AppHeaderProps {
   onBack?: () => void;
   onLogoPress?: () => void;
+  /** What the results below are for. */
+  searchTerm?: string;
 }
 
-export default function AppHeader({ onBack, onLogoPress }: AppHeaderProps) {
+export default function AppHeader({ onBack, onLogoPress, searchTerm }: AppHeaderProps) {
   const { t } = useTranslation(NAMESPACE);
   const { openDrawer } = useDrawer();
   const { top } = useSafeAreaInsets();
   const isAuthenticated = useIsAuthenticated();
-  // The search screen brings its own field.
-  const isSearching = useSegments()[0] === "(search)";
 
   return (
     <View className="z-1 bg-surface shadow-lg" style={{ paddingTop: top }}>
@@ -67,7 +66,7 @@ export default function AppHeader({ onBack, onLogoPress }: AppHeaderProps) {
             iconColor={colors.foreground}
           />
         </View>
-        {isSearching ? null : <SearchBar />}
+        <SearchBar key={searchTerm} term={searchTerm} />
       </View>
     </View>
   );

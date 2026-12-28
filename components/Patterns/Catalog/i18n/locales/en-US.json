@@ -20,7 +20,7 @@
     "offerHint": "Show only products on offer",
     "reset": "Reset",
     "apply": "Apply filters",
-    "noMatches": "No products match your filters"
+    "noMatches": "No results match your filters"
   },
   "pages": {
     "perPage": "Per page",

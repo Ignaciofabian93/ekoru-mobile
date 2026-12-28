@@ -9,14 +9,12 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { NAMESPACE } from "../i18n";
 
-interface PaginationProps {
-  /** A list the server pages: `useListFilters` plus the `pageInfo` of its query. */
-  list: {
-    pageInfo?: PageInfo;
-    pageSize: number;
-    setPage: (page: number) => void;
-    setPageSize: (pageSize: number) => void;
-  };
+/** A list the server pages: `useListFilters` plus the `pageInfo` of its query. */
+export interface PagedList {
+  pageInfo?: PageInfo;
+  pageSize: number;
+  setPage: (page: number) => void;
+  setPageSize: (pageSize: number) => void;
 }
 
 const range = (start: number, end: number) => Array.from({ length: end - start + 1 }, (_, i) => start + i);
@@ -30,7 +28,7 @@ function visiblePages(page: number, total: number): (number | null)[] {
 }
 
 /** The way to the other pages of a list; nothing when it all fits in one. */
-export default function Pagination({ list }: PaginationProps) {
+export default function Pagination({ list }: { list: PagedList }) {
   const { t } = useTranslation(NAMESPACE);
   const { pageInfo, pageSize, setPage, setPageSize } = list;
 

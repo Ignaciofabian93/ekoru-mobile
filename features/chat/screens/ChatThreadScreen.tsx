@@ -11,6 +11,7 @@ import { FlatList, View } from "react-native";
 import useConversationThread from "../hooks/useConversationThread";
 import Composer from "../ui/Composer";
 import MessageBubble from "../ui/MessageBubble";
+import ThreadFrame from "../ui/ThreadFrame";
 import ThreadHeader from "../ui/ThreadHeader";
 
 export default function ChatThreadScreen({ conversationId }: { conversationId: number }) {
@@ -53,35 +54,37 @@ export default function ChatThreadScreen({ conversationId }: { conversationId: n
 
   return (
     <MainLayout scroll={false} footer={footer}>
-      <ThreadHeader conversation={conversation} onBlock={(blocked) => void thread.setBlocked(blocked)} />
+      <ThreadFrame>
+        <ThreadHeader conversation={conversation} onBlock={(blocked) => void thread.setBlocked(blocked)} />
 
-      {conversation.contactAllowed || isBlocked ? null : (
-        <View className="flex flex-row items-center gap-3 border-b border-border-light bg-surface px-4 py-2.5">
-          <IconTile icon={ShieldCheck} size="xs" />
-          <Text size="xs" color="secondary" className="flex-1 leading-4">
-            {t("chat.contactLocked")}
-          </Text>
-        </View>
-      )}
-
-      {/* Inverted, over the reversed messages: it opens at the newest. */}
-      <FlatList
-        ref={list}
-        inverted
-        // A new message doesn't move who is reading older ones.
-        maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: 60 }}
-        className="flex-1"
-        data={[...messages].reverse()}
-        keyExtractor={({ id }) => String(id)}
-        contentContainerClassName="gap-1.5 p-3"
-        keyboardShouldPersistTaps="handled"
-        onEndReached={() => void thread.loadOlder()}
-        onEndReachedThreshold={0.2}
-        ListEmptyComponent={thread.loaded ? undefined : <Loading />}
-        renderItem={({ item }) => (
-          <MessageBubble message={item} onReport={() => void thread.report(item.id)} />
+        {conversation.contactAllowed || isBlocked ? null : (
+          <View className="flex flex-row items-center gap-3 border-b border-border-light bg-surface px-4 py-2.5">
+            <IconTile icon={ShieldCheck} size="xs" />
+            <Text size="xs" color="secondary" className="flex-1 leading-4">
+              {t("chat.contactLocked")}
+            </Text>
+          </View>
         )}
-      />
+
+        {/* Inverted, over the reversed messages: it opens at the newest. */}
+        <FlatList
+          ref={list}
+          inverted
+          // A new message doesn't move who is reading older ones.
+          maintainVisibleContentPosition={{ minIndexForVisible: 0, autoscrollToTopThreshold: 60 }}
+          className="flex-1"
+          data={[...messages].reverse()}
+          keyExtractor={({ id }) => String(id)}
+          contentContainerClassName="gap-1.5 p-3"
+          keyboardShouldPersistTaps="handled"
+          onEndReached={() => void thread.loadOlder()}
+          onEndReachedThreshold={0.2}
+          ListEmptyComponent={thread.loaded ? undefined : <Loading />}
+          renderItem={({ item }) => (
+            <MessageBubble message={item} onReport={() => void thread.report(item.id)} />
+          )}
+        />
+      </ThreadFrame>
     </MainLayout>
   );
 }

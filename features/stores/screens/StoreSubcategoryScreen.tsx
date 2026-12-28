@@ -1,5 +1,5 @@
 import { StoreProductCard } from "@/components/Cards/ProductCards";
-import { CategoryPage } from "@/components/Patterns/Catalog";
+import { BusinessRow, CategoryPage, Filters } from "@/components/Patterns/Catalog";
 import useCategoryListing from "@/hooks/useCategoryListing";
 import { routes } from "@/utils/routes";
 import { useLocalSearchParams } from "expo-router";
@@ -27,8 +27,17 @@ export default function StoreSubcategoryScreen() {
         { label: t("stores"), href: "/(stores)" },
         ...(category ? [{ label: category.name, href: routes.storeCategory(category) }] : []),
       ]}
+      businesses={
+        category ? (
+          <BusinessRow
+            kind="stores"
+            categoryId={list.category?.storeCategoryId}
+            title={t("storesIn", { name: category.name })}
+          />
+        ) : undefined
+      }
       listTitle={t("products")}
-      filterFields={STORE_PRODUCT_FILTERS}
+      filters={<Filters list={list} fields={STORE_PRODUCT_FILTERS} />}
       empty={t("noProductsYet")}
     >
       {items.map((product) => (

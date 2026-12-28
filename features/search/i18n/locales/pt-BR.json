@@ -1,13 +1,21 @@
 {
-  "search": "Buscar",
-  "placeholder": "Buscar produtos, lojas, serviços...",
-  "startTyping": "Comece a digitar para buscar",
+  "heading": "Resultados para \"{{query}}\"",
+  "start": "O que você está procurando?",
+  "startHint": "Digite um produto ou serviço na barra de busca.",
   "noResults": "Nenhum resultado para \"{{query}}\"",
-  "typePRODUCT": "Produto",
-  "typeSTORE_PRODUCT": "Loja",
-  "typeSERVICE": "Serviço",
   "emptyHint": "Tente palavras diferentes ou mais gerais.",
   "loadError": "Não conseguimos fazer sua busca",
-  "results_one": "{{count}} resultado",
-  "results_other": "{{count}} resultados"
+  "types": {
+    "ALL": "Tudo",
+    "PRODUCTS": "Produtos",
+    "SERVICES": "Serviços"
+  },
+  "sort": {
+    "label": "Ordenar por",
+    "RELEVANCE": "Mais relevantes",
+    "PRICE_ASC": "Preço: menor para maior",
+    "PRICE_DESC": "Preço: maior para menor",
+    "RATING": "Mais bem avaliados"
+  },
+  "categories": "Categorias"
 }

@@ -6,11 +6,14 @@ export interface ServiceCatalogItem extends NamedSlug {
 }
 
 export interface ServiceSubCategoryDetail {
+  /** The category it is in. */
+  serviceCategoryId: number;
   subCategory: string;
   translation: { subCategory: string } | null;
 }
 
 export interface ServiceCategoryDetail {
+  id: number;
   category: string;
   translation: { category: string } | null;
   subcategories: { translation: { subCategory: string; slug: string } | null }[];

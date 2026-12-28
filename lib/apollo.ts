@@ -73,7 +73,8 @@ const httpLink = new HttpLink({ uri: GRAPHQL_URL });
 
 const client = new ApolloClient({
   link: ApolloLink.from([errorLink, clientContextLink, authLink, httpLink]),
-  cache: new InMemoryCache(),
+  // A product and a service can share an id: kept by it, one hit would show the other's listing.
+  cache: new InMemoryCache({ typePolicies: { SearchResultItem: { keyFields: false } } }),
 });
 
 /** Time for the screens of the last account to drop their queries: a reset asks again for the active ones. */

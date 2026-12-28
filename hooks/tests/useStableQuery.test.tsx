@@ -52,10 +52,16 @@ describe("useStableQuery", () => {
     await waitFor(() => expect(firstId(result)).toBe("page-1"));
 
     await rerender({ page: 2 });
-    expect(result.current.loading).toBe(true);
+    expect(result.current).toMatchObject({ loading: true, isPrevious: true });
     expect(firstId(result)).toBe("page-1");
 
     await waitFor(() => expect(firstId(result)).toBe("page-2"));
+    expect(result.current.isPrevious).toBe(false);
+
+    // One it already had is there at once, while it asks again.
+    await rerender({ page: 1 });
+    expect(result.current).toMatchObject({ loading: true, isPrevious: false });
+    expect(firstId(result)).toBe("page-1");
   });
 
   it("does not pass the previous page off as the one that failed", async () => {

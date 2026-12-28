@@ -12,6 +12,7 @@ import {
   useCallback,
   useContext,
   useRef,
+  useState,
   type ComponentType,
   type ReactElement,
   type ReactNode,
@@ -23,6 +24,7 @@ import {
   RefreshControl,
   ScrollView,
   View,
+  type HostInstance,
   type ScrollViewInstance,
 } from "react-native";
 import { CARD_GAP, PAGE_PADDING, SCREEN_GUTTER } from "./settings";
@@ -31,6 +33,11 @@ const ScrollToTop = createContext<() => void>(() => undefined);
 
 /** Takes the screen back to its top, e.g. for the next step of a form. */
 export const useScreenToTop = () => useContext(ScrollToTop);
+
+const Writing = createContext(false);
+
+/** Whether a field of the screen has the keyboard. Only on Android: an iPhone makes room by itself. */
+export const useIsWriting = () => useContext(Writing);
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -48,24 +55,29 @@ interface MainLayoutProps {
 export function MainLayout({ children, scroll = true, footer, refresh, className }: MainLayoutProps) {
   const bottom = useBottomInset();
   const keyboardPadding = useKeyboardPadding();
+  // The search of the header, out of this view, opens the keyboard over the screen without moving it.
+  const [field, setField] = useState<HostInstance>();
+  // A field that went away with the focus never tells that it lost it.
+  const keyboardRoom = field?.isConnected ? keyboardPadding : 0;
   const scroller = useRef<ScrollViewInstance>(null);
   const scrollToTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
 
   return (
-    // Android pans the window by itself (`softwareKeyboardLayoutMode` in app.json).
+    // Android draws behind the keyboard: the screen shrinks here, and its scroll goes to the field.
     <KeyboardAvoidingView
+      onFocus={({ target }) => setField(target as HostInstance)}
+      onBlur={() => setField(undefined)}
       behavior={Platform.OS === "ios" && footer ? "padding" : undefined}
       // The inset inside the footer already clears part of the keyboard.
       keyboardVerticalOffset={-bottom}
       className={cn("flex-1 bg-background", className)}
-      style={footer ? undefined : { paddingBottom: bottom }}
+      style={{ paddingBottom: (footer ? 0 : bottom) + keyboardRoom }}
     >
       {scroll ? (
         <ScrollView
           ref={scroller}
           className="flex-1"
           contentContainerClassName="grow"
-          contentContainerStyle={{ paddingBottom: keyboardPadding }}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets={!footer}
           refreshControl={
@@ -74,10 +86,12 @@ export function MainLayout({ children, scroll = true, footer, refresh, className
             ) : undefined
           }
         >
-          <ScrollToTop value={scrollToTop}>{children}</ScrollToTop>
+          <ScrollToTop value={scrollToTop}>
+            <Writing value={keyboardRoom > 0}>{children}</Writing>
+          </ScrollToTop>
         </ScrollView>
       ) : (
-        children
+        <Writing value={keyboardRoom > 0}>{children}</Writing>
       )}
       {footer ? (
         <View

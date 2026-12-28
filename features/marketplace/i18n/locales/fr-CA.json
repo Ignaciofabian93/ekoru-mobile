@@ -7,8 +7,6 @@
   "browseDepartments": "Explorer les départements",
   "featuredProducts": "Produits en vedette",
   "department": "Département",
-  "categories": "CATÉGORIES",
-  "subcategories": "SOUS-CATÉGORIES",
   "products": "Produits",
   "noProductsYet": "Aucun produit pour l'instant",
   "noProductsSubtitle": "Les produits dans {{categoryName}} apparaîtront bientôt",

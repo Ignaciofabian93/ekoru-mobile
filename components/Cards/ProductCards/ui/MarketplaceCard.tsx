@@ -8,10 +8,12 @@ import FrontSide from "./FrontSide";
 
 interface MarketplaceCardProps {
   product: Product;
+  /** For what else opening it does, e.g. count the tap. */
+  onOpen?: () => void;
 }
 
 /** A second-hand product. It opens its own page. */
-export default function MarketplaceCard({ product }: MarketplaceCardProps) {
+export default function MarketplaceCard({ product, onOpen }: MarketplaceCardProps) {
   const { navigate } = useAppRouter();
   const { isFlipped, onFlip, isLiked, onLike } = useProductCard(product, "marketplace");
   const { id, name, images, price, condition, isExchangeable, seller, environmentalImpact } = product;
@@ -27,7 +29,7 @@ export default function MarketplaceCard({ product }: MarketplaceCardProps) {
           price={price}
           condition={condition}
           isExchangeable={isExchangeable}
-          onPress={() => navigate(routes.product(id))}
+          onPress={() => navigate(routes.product(id), onOpen)}
           onFlip={onFlip}
           isLiked={isLiked}
           onLike={onLike}

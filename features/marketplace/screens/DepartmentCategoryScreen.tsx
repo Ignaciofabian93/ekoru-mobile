@@ -1,5 +1,5 @@
 import { MarketplaceCard } from "@/components/Cards/ProductCards";
-import { CategoryPage } from "@/components/Patterns/Catalog";
+import { CategoryPage, Filters } from "@/components/Patterns/Catalog";
 import useCategoryListing from "@/hooks/useCategoryListing";
 import { routes } from "@/utils/routes";
 import { useLocalSearchParams } from "expo-router";
@@ -28,15 +28,12 @@ export default function DepartmentCategoryScreen() {
         { label: t("marketplace"), href: "/(marketplace)" },
         ...(deptSlug ? [{ label: department.name, href: routes.department(department) }] : []),
       ]}
-      links={{
-        title: t("subcategories"),
-        items: (list.category?.productCategory ?? []).map(({ translation }) => ({
-          name: translation.name,
-          href: routes.productCategory(translation, category, department),
-        })),
-      }}
+      links={list.category?.productCategory.map(({ translation }) => ({
+        name: translation.name,
+        href: routes.productCategory(translation, category, department),
+      }))}
       listTitle={t("products")}
-      filterFields={PRODUCT_FILTERS}
+      filters={<Filters list={list} fields={PRODUCT_FILTERS} />}
       empty={t("noProductsSubtitle", { categoryName: category.name })}
     >
       {items.map((product) => (

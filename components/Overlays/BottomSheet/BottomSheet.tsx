@@ -1,6 +1,7 @@
 import IconButton from "@/components/Primitives/Button/IconButton";
 import { Title } from "@/components/Primitives/Title/Title";
 import useKeyboardPadding from "@/hooks/useKeyboardPadding";
+import { cn } from "@/utils/cn";
 import { X } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,13 +14,15 @@ interface BottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
+  /** Stays over the scroll, e.g. a search field; the sheet is then tall, however little it finds. */
+  header?: ReactNode;
   /** Stays under the scroll, e.g. the apply button. */
   footer?: ReactNode;
   children: ReactNode;
 }
 
 /** A sheet at the bottom of the screen, for filters, short menus and confirmations. */
-export default function BottomSheet({ isOpen, onClose, title, footer, children }: BottomSheetProps) {
+export default function BottomSheet({ isOpen, onClose, title, header, footer, children }: BottomSheetProps) {
   const { t } = useTranslation();
   const { bottom } = useSafeAreaInsets();
   const keyboardPadding = useKeyboardPadding();
@@ -32,7 +35,7 @@ export default function BottomSheet({ isOpen, onClose, title, footer, children }
         // The inset inside the sheet already clears part of the keyboard.
         keyboardVerticalOffset={-bottom}
         className="flex flex-1 flex-col justify-end"
-        // Android moves a screen for the keyboard, but not a modal.
+        // Android draws behind the keyboard.
         style={{ paddingBottom: keyboardPadding }}
       >
         <Pressable
@@ -42,7 +45,10 @@ export default function BottomSheet({ isOpen, onClose, title, footer, children }
           className="absolute inset-0 bg-black/55"
         />
         <Animated.View
-          className="flex max-h-[85%] flex-col overflow-hidden rounded-t-3xl bg-surface shadow-xl"
+          className={cn(
+            "flex max-h-[85%] flex-col overflow-hidden rounded-t-3xl bg-surface shadow-xl",
+            header && "h-[85%]",
+          )}
           style={[{ paddingBottom: bottom }, motion]}
         >
           <View className="mt-3 h-1 w-10 self-center rounded-full bg-border-strong" />
@@ -54,6 +60,7 @@ export default function BottomSheet({ isOpen, onClose, title, footer, children }
               <IconButton icon={X} label={t("common.close")} onPress={onClose} />
             </View>
           ) : null}
+          {header ? <View className="border-b border-border-light px-5 pt-1 pb-3">{header}</View> : null}
           <ScrollView
             bounces={false}
             keyboardShouldPersistTaps="handled"

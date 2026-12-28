@@ -20,7 +20,7 @@
     "offerHint": "Mostrar solo productos en oferta",
     "reset": "Restablecer",
     "apply": "Aplicar filtros",
-    "noMatches": "Ningún producto coincide con tus filtros"
+    "noMatches": "Ningún resultado coincide con tus filtros"
   },
   "pages": {
     "perPage": "Por página",

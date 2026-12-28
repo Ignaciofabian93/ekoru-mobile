@@ -21,6 +21,8 @@ export default function useAppRouter() {
       replace: (href: Href, onTransition?: () => void) => run(() => router.replace(href), onTransition),
       /** Goes back to a page open below; if it isn't, it takes this one's place. */
       dismissTo: (href: Href, onTransition?: () => void) => run(() => router.dismissTo(href), onTransition),
+      /** Changes the parameters of the page they are on, without another one on top. */
+      setParams: (params: Record<string, string>) => run(() => router.setParams(params)),
       /** To the home or another tab: they stay open below every screen, and pushing them stacks them twice. */
       goToTab: (tab: Href = "/(tabs)", onTransition?: () => void) =>
         run(() => (router.canDismiss() ? router.dismissTo(tab) : router.navigate(tab)), onTransition),

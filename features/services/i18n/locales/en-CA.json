@@ -2,7 +2,7 @@
   "services": "Services",
   "headerSubtitle": "Find sustainable services near you.",
   "browseCategories": "Browse categories",
-  "subcategories": "Subcategories",
+  "providersIn": "Providers in {{name}}",
   "provider": "Provider",
   "noServices": "No services yet",
   "offerService": "Offer your eco service",

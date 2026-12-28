@@ -43,7 +43,7 @@ const Header = ({ cardType, cover, logo, initials, tag }: CardData & { cardType:
       initials={initials}
       size="lg"
       tone={businessTone[cardType].logo}
-      className="-mt-10 ml-5 rounded-xl border-4 border-white bg-white"
+      className="-mt-10 ml-5 rounded-full border border-surface-hover bg-white shadow-sm"
     />
   </>
 );

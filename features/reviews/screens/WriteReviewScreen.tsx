@@ -37,7 +37,7 @@ export default function WriteReviewScreen() {
         ) : null
       }
     >
-      <GradientHeader icon={Star} tone="coral" title={name} subtitle={t("form.title")} />
+      <GradientHeader icon={Star} title={t("form.title")} subtitle={name} />
       <PageBody>
         {loading ? <Loading fill /> : null}
         {mine ? (

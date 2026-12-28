@@ -15,12 +15,7 @@ export default function OrderHistoryScreen() {
 
   return (
     <MainLayout refresh={{ refreshing, onRefresh: refetch }}>
-      <GradientHeader
-        icon={ClipboardList}
-        tone="ocean"
-        title={t("header.title")}
-        subtitle={t("header.subtitle")}
-      />
+      <GradientHeader icon={ClipboardList} title={t("header.title")} subtitle={t("header.subtitle")} />
       <PageBody className="gap-3">
         {items.length === 0 ? (
           <ListPlaceholder

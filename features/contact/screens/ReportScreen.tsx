@@ -28,7 +28,7 @@ export default function ReportScreen() {
         />
       }
     >
-      <GradientHeader icon={Flag} tone="coral" title={name} subtitle={t("report.title")} />
+      <GradientHeader icon={Flag} title={t("report.title")} subtitle={name} />
       <PageBody>
         <Text color="secondary" className="leading-5.5">
           {t("report.intro")}

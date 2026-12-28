@@ -21,8 +21,8 @@
     "title": "Security",
     "twoFactorAuth": "Two-step verification",
     "twoFactorDescription": "When you sign in, we ask for a code we email you.",
-    "biometric": "Use fingerprint or face on this phone",
-    "biometricDescription": "On this phone you confirm with your fingerprint or face instead of the code.",
+    "biometric": "Fingerprint or face instead of the code",
+    "biometricDescription": "Only on this phone. On other devices, or if it fails, we email you the code.",
     "biometricUnavailable": "This phone can't use your fingerprint or face instead of the code, so we'll email it to you.",
     "biometricPrompt": "Confirm it's you",
     "twoFactorOn": "Verification on",
@@ -31,7 +31,7 @@
     "twoFactorOffMessage": "We will no longer ask for a code when you sign in.",
     "biometricFailed": "We could not set up your fingerprint or face. Try again.",
     "appLock": "Lock the app",
-    "appLockDescription": "We ask for your fingerprint or face to open EKORU on this phone."
+    "appLockDescription": "We ask for your fingerprint or face to open EKORU on this phone. It doesn't depend on the other options."
   },
   "language": "Language",
   "account": {

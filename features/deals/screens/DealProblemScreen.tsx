@@ -29,12 +29,7 @@ export default function DealProblemScreen() {
         />
       }
     >
-      <GradientHeader
-        icon={CircleAlert}
-        tone="coral"
-        title={t("problem.deal", { id })}
-        subtitle={t("problem.title")}
-      />
+      <GradientHeader icon={CircleAlert} title={t("problem.title")} subtitle={t("problem.deal", { id })} />
       <PageBody>
         <TextArea
           label={t("reason")}

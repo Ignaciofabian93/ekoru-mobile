@@ -22,12 +22,7 @@ export default function BookingsScreen() {
 
   return (
     <MainLayout refresh={{ refreshing, onRefresh: refetch }}>
-      <GradientHeader
-        icon={CalendarClock}
-        tone="ocean"
-        title={t("bookings.title")}
-        subtitle={t("bookings.subtitle")}
-      />
+      <GradientHeader icon={CalendarClock} title={t("bookings.title")} subtitle={t("bookings.subtitle")} />
       <PageBody className="gap-3">
         <SegmentedTabs
           options={[

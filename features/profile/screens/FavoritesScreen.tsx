@@ -37,13 +37,12 @@ export default function FavoritesScreen() {
 
   return (
     <MainLayout>
-      <GradientHeader icon={Heart} tone="purple" title={t("header.title")} subtitle={t("header.subtitle")} />
+      <GradientHeader icon={Heart} title={t("header.title")} subtitle={t("header.subtitle")} />
       <VerticalScroll className="gap-5 pt-5">
         <SegmentedTabs
           options={FAVORITES_TABS.map((value) => ({ value, label: t(`tabs.${value}`) }))}
           value={tab}
           onChange={favorites.changeTab}
-          tone="violet"
           className="mx-2"
         />
         {cards.length > 0 || loading ? (

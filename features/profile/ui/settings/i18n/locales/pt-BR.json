@@ -21,8 +21,8 @@
     "title": "Segurança",
     "twoFactorAuth": "Verificação em duas etapas",
     "twoFactorDescription": "Ao entrar, pediremos um código que enviamos ao seu e-mail.",
-    "biometric": "Usar impressão digital ou rosto neste celular",
-    "biometricDescription": "Neste celular, você confirma com sua impressão digital ou seu rosto em vez do código.",
+    "biometric": "Impressão digital ou rosto em vez do código",
+    "biometricDescription": "Só neste celular. Em outros dispositivos, ou se falhar, enviaremos o código.",
     "biometricUnavailable": "Este celular não pode usar sua impressão digital ou seu rosto em vez do código, então você o receberá por e-mail.",
     "biometricPrompt": "Confirme que é você",
     "twoFactorOn": "Verificação ativada",
@@ -31,7 +31,7 @@
     "twoFactorOffMessage": "Não pediremos mais um código quando você entrar.",
     "biometricFailed": "Não conseguimos configurar sua impressão digital ou seu rosto. Tente novamente.",
     "appLock": "Bloquear o app",
-    "appLockDescription": "Pediremos sua impressão digital ou seu rosto para abrir a EKORU neste celular."
+    "appLockDescription": "Pediremos sua impressão digital ou seu rosto para abrir a EKORU neste celular. Não depende das outras opções."
   },
   "language": "Idioma",
   "account": {

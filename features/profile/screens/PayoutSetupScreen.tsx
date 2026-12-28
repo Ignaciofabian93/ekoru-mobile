@@ -32,7 +32,7 @@ export default function PayoutSetupScreen() {
 
   return (
     <MainLayout>
-      <GradientHeader icon={Wallet} tone="teal" title={t("payouts.title")} subtitle={t("payouts.subtitle")} />
+      <GradientHeader icon={Wallet} title={t("payouts.title")} subtitle={t("payouts.subtitle")} />
       <PageBody>
         {!isBusiness ? (
           <Notice icon={Building2} description={t("payouts.businessOnly")} />

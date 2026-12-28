@@ -15,7 +15,7 @@ export default function SettingsScreen() {
 
   return (
     <MainLayout>
-      <GradientHeader icon={Settings} tone="teal" title={t("header.title")} subtitle={t("header.subtitle")} />
+      <GradientHeader icon={Settings} title={t("header.title")} subtitle={t("header.subtitle")} />
       <PageBody className="gap-7">
         <NotificationsSection />
         <PrivacySection />

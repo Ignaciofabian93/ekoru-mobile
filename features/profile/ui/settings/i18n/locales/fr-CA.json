@@ -21,8 +21,8 @@
     "title": "Sécurité",
     "twoFactorAuth": "Validation en deux étapes",
     "twoFactorDescription": "À la connexion, nous vous demandons un code envoyé par courriel.",
-    "biometric": "Utiliser l'empreinte ou le visage sur ce téléphone",
-    "biometricDescription": "Sur ce téléphone, vous confirmez avec votre empreinte ou votre visage au lieu du code.",
+    "biometric": "Empreinte ou visage au lieu du code",
+    "biometricDescription": "Seulement sur ce téléphone. Sur vos autres appareils, ou en cas d'échec, nous vous envoyons le code.",
     "biometricUnavailable": "Ce téléphone ne peut pas utiliser votre empreinte ou votre visage au lieu du code : vous le recevrez par courriel.",
     "biometricPrompt": "Confirmez votre identité",
     "twoFactorOn": "Validation activée",
@@ -31,7 +31,7 @@
     "twoFactorOffMessage": "Nous ne vous demanderons plus de code à la connexion.",
     "biometricFailed": "Impossible de configurer votre empreinte ou votre visage. Réessayez.",
     "appLock": "Verrouiller l'application",
-    "appLockDescription": "Nous vous demandons votre empreinte ou votre visage pour ouvrir EKORU sur ce téléphone."
+    "appLockDescription": "Nous vous demandons votre empreinte ou votre visage pour ouvrir EKORU sur ce téléphone. Cette option ne dépend pas des autres."
   },
   "language": "Langue",
   "account": {

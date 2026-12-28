@@ -53,7 +53,7 @@ function SwapForm({ product }: { product: ProductDetail }) {
         />
       }
     >
-      <GradientHeader icon={Repeat} tone="purple" title={t("exchange")} subtitle={t("swapForm.title")} />
+      <GradientHeader icon={Repeat} title={t("swapForm.title")} />
       <PageBody>
         <SectionCard title={t("swapForm.receive")}>
           <DealProductRow product={requested} />

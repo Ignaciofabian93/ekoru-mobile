@@ -59,7 +59,7 @@ export default function EnvironmentalImpactScreen() {
 
   return (
     <MainLayout>
-      <GradientHeader icon={Sprout} tone="coral" title={t("header.title")} subtitle={t("header.subtitle")} />
+      <GradientHeader icon={Sprout} title={t("header.title")} subtitle={t("header.subtitle")} />
       <PageBody>
         {years.length > 1 ? (
           <HorizontalScroll gutter={PAGE_PADDING}>

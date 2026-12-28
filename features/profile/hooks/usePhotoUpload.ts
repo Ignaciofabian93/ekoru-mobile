@@ -1,4 +1,5 @@
 import { uploadCoverImage, uploadProfileImage } from "@/api/images";
+import { COVER_ASPECT } from "@/design/hero";
 import { GET_ME } from "@/graphql/auth/login";
 import useImagePicker, { type ImageSource } from "@/hooks/useImagePicker";
 import { attempt } from "@/lib/errors";
@@ -34,7 +35,7 @@ export default function usePhotoUpload() {
   const changePhoto = async (kind: PhotoKind, source: ImageSource) => {
     const [uri] = await pickImages(source, {
       allowsEditing: true,
-      aspect: kind === "cover" ? [3, 1] : [1, 1],
+      aspect: kind === "cover" ? COVER_ASPECT : [1, 1],
     });
     if (!uri) return;
     setUploading(kind);

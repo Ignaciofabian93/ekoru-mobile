@@ -13,12 +13,7 @@ export default function ChatInboxScreen() {
 
   return (
     <MainLayout refresh={{ refreshing, onRefresh: refetch }}>
-      <GradientHeader
-        icon={MessageCircle}
-        tone="teal"
-        title={t("chat.title")}
-        subtitle={t("chat.subtitle")}
-      />
+      <GradientHeader icon={MessageCircle} title={t("chat.title")} subtitle={t("chat.subtitle")} />
       <PageBody>
         {conversations.length > 0 ? (
           <ListGroup>

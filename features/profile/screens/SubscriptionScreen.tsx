@@ -23,12 +23,7 @@ export default function SubscriptionScreen() {
 
   return (
     <MainLayout>
-      <GradientHeader
-        icon={BadgeCheck}
-        tone="ocean"
-        title={t("header.title")}
-        subtitle={t("header.subtitle")}
-      />
+      <GradientHeader icon={BadgeCheck} title={t("header.title")} subtitle={t("header.subtitle")} />
       <PageBody>
         {offers.length === 0 ? (
           <ListPlaceholder

@@ -30,9 +30,7 @@ export default function DealsScreen() {
   if (!picked && isAuthenticated && list.isReady) setPicked(tab);
   const { deals, loading, error } = list[tab];
 
-  const header = (
-    <GradientHeader icon={Handshake} tone="purple" title={t("deals")} subtitle={t("subtitle")} />
-  );
+  const header = <GradientHeader icon={Handshake} title={t("deals")} subtitle={t("subtitle")} />;
 
   if (!isAuthenticated) {
     return (

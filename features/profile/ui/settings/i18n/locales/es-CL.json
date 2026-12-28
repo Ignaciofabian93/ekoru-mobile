@@ -21,8 +21,8 @@
     "title": "Seguridad",
     "twoFactorAuth": "Verificación en dos pasos",
     "twoFactorDescription": "Al iniciar sesión te pediremos un código que enviamos a tu correo.",
-    "biometric": "Usar huella o rostro en este teléfono",
-    "biometricDescription": "En este teléfono confirmarás con tu huella o tu rostro en vez del código.",
+    "biometric": "Huella o rostro en vez del código",
+    "biometricDescription": "Solo en este teléfono. En otros dispositivos, o si falla, te enviaremos el código.",
     "biometricUnavailable": "Este teléfono no puede usar tu huella o tu rostro en vez del código, así que lo recibirás por correo.",
     "biometricPrompt": "Confirma que eres tú",
     "twoFactorOn": "Verificación activada",
@@ -31,7 +31,7 @@
     "twoFactorOffMessage": "Ya no te pediremos un código al iniciar sesión.",
     "biometricFailed": "No pudimos configurar tu huella o rostro. Inténtalo de nuevo.",
     "appLock": "Bloquear la app",
-    "appLockDescription": "Te pediremos tu huella o tu rostro para abrir EKORU en este teléfono."
+    "appLockDescription": "Te pediremos tu huella o tu rostro para abrir EKORU en este teléfono. No depende de las otras opciones."
   },
   "language": "Idioma",
   "account": {

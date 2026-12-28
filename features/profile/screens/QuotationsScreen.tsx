@@ -22,12 +22,7 @@ export default function QuotationsScreen() {
 
   return (
     <MainLayout refresh={{ refreshing, onRefresh: refetch }}>
-      <GradientHeader
-        icon={FileText}
-        tone="purple"
-        title={t("quotes.title")}
-        subtitle={t("quotes.subtitle")}
-      />
+      <GradientHeader icon={FileText} title={t("quotes.title")} subtitle={t("quotes.subtitle")} />
       <PageBody className="gap-3">
         <SegmentedTabs
           options={[

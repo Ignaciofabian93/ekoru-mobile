@@ -31,7 +31,7 @@ export default function NotificationsScreen() {
 
   return (
     <MainLayout refresh={isAuthenticated ? { refreshing: list.refreshing, onRefresh: refetch } : undefined}>
-      <GradientHeader icon={Bell} tone="teal" title={t("title")} subtitle={t("subtitle")} />
+      <GradientHeader icon={Bell} title={t("title")} subtitle={t("subtitle")} />
       <PageBody className="gap-3">
         {isAuthenticated ? (
           <SegmentedTabs

@@ -1,28 +1,15 @@
 import PhotoViewer from "@/components/Overlays/PhotoViewer/PhotoViewer";
 import Avatar from "@/components/Primitives/Avatar/Avatar";
 import RemoteImage from "@/components/Primitives/RemoteImage/RemoteImage";
-import { gradients } from "@/design/tokens";
+import { heroFrameClass, useCoverSize } from "@/design/hero";
 import useProfileData from "@/hooks/useProfileData";
 import type { SellerLike } from "@/types/user";
-import { LinearGradient } from "expo-linear-gradient";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, Pressable, View } from "react-native";
 
-const PlainCover = () => (
-  <LinearGradient
-    colors={gradients.ocean}
-    start={{ x: 0, y: 0 }}
-    end={{ x: 1, y: 1 }}
-    className="flex size-full items-center justify-center"
-  >
-    <Image
-      source={require("@/assets/images/logo.png")}
-      className="h-15 w-30 opacity-25"
-      resizeMode="contain"
-    />
-  </LinearGradient>
-);
+/** For those who have no cover, as on the web. */
+const WALLPAPER = require("@/assets/images/wallpaper-2.jpg");
 
 interface ProfileCoverProps {
   seller: SellerLike;
@@ -35,12 +22,17 @@ interface ProfileCoverProps {
 export default function ProfileCover({ seller, coverAction, photoAction }: ProfileCoverProps) {
   const { t } = useTranslation();
   const { cover, image, initials, name } = useProfileData(seller);
+  const size = useCoverSize();
   const [isPhotoOpen, setPhotoOpen] = useState(false);
 
   return (
     <View className="flex flex-col items-center">
-      <View className="h-50 w-full">
-        <RemoteImage path={cover} className="size-full" fallback={<PlainCover />} />
+      <View className={heroFrameClass} style={size}>
+        <RemoteImage
+          path={cover}
+          className="size-full"
+          fallback={<Image source={WALLPAPER} resizeMode="cover" className="size-full" />}
+        />
         {coverAction}
       </View>
       <View className="-mt-14">

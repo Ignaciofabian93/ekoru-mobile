@@ -3,8 +3,8 @@
   "splitNotice": "Seu carrinho tem produtos de {{count}} vendedores. Cada vendedor é pago separadamente, com seu próprio botão de pagamento.",
   "empty": {
     "title": "Seu carrinho está vazio",
-    "subtitle": "Explore o marketplace e adicione produtos para começar.",
-    "cta": "Ir para o marketplace"
+    "subtitle": "Explore as lojas e adicione produtos para começar.",
+    "cta": "Ver lojas"
   },
   "item": {
     "remove": "Remover"

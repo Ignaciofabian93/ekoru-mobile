@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { BottomTabBarHeightContext } from "expo-router/js-tabs";
 import { DeviceEventEmitter, Platform, StyleSheet, Text, TextInput } from "react-native";
 import { MainLayout, useIsWriting } from "../Layouts";
+import { TAB_BAR_GAP, TAB_BAR_HEIGHT } from "../settings";
 
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 24, left: 0 }),
@@ -101,5 +103,23 @@ describe("MainLayout with the keyboard", () => {
     await focus();
     await send("keyboardWillShow", 336);
     expect(roomBelow()).toBe(24);
+  });
+});
+
+describe("MainLayout on the tabs", () => {
+  it("goes on under the floating bar, with room to scroll past it", async () => {
+    await render(
+      <BottomTabBarHeightContext value={0}>
+        <MainLayout>
+          <Text>El final</Text>
+        </MainLayout>
+      </BottomTabBarHeightContext>,
+    );
+    expect(roomBelow()).toBe(0);
+
+    // In the tests, a scroll keeps the style of its content as a prop.
+    const scroll = screen.getByText("El final").parent?.parent;
+    const contentStyle = StyleSheet.flatten(scroll?.props.contentContainerStyle);
+    expect(contentStyle.paddingBottom).toBe(24 + TAB_BAR_GAP + TAB_BAR_HEIGHT);
   });
 });

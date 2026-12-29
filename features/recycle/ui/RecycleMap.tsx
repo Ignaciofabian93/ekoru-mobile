@@ -1,5 +1,6 @@
 import IconButton from "@/components/Primitives/Button/IconButton";
 import { colors } from "@/design/tokens";
+import useTabBarRoom from "@/hooks/useTabBarRoom";
 import {
   Map as BaseMap,
   Camera,
@@ -10,10 +11,10 @@ import {
   UserLocation,
   type CameraRef,
 } from "@maplibre/maplibre-react-native";
-import clsx from "clsx";
 import { Navigation } from "lucide-react-native";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 import { NAMESPACE } from "../i18n";
 import type { LatLng, RecyclePoint } from "../types";
 import { areaAround } from "../utils/area";
@@ -23,7 +24,7 @@ const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 
 const IMAGES = { pin: require("@/assets/images/recycle-pin.png") };
 
-/** Room for what floats over the map. */
+/** Room for what floats over the map, besides the tab bar. */
 const PADDING = { top: 116, right: 16, bottom: 40, left: 16 };
 
 interface RecycleMapProps {
@@ -32,23 +33,34 @@ interface RecycleMapProps {
   points: RecyclePoint[];
   selected: RecyclePoint | null;
   onSelect: (point: RecyclePoint | null) => void;
+  /** At the bottom of the map, e.g. the card of the picked point. */
+  children?: ReactNode;
 }
 
 /** The points around, as pins; it moves to fit the radius each time another is picked. */
-export default function RecycleMap({ location, radius, points, selected, onSelect }: RecycleMapProps) {
+export default function RecycleMap({
+  location,
+  radius,
+  points,
+  selected,
+  onSelect,
+  children,
+}: RecycleMapProps) {
   const { t } = useTranslation(NAMESPACE);
   const camera = useRef<CameraRef>(null);
   const position = useCurrentPosition();
+  const tabBarRoom = useTabBarRoom();
 
   const area = useMemo(() => areaAround(location, radius), [location, radius]);
-  const initialView = useRef({ bounds: area.bounds, padding: PADDING });
+  const padding = useMemo(() => ({ ...PADDING, bottom: PADDING.bottom + tabBarRoom }), [tabBarRoom]);
+  const initialView = useRef({ bounds: area.bounds, padding });
   const shownBounds = useRef(area.bounds);
 
   useEffect(() => {
     if (shownBounds.current === area.bounds) return;
     shownBounds.current = area.bounds;
-    camera.current?.fitBounds(area.bounds, { padding: PADDING, duration: 500 });
-  }, [area.bounds]);
+    camera.current?.fitBounds(area.bounds, { padding, duration: 500 });
+  }, [area.bounds, padding]);
 
   const pins = useMemo<GeoJSON.FeatureCollection>(
     () => ({
@@ -77,7 +89,7 @@ export default function RecycleMap({ location, radius, points, selected, onSelec
         compass={false}
         touchPitch={false}
         touchRotate={false}
-        attributionPosition={{ bottom: 8, left: 8 }}
+        attributionPosition={{ bottom: tabBarRoom + 8, left: 8 }}
         tintColor={colors.primary}
         onPress={() => onSelect(null)}
       >
@@ -119,15 +131,21 @@ export default function RecycleMap({ location, radius, points, selected, onSelec
         </GeoJSONSource>
         <UserLocation />
       </BaseMap>
-      <IconButton
-        icon={Navigation}
-        label={t("map.centerOnMe")}
-        variant="surface"
-        size="lg"
-        iconColor={colors.primary}
-        onPress={centerOnMe}
-        className={clsx("absolute right-4", selected ? "bottom-55" : "bottom-6")}
-      />
+      <View
+        className="pointer-events-box-none absolute inset-x-3.5 flex flex-col gap-3"
+        style={{ bottom: tabBarRoom + 12 }}
+      >
+        <IconButton
+          icon={Navigation}
+          label={t("map.centerOnMe")}
+          variant="surface"
+          size="lg"
+          iconColor={colors.primary}
+          onPress={centerOnMe}
+          className="self-end"
+        />
+        {children}
+      </View>
     </>
   );
 }

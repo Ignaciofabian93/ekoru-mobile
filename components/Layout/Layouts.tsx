@@ -5,6 +5,7 @@ import { Title } from "@/components/Primitives/Title/Title";
 import { colors } from "@/design/tokens";
 import useBottomInset from "@/hooks/useBottomInset";
 import useKeyboardPadding from "@/hooks/useKeyboardPadding";
+import useTabBarRoom from "@/hooks/useTabBarRoom";
 import { cn } from "@/utils/cn";
 import {
   Children,
@@ -54,6 +55,7 @@ interface MainLayoutProps {
 /** The root of a screen. */
 export function MainLayout({ children, scroll = true, footer, refresh, className }: MainLayoutProps) {
   const bottom = useBottomInset();
+  const tabBarRoom = useTabBarRoom();
   const keyboardPadding = useKeyboardPadding();
   // The search of the header, out of this view, opens the keyboard over the screen without moving it.
   const [field, setField] = useState<HostInstance>();
@@ -78,6 +80,8 @@ export function MainLayout({ children, scroll = true, footer, refresh, className
           ref={scroller}
           className="flex-1"
           contentContainerClassName="grow"
+          // Inside, so what scrolls passes behind the glass of the tab bar.
+          contentContainerStyle={{ paddingBottom: tabBarRoom }}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets={!footer}
           refreshControl={

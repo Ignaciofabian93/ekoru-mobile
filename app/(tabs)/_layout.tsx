@@ -1,10 +1,10 @@
 import { Tabs } from "expo-router";
-import { House, Leaf, PackagePlus, ShoppingCart, UserRound } from "lucide-react-native";
+import { FileUp, House, Recycle, ShoppingCart, UserRound } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 
 import AppHeader from "@/components/Navigation/Header/AppHeader";
 import { NAMESPACE } from "@/components/Navigation/i18n";
-import CustomTabBar from "@/components/Navigation/TabBar/CustomTabBar";
+import FloatingTabs, { TabBarSlot } from "@/components/Navigation/TabBar/FloatingTabs";
 import { useCartCount } from "@/store/useCartStore";
 
 export default function TabLayout() {
@@ -21,7 +21,8 @@ export default function TabLayout() {
 
   return (
     <Tabs
-      tabBar={(props) => <CustomTabBar {...props} />}
+      layout={({ children }) => <FloatingTabs>{children}</FloatingTabs>}
+      tabBar={(props) => <TabBarSlot {...props} />}
       screenOptions={{
         header: () => <AppHeader />,
       }}
@@ -37,15 +38,15 @@ export default function TabLayout() {
         name="recycle"
         options={{
           title: t("tabs.recycle"),
-          tabBarIcon: ({ color, size }) => <Leaf strokeWidth={1.5} size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Recycle strokeWidth={1.5} size={size} color={color} />,
         }}
       />
-      {/* The middle slot: CustomTabBar draws this one as a raised button. */}
+      {/* The middle slot: CustomTabBar draws this one as a green button. */}
       <Tabs.Screen
         name="publish"
         options={{
           title: t("tabs.publish"),
-          tabBarIcon: ({ color, size }) => <PackagePlus strokeWidth={2} size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <FileUp strokeWidth={2} size={size} color={color} />,
         }}
       />
       <Tabs.Screen

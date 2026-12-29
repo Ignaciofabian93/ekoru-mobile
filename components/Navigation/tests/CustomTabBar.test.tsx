@@ -18,7 +18,7 @@ jest.mock("react-native-reanimated", () => {
     __esModule: true,
     default: {
       Text,
-      View: (props: object) => <View testID="indicator" {...props} />,
+      View: (props: object) => <View testID="animated" {...props} />,
     },
     cancelAnimation: jest.fn(),
     useAnimatedStyle: (style: () => object) => style(),
@@ -49,15 +49,26 @@ function renderBar(active = "index", options: Record<string, object> = {}) {
     ]),
   );
   const props = { state: { index: names.indexOf(active), routes }, descriptors, emitter, navigateToTab };
-  return render(<CustomTabBar {...(props as unknown as BottomTabBarProps)} />);
+  return render(<CustomTabBar {...(props as unknown as BottomTabBarProps)} pages={{ current: null }} />);
 }
 
-const indicatorStyle = () => StyleSheet.flatten(screen.getByTestId("indicator").props.style);
+const animatedStyles = () =>
+  screen.getAllByTestId("animated").map(({ props }) => StyleSheet.flatten(props.style));
+
+/** It is drawn first, under the tabs. */
+const indicatorStyle = () => animatedStyles()[0];
+
+/** The white copy of each icon, in the order of the tabs that have one. */
+const whiteIcons = () =>
+  animatedStyles()
+    .slice(1)
+    .map(({ opacity }) => opacity);
 
 /** The slot, counted from the left, whose middle the indicator sits on. */
 function indicatorSlot() {
   const style = indicatorStyle();
-  const slotWidth = (Dimensions.get("window").width - 16) / TABS.length;
+  const barWidth = Math.min(Dimensions.get("window").width - 28, 480);
+  const slotWidth = (barWidth - 12) / TABS.length;
   return (style.transform[0].translateX + style.width / 2) / slotWidth - 0.5;
 }
 
@@ -119,5 +130,11 @@ describe("CustomTabBar", () => {
   it.each(["publish", "notifications"])("hides the highlight on %s", async (name) => {
     await renderBar(name);
     expect(indicatorStyle().opacity).toBe(0);
+    expect(whiteIcons()).toEqual([0, 0, 0, 0]);
+  });
+
+  it("turns white only the icon over the highlight", async () => {
+    await renderBar("cart");
+    expect(whiteIcons()).toEqual([0, 0, 1, 0]);
   });
 });

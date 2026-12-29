@@ -5,7 +5,7 @@ import { Text } from "@/components/Primitives/Text/Text";
 import { LARGE_TEXT } from "@/design/text";
 import { colors, type Tone } from "@/design/tokens";
 import useAppRouter from "@/hooks/useAppRouter";
-import useCatalog, { type CatalogNode } from "@/hooks/useCatalog";
+import useCatalog, { type CatalogKind, type CatalogNode } from "@/hooks/useCatalog";
 import { ChevronRight } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -20,16 +20,17 @@ const TileSkeleton = () => (
   </View>
 );
 
-function DepartmentTile({ department, tone }: { department: CatalogNode; tone: Tone }) {
-  const { t } = useTranslation(NAMESPACE);
+interface TileProps {
+  category: CatalogNode;
+  tone: Tone;
+  countInside: (count: number) => string;
+}
+
+function CategoryTile({ category, tone, countInside }: TileProps) {
   const { navigate } = useAppRouter();
 
   return (
-    <Pressable
-      onPress={() => navigate(department.href)}
-      accessibilityRole="link"
-      className="active:opacity-85"
-    >
+    <Pressable onPress={() => navigate(category.href)} accessibilityRole="link" className="active:opacity-85">
       <SoftGradient
         tone={tone}
         className="flex h-28 flex-col justify-end gap-2 rounded-xl p-3"
@@ -43,7 +44,7 @@ function DepartmentTile({ department, tone }: { department: CatalogNode; tone: T
           maxFontSizeMultiplier={LARGE_TEXT}
           className="leading-4.5"
         >
-          {department.name}
+          {category.name}
         </Text>
         <View className="flex flex-row items-center justify-between gap-1">
           <Text
@@ -53,7 +54,7 @@ function DepartmentTile({ department, tone }: { department: CatalogNode; tone: T
             maxFontSizeMultiplier={LARGE_TEXT}
             className="shrink"
           >
-            {t("categoryCount", { count: department.children?.length ?? 0 })}
+            {countInside(category.children?.length ?? 0)}
           </Text>
           <ChevronRight size={14} strokeWidth={2} color={colors.white} />
         </View>
@@ -62,19 +63,28 @@ function DepartmentTile({ department, tone }: { department: CatalogNode; tone: T
   );
 }
 
-export default function DepartmentsSection() {
+interface CategoryTilesProps {
+  kind: CatalogKind;
+  title: string;
+  /** How many there are, when they have a name of their own, e.g. departments. */
+  countAll?: (count: number) => string;
+  /** The same for what each one has inside. */
+  countInside?: (count: number) => string;
+}
+
+/** The categories of a section in one line, over what it lists. */
+export default function CategoryTiles({ kind, title, countAll, countInside }: CategoryTilesProps) {
   const { t } = useTranslation(NAMESPACE);
-  const { categories: departments, loading, error, refetch } = useCatalog("marketplace");
-  const count = departments.length;
+  const { categories, loading, error, refetch } = useCatalog(kind);
+  const all = countAll ?? ((count: number) => t("available", { count }));
+  const inside = countInside ?? ((count: number) => t("subcategories", { count }));
+  const count = categories.length;
 
   if (count === 0 && !loading && !error) return null;
 
   return (
     <ScreenSection>
-      <SectionHeader
-        title={t("browseDepartments")}
-        subtitle={count > 0 ? t("departments", { count }) : undefined}
-      />
+      <SectionHeader title={title} subtitle={count > 0 ? all(count) : undefined} />
       <HorizontalScroll
         itemWidth={TILE_WIDTH}
         loading={loading}
@@ -82,11 +92,12 @@ export default function DepartmentsSection() {
         onRetry={refetch}
         skeleton={TileSkeleton}
       >
-        {departments.map((department, index) => (
-          <DepartmentTile
-            key={department.id}
-            department={department}
+        {categories.map((category, index) => (
+          <CategoryTile
+            key={category.id}
+            category={category}
             tone={TILE_TONES[index % TILE_TONES.length]}
+            countInside={inside}
           />
         ))}
       </HorizontalScroll>

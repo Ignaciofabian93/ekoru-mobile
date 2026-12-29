@@ -143,6 +143,7 @@ export const GET_SERVICE_CATEGORY_SERVICES_BY_SLUG = gql`
     $page: Int = 1
     $pageSize: Int = 12
     $isActive: Boolean
+    $sort: ServiceSortInput
   ) {
     getServiceCategoryServicesBySlug(
       slug: $slug
@@ -150,6 +151,7 @@ export const GET_SERVICE_CATEGORY_SERVICES_BY_SLUG = gql`
       page: $page
       pageSize: $pageSize
       isActive: $isActive
+      sort: $sort
     ) {
       services {
         nodes {
@@ -189,6 +191,7 @@ export const GET_SERVICE_SUB_CATEGORY_SERVICES_BY_SLUG = gql`
     $page: Int = 1
     $pageSize: Int = 12
     $isActive: Boolean
+    $sort: ServiceSortInput
   ) {
     getServiceSubCategoryServicesBySlug(
       slug: $slug
@@ -196,6 +199,7 @@ export const GET_SERVICE_SUB_CATEGORY_SERVICES_BY_SLUG = gql`
       page: $page
       pageSize: $pageSize
       isActive: $isActive
+      sort: $sort
     ) {
       services {
         nodes {

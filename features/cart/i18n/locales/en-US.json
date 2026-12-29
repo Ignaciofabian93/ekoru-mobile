@@ -3,8 +3,8 @@
   "splitNotice": "Your cart has items from {{count}} sellers. Each seller is paid separately, with its own checkout button.",
   "empty": {
     "title": "Your cart is empty",
-    "subtitle": "Browse the marketplace and add products to get started.",
-    "cta": "Go to marketplace"
+    "subtitle": "Browse the stores and add products to get started.",
+    "cta": "See stores"
   },
   "item": {
     "remove": "Remove"

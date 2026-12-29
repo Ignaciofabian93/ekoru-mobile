@@ -4,6 +4,12 @@
   "browseCategories": "Explorar categorías",
   "providersIn": "Proveedores en {{name}}",
   "provider": "Proveedor",
+  "providers": "Proveedores",
+  "partners": {
+    "title": "Proveedores aliados",
+    "subtitle": "Quiénes son y qué hacen.",
+    "empty": "Sin proveedores aún"
+  },
   "noServices": "Sin servicios aún",
   "offerService": "Ofrece tu servicio ecológico",
   "serviceCategorySubtitle": "Explora servicios en esta categoría.",

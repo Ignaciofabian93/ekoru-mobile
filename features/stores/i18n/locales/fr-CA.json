@@ -7,6 +7,11 @@
   "noProductsYet": "Aucun produit pour l'instant",
   "browseCategories": "Explorer les catégories",
   "storesIn": "Boutiques : {{name}}",
+  "partners": {
+    "title": "Boutiques partenaires",
+    "subtitle": "Qui elles sont et ce qu'elles font.",
+    "empty": "Aucune boutique pour l'instant"
+  },
   "product": {
     "notFound": "Produit introuvable",
     "materials": "Matériaux",

@@ -6,6 +6,16 @@
   "subcategories_one": "{{count}} subcategoria",
   "subcategories_other": "{{count}} subcategorias",
   "notFound": "Não encontramos esta categoria",
+  "sort": {
+    "label": "Ordenar por",
+    "NEWEST": "Mais recentes",
+    "RELEVANCE": "Mais relevantes",
+    "NAME_ASC": "A–Z",
+    "NAME_DESC": "Z–A",
+    "PRICE_ASC": "Preço: menor para maior",
+    "PRICE_DESC": "Preço: maior para menor",
+    "RATING": "Mais bem avaliados"
+  },
   "filters": {
     "title": "Filtros",
     "search": "Buscar",

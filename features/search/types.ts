@@ -6,7 +6,7 @@ import type { ListingType } from "@/types/general";
 /** What to search in. */
 export type SearchType = "ALL" | "PRODUCTS" | "SERVICES";
 
-export type SearchSort = "RELEVANCE" | "PRICE_ASC" | "PRICE_DESC" | "RATING";
+export type SearchSort = "RELEVANCE" | "NAME_ASC" | "NAME_DESC" | "PRICE_ASC" | "PRICE_DESC" | "RATING";
 
 export interface SearchFilters {
   sortBy: SearchSort;

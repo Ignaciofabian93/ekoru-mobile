@@ -1,5 +1,5 @@
 import { ServiceCard } from "@/components/Cards/ProductCards";
-import { BusinessRow, CategoryPage } from "@/components/Patterns/Catalog";
+import { BusinessRow, CategoryPage, Filters } from "@/components/Patterns/Catalog";
 import useCategoryListing from "@/hooks/useCategoryListing";
 import { routes } from "@/utils/routes";
 import { useLocalSearchParams } from "expo-router";
@@ -37,6 +37,7 @@ export default function ServiceSubcategoryScreen() {
         ) : undefined
       }
       listTitle={t("services")}
+      filters={<Filters list={list} />}
       empty={t("noServices")}
     >
       {items.map((service) => (

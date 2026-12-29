@@ -147,6 +147,9 @@ styles can be copied between the two apps.
 - Gutters, gaps and card sizes live in `components/Layout/settings.ts`. Build screens
   with `MainLayout`, `PageBody`, `HorizontalScroll` and `CardGrid`, so that a change
   there reaches every screen.
+- The tab bar floats, and the pages of the tabs go on behind it down to the edge of the
+  screen. `MainLayout` leaves room for it at the end of its scroll. A list or a map that
+  fills the page (`scroll={false}`) leaves it with `useTabBarRoom`.
 
 Five things look right on the web and break on a phone:
 
@@ -184,7 +187,7 @@ Five things look right on the web and break on a phone:
 | Uploading a photo | `useImagePicker` to choose it, which also shrinks it; `@/api/images` to send it |
 | A category tree, or a page of what a category lists | `useCatalog` / `useCategoryListing` |
 | A query that asks again every few seconds | `askEvery` in `@/lib/polling`: nothing while it is skipped, which Apollo doesn't do by itself |
-| A list with pages or filters | `useStableQuery` keeps the current page on screen while the next one loads; `useListFilters` |
+| A list with pages, filters or an order to pick | `useStableQuery` keeps the current page on screen while the next one loads; `useListFilters`, and `Filters` for its sheet |
 | Nothing to show yet | `ListPlaceholder` (a list), `ItemFallback` (an item), `error` and `onRetry` on a rail: they tell loading, failed, missing and empty apart |
 
 ---

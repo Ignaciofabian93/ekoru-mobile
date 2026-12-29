@@ -11,6 +11,10 @@
   "services": "Services",
   "community": "Community",
   "blog": "Blog",
+  "partners": {
+    "stores": "Partner stores",
+    "services": "Partner providers"
+  },
   "upload": "Publish",
   "contact": "Contact",
   "profile": "Profile",

@@ -3,9 +3,21 @@ import type { ProductCondition } from "@/types/enums";
 import { filtersInUse } from "@/utils/filters";
 import { useMemo, useState } from "react";
 
-const NEWEST_FIRST = { field: "createdAt", order: "desc" };
+/** The orders to list by, as the APIs take them. */
+const SORTS = {
+  NEWEST: { field: "createdAt", order: "desc" },
+  NAME_ASC: { field: "name", order: "asc" },
+  NAME_DESC: { field: "name", order: "desc" },
+  PRICE_ASC: { field: "price", order: "asc" },
+  PRICE_DESC: { field: "price", order: "desc" },
+};
+
+export type ListSort = keyof typeof SORTS;
+
+export const LIST_SORTS = Object.keys(SORTS) as ListSort[];
 
 export interface ListFilters {
+  sortBy: ListSort;
   search: string;
   minPrice: string;
   maxPrice: string;
@@ -15,6 +27,7 @@ export interface ListFilters {
 }
 
 const EMPTY_FILTERS: ListFilters = {
+  sortBy: "NEWEST",
   search: "",
   minPrice: "",
   maxPrice: "",
@@ -57,17 +70,19 @@ export function usePagedFilters<F>(empty: F) {
   };
 }
 
-/** The page and filters of a list of one catalog. */
+/** The page, filters and order of a list of one catalog. */
 export default function useListFilters() {
   const list = usePagedFilters(EMPTY_FILTERS);
   const { page, pageSize, filters } = list;
   const filter = useMemo(() => {
-    const { search, minPrice, maxPrice, ...rest } = filters;
+    const { search, minPrice, maxPrice, condition, isExchangeable, hasOffer } = filters;
     return filtersInUse({
       name: search.trim(),
       minPrice: Number(minPrice),
       maxPrice: Number(maxPrice),
-      ...rest,
+      condition,
+      isExchangeable,
+      hasOffer,
     });
   }, [filters]);
 
@@ -75,6 +90,6 @@ export default function useListFilters() {
     ...list,
     hasActiveFilters: filter !== undefined,
     /** What list queries take. */
-    variables: { page, pageSize, filter, sort: NEWEST_FIRST },
+    variables: { page, pageSize, filter, sort: SORTS[filters.sortBy] },
   };
 }

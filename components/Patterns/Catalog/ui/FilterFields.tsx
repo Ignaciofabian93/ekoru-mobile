@@ -1,4 +1,5 @@
 import { ListGroup, SwitchRow } from "@/components/Patterns/ListRow/ListRow";
+import ChipGroup from "@/components/Primitives/Chip/ChipGroup";
 import Field from "@/components/Primitives/Field/Field";
 import Input from "@/components/Primitives/Input/Input";
 import { Text } from "@/components/Primitives/Text/Text";
@@ -8,6 +9,24 @@ import { NAMESPACE } from "../i18n";
 import type { FilterForm } from "./FilterSheet";
 
 type FieldProps<F> = Pick<FilterForm<F>, "draft" | "onChange">;
+
+interface SortFieldProps<T extends string> extends FieldProps<{ sortBy: T }> {
+  /** The orders there are, each with its text in `sort`. */
+  options: readonly T[];
+}
+
+export function SortField<T extends string>({ options, draft, onChange }: SortFieldProps<T>) {
+  const { t } = useTranslation(NAMESPACE);
+
+  return (
+    <ChipGroup
+      label={t("sort.label")}
+      options={options.map((value) => ({ value, label: t(`sort.${value}`) }))}
+      value={draft.sortBy}
+      onChange={(sortBy) => onChange({ sortBy })}
+    />
+  );
+}
 
 const onlyDigits = (value: string) => value.replace(/\D/g, "");
 

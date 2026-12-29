@@ -7,6 +7,11 @@
   "noProductsYet": "Sin productos todavía",
   "browseCategories": "Explorar categorías",
   "storesIn": "Tiendas en {{name}}",
+  "partners": {
+    "title": "Tiendas aliadas",
+    "subtitle": "Quiénes son y qué hacen.",
+    "empty": "Sin tiendas todavía"
+  },
   "product": {
     "notFound": "Producto no encontrado",
     "materials": "Materiales",

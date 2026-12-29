@@ -63,10 +63,20 @@ export const GET_STORE_PRODUCT_BY_ID = gql`
 
 export const GET_STORE_PRODUCTS = gql`
   ${STORE_PRODUCT_CARD_FIELDS_FRAGMENT}
-  query GetStoreProducts($page: Int = 1, $pageSize: Int = 20, $filter: StoreProductFilterInput) {
-    getStoreProducts(page: $page, pageSize: $pageSize, filter: $filter) {
+  query GetStoreProducts(
+    $page: Int = 1
+    $pageSize: Int = 20
+    $filter: StoreProductFilterInput
+    $sort: StoreProductSortInput
+  ) {
+    getStoreProducts(page: $page, pageSize: $pageSize, filter: $filter, sort: $sort) {
       nodes {
         ...StoreProductCardFields
+      }
+      pageInfo {
+        currentPage
+        totalPages
+        totalCount
       }
     }
   }

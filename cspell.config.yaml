@@ -30,6 +30,7 @@ words:
   - securestore
   - ImagePicker
   - imagepicker
+  - dimezis
   # Project-specific
   - sellerId
   - sellertype

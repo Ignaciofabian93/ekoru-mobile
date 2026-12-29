@@ -1,4 +1,8 @@
-import { CARD_HEIGHT } from "@/components/Layout/settings";
+import {
+  BUSINESS_CARD_HEIGHT,
+  BUSINESS_CARD_MAX_WIDTH,
+  BUSINESS_CARD_WIDTH,
+} from "@/components/Layout/settings";
 import Avatar from "@/components/Primitives/Avatar/Avatar";
 import RemoteImage from "@/components/Primitives/RemoteImage/RemoteImage";
 import { Text } from "@/components/Primitives/Text/Text";
@@ -8,7 +12,6 @@ import { routes } from "@/utils/routes";
 import { LinearGradient } from "expo-linear-gradient";
 import { ArrowRight, BadgeCheck, MapPin } from "lucide-react-native";
 import { Pressable, View } from "react-native";
-import { BUSINESS_CARD_WIDTH } from "../constants/settings";
 import useBusinessCard, { type BusinessCardType, type UseBusinessCardArgs } from "../hooks/useBusinessCard";
 
 type CardData = ReturnType<typeof useBusinessCard>;
@@ -104,7 +107,7 @@ export default function BusinessCard(props: UseBusinessCardArgs) {
       accessibilityRole="link"
       accessibilityLabel={card.name}
       className="rounded-2xl border border-slate-200/80 bg-surface shadow-sm active:opacity-92"
-      style={{ width: BUSINESS_CARD_WIDTH, height: CARD_HEIGHT }}
+      style={{ width: BUSINESS_CARD_WIDTH, height: BUSINESS_CARD_HEIGHT, maxWidth: BUSINESS_CARD_MAX_WIDTH }}
     >
       <View className="flex flex-1 flex-col overflow-hidden rounded-2xl">
         <Header {...card} cardType={props.cardType} />

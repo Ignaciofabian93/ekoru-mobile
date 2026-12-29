@@ -3,7 +3,7 @@ import ListPlaceholder from "@/components/Feedback/ListPlaceholder/ListPlacehold
 import { CardGrid, ScreenSection, SectionHeader } from "@/components/Layout";
 import type { FilterControls } from "@/hooks/useListFilters";
 import { Leaf } from "lucide-react-native";
-import { Children, type ReactNode } from "react";
+import { Children, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n";
 import Pagination, { type PagedList } from "./Pagination";
@@ -26,6 +26,8 @@ export interface ListingProps {
   emptyHint?: string;
   /** What it says when it can't load. */
   errorTitle?: string;
+  /** Stands in for its cards while they load, when they aren't those of a product. */
+  skeleton?: ComponentType;
   /** Its cards. */
   children: ReactNode;
 }
@@ -39,6 +41,7 @@ export default function Listing({
   empty,
   emptyHint,
   errorTitle,
+  skeleton = CardSkeleton,
   children,
 }: ListingProps) {
   const { t } = useTranslation(NAMESPACE);
@@ -71,7 +74,7 @@ export default function Listing({
           }
         />
       ) : (
-        <CardGrid loading={loading} skeleton={CardSkeleton}>
+        <CardGrid loading={loading} skeleton={skeleton}>
           {children}
         </CardGrid>
       )}

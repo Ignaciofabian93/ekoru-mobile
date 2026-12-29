@@ -46,13 +46,27 @@ export const ACCOUNT_ITEMS: MenuItem<AccountKey>[] = [
 
 export interface CatalogSection extends MenuItem<CatalogKind> {
   available: boolean;
+  /** The page of its businesses. */
+  partners?: Href;
 }
 
 /** Sections that open to show their categories. */
 export const CATALOG_SECTIONS: CatalogSection[] = [
   { key: "marketplace", icon: Package, href: "/(marketplace)", available: true },
-  { key: "stores", icon: Store, href: "/(stores)", available: true },
-  { key: "services", icon: ScanBarcode, href: "/(services)", available: true },
+  {
+    key: "stores",
+    icon: Store,
+    href: "/(stores)",
+    available: true,
+    partners: "/(stores)/store-partners",
+  },
+  {
+    key: "services",
+    icon: ScanBarcode,
+    href: "/(services)",
+    available: true,
+    partners: "/(services)/service-partners",
+  },
   {
     key: "community",
     icon: MessageSquare,

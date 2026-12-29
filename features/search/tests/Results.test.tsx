@@ -50,3 +50,15 @@ it("opens each listing in its own catalog, and counts the tap with its place in 
   expect(mockTrack).toHaveBeenCalledWith({ searchId: 7, itemType: "STORE_PRODUCT", itemId: 4, position: 3 });
   expect(mockPush).toHaveBeenCalledWith({ pathname: "/store-product/[id]", params: { id: "4" } });
 });
+
+it("orders them from the filters", async () => {
+  mockQuery.mockReturnValue(answer(hits));
+  await render(<Results term="bici" />);
+  // Its texts depend on the language the tests run in, but for A–Z.
+  await fireEvent.press(screen.getByRole("button", { name: /^(Filtros|Filters)$/ }));
+  expect(screen.getAllByRole("radio")).toHaveLength(6);
+
+  await fireEvent.press(screen.getByRole("radio", { name: "A–Z" }));
+  await fireEvent.press(screen.getByRole("button", { name: /^(Aplicar filtros|Apply filters)$/ }));
+  expect(mockQuery.mock.lastCall?.[1].variables.input).toMatchObject({ query: "bici", sortBy: "NAME_ASC" });
+});

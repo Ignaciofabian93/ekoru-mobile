@@ -16,7 +16,7 @@ interface PointSheetProps {
   onClose: () => void;
 }
 
-/** The point tapped on the map, over its bottom edge. */
+/** The point tapped on the map. */
 export default function PointSheet({ point, onClose }: PointSheetProps) {
   const { t } = useTranslation(NAMESPACE);
   const { t: tCommon } = useTranslation();
@@ -24,7 +24,7 @@ export default function PointSheet({ point, onClose }: PointSheetProps) {
   useBackHandler(useIsFocused(), onClose);
 
   return (
-    <View className="absolute inset-x-0 bottom-0 flex flex-col gap-3 rounded-t-3xl bg-surface p-4 pb-6 shadow-xl">
+    <View className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-xl">
       <View className="flex flex-row items-center gap-3">
         <IconTile icon={Recycle} size="sm" />
         <View className="flex flex-1 flex-col">

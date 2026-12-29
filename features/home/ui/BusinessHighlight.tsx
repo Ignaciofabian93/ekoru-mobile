@@ -6,8 +6,8 @@ import { useHomeBusinesses } from "../hooks/useHomeData";
 import { NAMESPACE } from "../i18n";
 
 const KINDS = {
-  store: { copy: "stores", empty: "stores.noStores", route: "/(stores)" },
-  provider: { copy: "services", empty: "services.noServices", route: "/(services)" },
+  store: { copy: "stores", empty: "stores.noStores", route: "/(stores)/store-partners" },
+  provider: { copy: "services", empty: "services.noServices", route: "/(services)/service-partners" },
 } as const;
 
 /** Eco stores or eco services. */

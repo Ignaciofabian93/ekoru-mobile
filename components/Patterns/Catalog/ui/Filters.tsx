@@ -4,22 +4,22 @@ import Field from "@/components/Primitives/Field/Field";
 import Input from "@/components/Primitives/Input/Input";
 import { PRODUCT_CONDITIONS } from "@/constants/product";
 import useConditionLabel from "@/hooks/useConditionLabel";
-import type { FilterControls, ListFilters } from "@/hooks/useListFilters";
+import { LIST_SORTS, type FilterControls, type ListFilters } from "@/hooks/useListFilters";
 import { Search } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { NAMESPACE } from "../i18n";
-import { OfferSwitch, PriceRange } from "./FilterFields";
+import { OfferSwitch, PriceRange, SortField } from "./FilterFields";
 import FilterSheet from "./FilterSheet";
 
 interface FiltersProps {
   list: FilterControls<ListFilters>;
-  /** Those it has besides search and price. */
-  fields: readonly ("condition" | "exchange" | "offer")[];
+  /** Those it has, besides the order. */
+  fields?: readonly ("search" | "price" | "condition" | "exchange" | "offer")[];
 }
 
-/** The filters of a list of one catalog. */
-export default function Filters({ list, fields }: FiltersProps) {
+/** The order and filters of a list of one catalog. */
+export default function Filters({ list, fields = [] }: FiltersProps) {
   const { t } = useTranslation(NAMESPACE);
   const conditionLabel = useConditionLabel();
 
@@ -27,17 +27,21 @@ export default function Filters({ list, fields }: FiltersProps) {
     <FilterSheet list={list}>
       {({ draft, onChange, onSubmit }) => (
         <>
-          <Input
-            label={t("filters.search")}
-            placeholder={t("filters.searchPlaceholder")}
-            leftIcon={Search}
-            value={draft.search}
-            onChangeText={(search) => onChange({ search })}
-            returnKeyType="search"
-            onSubmitEditing={onSubmit}
-          />
+          <SortField options={LIST_SORTS} draft={draft} onChange={onChange} />
 
-          <PriceRange draft={draft} onChange={onChange} />
+          {fields.includes("search") ? (
+            <Input
+              label={t("filters.search")}
+              placeholder={t("filters.searchPlaceholder")}
+              leftIcon={Search}
+              value={draft.search}
+              onChangeText={(search) => onChange({ search })}
+              returnKeyType="search"
+              onSubmitEditing={onSubmit}
+            />
+          ) : null}
+
+          {fields.includes("price") ? <PriceRange draft={draft} onChange={onChange} /> : null}
 
           {fields.includes("condition") ? (
             <Field label={t("filters.condition")}>

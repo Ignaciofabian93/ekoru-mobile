@@ -3,8 +3,8 @@
   "splitNotice": "Votre panier contient des articles de {{count}} vendeurs. Chaque vendeur est payé séparément, avec son propre bouton de paiement.",
   "empty": {
     "title": "Votre panier est vide",
-    "subtitle": "Parcourez la marketplace et ajoutez des produits pour commencer.",
-    "cta": "Aller à la marketplace"
+    "subtitle": "Parcourez les boutiques et ajoutez des produits pour commencer.",
+    "cta": "Voir les boutiques"
   },
   "item": {
     "remove": "Supprimer"

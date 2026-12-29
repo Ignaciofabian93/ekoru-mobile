@@ -1,6 +1,5 @@
-import { FilterSheet, OfferSwitch, PriceRange } from "@/components/Patterns/Catalog";
+import { FilterSheet, OfferSwitch, PriceRange, SortField } from "@/components/Patterns/Catalog";
 import Chip from "@/components/Primitives/Chip/Chip";
-import ChipGroup from "@/components/Primitives/Chip/ChipGroup";
 import Field from "@/components/Primitives/Field/Field";
 import type { FilterControls } from "@/hooks/useListFilters";
 import { useTranslation } from "react-i18next";
@@ -8,7 +7,14 @@ import { View } from "react-native";
 import { NAMESPACE } from "../i18n";
 import type { SearchFilters, SearchSort } from "../types";
 
-const SORTS: readonly SearchSort[] = ["RELEVANCE", "PRICE_ASC", "PRICE_DESC", "RATING"];
+const SORTS: readonly SearchSort[] = [
+  "RELEVANCE",
+  "NAME_ASC",
+  "NAME_DESC",
+  "PRICE_ASC",
+  "PRICE_DESC",
+  "RATING",
+];
 
 interface ResultFiltersProps {
   list: FilterControls<SearchFilters>;
@@ -32,12 +38,7 @@ export default function ResultFilters({ list, categories }: ResultFiltersProps) 
 
         return (
           <>
-            <ChipGroup
-              label={t("sort.label")}
-              options={SORTS.map((value) => ({ value, label: t(`sort.${value}`) }))}
-              value={draft.sortBy}
-              onChange={(sortBy) => onChange({ sortBy })}
-            />
+            <SortField options={SORTS} draft={draft} onChange={onChange} />
             <PriceRange draft={draft} onChange={onChange} />
             <OfferSwitch draft={draft} onChange={onChange} />
             {categories.length > 0 ? (

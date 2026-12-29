@@ -1,7 +1,7 @@
 # EKORU mobile backlog
 
-> Updated 2026-12-28. The tickets of this app, in three parts: [Bugs](#bugs), [E2E testing](#e2e-testing) and [Pendings](#pendings).
-> ✅ done · ⬜ to do. The next free id is MOB-77. What spans several repos stays in the shared backlog, `../BACKLOG.md`, and is named here by its id (MOB-7, WEB-15, TRX-15…).
+> Updated 2026-12-29. The tickets of this app, in three parts: [Bugs](#bugs), [E2E testing](#e2e-testing) and [Pendings](#pendings).
+> ✅ done · ⬜ to do. The next free id is MOB-78. What spans several repos stays in the shared backlog, `../BACKLOG.md`, and is named here by its id (MOB-7, WEB-15, TRX-15…).
 
 | Priority | Meaning |
 |---|---|
@@ -98,7 +98,7 @@ On this computer:
 
 With EAS, for a build that works without the computer. The commands, one by one, are in [expo.md](expo.md):
 
-1. ✅ Deploy staging first (MOB-50): EAS checks every query against it, and stops if one is missing.
+1. ⬜ Deploy staging first (MOB-77): EAS checks every query against it, and stops if one is missing.
 2. ⬜ `eas login`, and check that `eas env:list` has `SENTRY_AUTH_TOKEN`: locally it comes from `.env.local`, which isn't uploaded.
 3. ⬜ `eas build --profile preview --platform android`.
 
@@ -142,6 +142,7 @@ It takes four accounts on staging: two people, a store with Mercado Pago connect
 
 - ✅ The recycling tab draws the map with its points, and a tap opens one.
 - ✅ With the location refused, "Intentar de nuevo" opens the phone's settings, and the map loads on coming back.
+- ⬜ In "Filtros", a category of each catalog and the search are ordered by name and by price, and going to the next page repeats nothing (MOB-77).
 - ⬜ A review can be written from a delivered order and from a finished booking, and shows on the page of the item.
 - ⬜ "Reportar publicación" and "Reportar cuenta" arrive in the panel, under Reportes.
 - ⬜ The environmental impact shows the year month by month, and the business cards how many "publicaciones" they have.
@@ -157,6 +158,7 @@ It takes four accounts on staging: two people, a store with Mercado Pago connect
 **Everywhere**
 
 - ⬜ Buttons react to touch, and no screen has a collapsed or empty block. The ones that need no account are fine.
+- ⬜ The floating tab bar blurs what passes behind it (almost white before Android 12), and the end of the profile, signed in, scrolls clear of it. On an iPhone too: it was only seen on Android.
 - ✅ Back closes the menu, and goes back one step when publishing.
 - ⬜ While writing in a chat, the name of the other person stays in sight, and the keyboard covers no field of a form (MOB-66). With the phone's own keyboard: the emulator only has Google's.
 - ✅ In English, French and Portuguese, no label is blank or cut.
@@ -176,6 +178,7 @@ It takes four accounts on staging: two people, a store with Mercado Pago connect
 | Done | ID | Ticket | Pri | Waits on |
 |---|---|---|---|---|
 | ⬜ | MOB-12 | Decide how plans are sold inside the app | P0 | A business decision |
+| ⬜ | MOB-77 | Deploy what ordering the lists needs | P0 | |
 | ⬜ | MOB-14 | Fill in the store settings | P1 | An Apple developer account |
 | ⬜ | MOB-19 | Correct what the plans promise | P1 | A business decision |
 | ⬜ | MOB-20 | Declare what Sentry records | P1 | WEB-15 |
@@ -216,6 +219,20 @@ Written on 2026-12-23, and deployed by 2026-12-28. With it, the business cards s
 2. ✅ Push ekoru-users first, then transactions, stores, services, marketplace and search. Once they answer, restart the gateway, and push the panel.
 3. ✅ **Check:** `npm run check:graphql`, here, says 0 invalid. It did on 2026-12-28, against staging.
 4. ✅ In production, in the same order: `npm run prisma:migrate:deploy`, `npm run db-roles:apply:prod`, and the deploys.
+
+### MOB-77 · Deploy what ordering the lists needs
+
+Written on 2026-12-29: every list, and the search, can be ordered by name and by price from its filters. Second-hand and store products already work with the APIs of today. Until the rest is deployed, the categories of services don't open, and the search fails when ordered by name.
+
+| Repo | What changed |
+|---|---|
+| ekoru-services | The services of a category take an order; without one, the newest come first |
+| ekoru-search | The order by name, and prices with the offer, as the cards show them, both to order and to filter. Its index updates itself in the first 5 minutes |
+| ekoru-marketplace, ekoru-stores | What costs the same no longer repeats from one page to the next |
+
+1. ⬜ On staging: push the four, and once they answer, restart the gateway.
+2. ⬜ **Check:** `npm run check:graphql`, here, says 0 invalid. Until then, a build in the cloud stops there.
+3. ⬜ The same in production, before anybody gets the app.
 
 ### MOB-12 · Decide how plans are sold inside the app
 

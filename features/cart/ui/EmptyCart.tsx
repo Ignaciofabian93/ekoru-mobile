@@ -16,7 +16,7 @@ export default function EmptyCart() {
         icon={ShoppingCart}
         title={t("empty.title")}
         description={t("empty.subtitle")}
-        action={{ label: t("empty.cta"), onPress: () => navigate("/(marketplace)") }}
+        action={{ label: t("empty.cta"), onPress: () => navigate("/(stores)") }}
       />
     </MainLayout>
   );

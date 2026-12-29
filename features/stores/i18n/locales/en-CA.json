@@ -7,6 +7,11 @@
   "noProductsYet": "No products yet",
   "browseCategories": "Browse categories",
   "storesIn": "Stores in {{name}}",
+  "partners": {
+    "title": "Partner stores",
+    "subtitle": "Who they are and what they do.",
+    "empty": "No stores yet"
+  },
   "product": {
     "notFound": "Product not found",
     "materials": "Materials",

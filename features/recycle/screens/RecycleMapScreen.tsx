@@ -65,7 +65,9 @@ export default function RecycleMapScreen() {
         points={points}
         selected={selected}
         onSelect={setSelected}
-      />
+      >
+        {selected ? <PointSheet point={selected} onClose={() => setSelected(null)} /> : null}
+      </RecycleMap>
 
       <View className="pointer-events-box-none absolute inset-x-4 top-3 flex flex-col items-center gap-2">
         <SegmentedTabs
@@ -89,8 +91,6 @@ export default function RecycleMapScreen() {
           <LoadingPill label={t(isSlow ? "map.loadingSlow" : "map.loadingPoints")} />
         )}
       </View>
-
-      {selected ? <PointSheet point={selected} onClose={() => setSelected(null)} /> : null}
     </MainLayout>
   );
 }

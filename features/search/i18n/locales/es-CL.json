@@ -10,12 +10,5 @@
     "PRODUCTS": "Productos",
     "SERVICES": "Servicios"
   },
-  "sort": {
-    "label": "Ordenar por",
-    "RELEVANCE": "Más relevantes",
-    "PRICE_ASC": "Precio: menor a mayor",
-    "PRICE_DESC": "Precio: mayor a menor",
-    "RATING": "Mejor evaluados"
-  },
   "categories": "Categorías"
 }

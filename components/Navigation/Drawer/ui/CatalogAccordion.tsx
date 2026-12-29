@@ -6,7 +6,7 @@ import { colors } from "@/design/tokens";
 import useCatalog, { type CatalogNode } from "@/hooks/useCatalog";
 import clsx from "clsx";
 import type { Href } from "expo-router";
-import { ChevronDown } from "lucide-react-native";
+import { ChevronDown, ChevronRight } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -22,7 +22,7 @@ const LEVELS = [
   { row: "bg-surface-active pl-11.5", size: "xs", weight: "normal", color: "tertiary" },
 ] as const;
 
-/** A section of the app that opens to list its categories. */
+/** A section of the app that opens to list its categories, under the link to its businesses. */
 export default function CatalogAccordion({
   section,
   onNavigate,
@@ -36,6 +36,7 @@ export default function CatalogAccordion({
   const [isOpen, setIsOpen] = useState(false);
   const { categories, loading, error, refetch } = useCatalog(section.key, { skip: !isOpen });
   const label = t(section.key);
+  const { partners } = section;
 
   return (
     <View>
@@ -52,6 +53,9 @@ export default function CatalogAccordion({
           )
         }
       />
+      {isOpen && partners ? (
+        <PartnersRow label={t(`partners.${section.key}`)} onPress={() => onNavigate(partners)} />
+      ) : null}
       {isOpen && categories.length === 0 ? (
         <View className="bg-background-secondary py-3 pl-2.5">
           {error ? (
@@ -69,6 +73,20 @@ export default function CatalogAccordion({
     </View>
   );
 }
+
+/** In green, so it isn't taken for one more category. */
+const PartnersRow = ({ label, onPress }: { label: string; onPress: () => void }) => (
+  <Pressable
+    onPress={onPress}
+    accessibilityRole="link"
+    className="flex flex-row items-center border-b border-border-strong bg-background-secondary py-3 pr-5 pl-4.5 active:opacity-70"
+  >
+    <Text size="sm" weight="semibold" className="flex-1 text-primary-active">
+      {label}
+    </Text>
+    <ChevronRight size={16} strokeWidth={2} color={colors.primary} />
+  </Pressable>
+);
 
 function CatalogRow({ node, level, onNavigate }: { node: CatalogNode; level: number; onNavigate: Navigate }) {
   const [isOpen, setIsOpen] = useState(false);

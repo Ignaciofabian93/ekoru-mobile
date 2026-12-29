@@ -1,14 +1,12 @@
 import CountBadge from "@/components/Primitives/Badge/CountBadge";
-import { Text } from "@/components/Primitives/Text/Text";
-import { LARGE_TEXT } from "@/design/text";
 import { colors } from "@/design/tokens";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 
 const ICON_SIZE = 24;
 
 export interface TabButtonProps {
-  label: string;
   accessibilityLabel: string;
   isFocused: boolean;
   icon?: (props: { focused: boolean; color: string; size: number }) => ReactNode;
@@ -16,16 +14,27 @@ export interface TabButtonProps {
   onLongPress: () => void;
 }
 
+interface HighlightedTabProps extends TabButtonProps {
+  badge?: string | number;
+  /** Where this tab starts in the bar, and where the highlight is at each moment. */
+  x: number;
+  highlightX: SharedValue<number>;
+}
+
 export default function TabButton({
-  label,
   accessibilityLabel,
   isFocused,
   icon,
   onPress,
   onLongPress,
   badge,
-}: TabButtonProps & { badge?: string | number }) {
-  const color = isFocused ? colors.secondaryDark : colors.foregroundSecondary;
+  x,
+  highlightX,
+}: HighlightedTabProps) {
+  // A white copy covers the dark icon only while the highlight is under it.
+  const whiteStyle = useAnimatedStyle(() => ({
+    opacity: Math.max(0, 1 - Math.abs(highlightX.value - x) / ICON_SIZE),
+  }));
 
   return (
     <Pressable
@@ -37,19 +46,14 @@ export default function TabButton({
       className="flex flex-1 flex-col items-center justify-center p-0.5"
     >
       <View>
-        {icon?.({ focused: isFocused, color, size: ICON_SIZE })}
-        {badge !== undefined ? <CountBadge count={badge} className="-top-1.5 left-3.5" /> : null}
+        {icon?.({ focused: isFocused, color: colors.foreground, size: ICON_SIZE })}
+        <Animated.View className="absolute inset-0" style={whiteStyle}>
+          {icon?.({ focused: isFocused, color: colors.white, size: ICON_SIZE })}
+        </Animated.View>
+        {badge !== undefined ? (
+          <CountBadge count={badge} className="-top-1.5 left-3.5 border border-white" />
+        ) : null}
       </View>
-      <Text
-        size="xs"
-        weight={isFocused ? "bold" : "medium"}
-        numberOfLines={1}
-        maxFontSizeMultiplier={LARGE_TEXT}
-        className="mt-0.5"
-        style={{ color }}
-      >
-        {label}
-      </Text>
     </Pressable>
   );
 }

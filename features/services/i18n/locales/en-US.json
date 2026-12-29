@@ -4,6 +4,12 @@
   "browseCategories": "Browse categories",
   "providersIn": "Providers in {{name}}",
   "provider": "Provider",
+  "providers": "Providers",
+  "partners": {
+    "title": "Partner providers",
+    "subtitle": "Who they are and what they do.",
+    "empty": "No providers yet"
+  },
   "noServices": "No services yet",
   "offerService": "Offer your eco service",
   "serviceCategorySubtitle": "Explore services in this category.",

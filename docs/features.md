@@ -74,11 +74,12 @@ How the session works is in [authentication.md](authentication.md).
 
 ## Marketplace, Stores and Services
 
-The three catalogs work alike: a page with everything, one per category, with filters and pages, and one per item.
+The three catalogs work alike: a page with everything, one per category, with its order, filters and pages, and one per item. The newest come first, or they are ordered by name or by price, from the filters.
 
 - **ProductScreen** — A second-hand product: photo, condition, what buying it saves, its seller, and buttons to ask to buy it or to swap it (see [Deals](#deals)). There is one of each.
 - **StoreProductScreen** — A store's product, with its stock, how many to add to the cart, its materials, its offer and its reviews. While the store hasn't connected its payments, buyers can only write to it.
 - **ServiceScreen** — A service, priced by the hour, by package, fixed or by quote; it is booked or a quote is asked for. Below, the provider's packages that include it, their answers to frequent questions and the reviews.
+- **StorePartnersScreen** and **ServicePartnersScreen** — Every store, or every service provider, with what it does and where it is; a tap opens its page. The side menu leads there, over the categories of each section.
 - **SellerScreen** — A person, a store or a provider: how much they list, in how many categories and since when, with a tab for their listings and another for their details, links, policies, services and opening hours.
 
 An item's own seller can edit it from there, but not buy it. Anybody else can open a chat with the seller, or report the listing or the account. A paused item can be seen but not bought.

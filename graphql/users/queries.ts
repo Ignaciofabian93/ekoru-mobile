@@ -36,3 +36,27 @@ export const GET_SELLER = gql`
     }
   }
 `;
+
+/** Approved businesses, by what they offer: those with products and services are in both lists. */
+export const GET_BUSINESSES = gql`
+  ${SELLER_HEADER_FRAGMENT}
+  query GetBusinesses($language: Language!, $page: Int!, $pageSize: Int!, $businessType: BusinessType!) {
+    getSellers(
+      language: $language
+      page: $page
+      pageSize: $pageSize
+      businessType: $businessType
+      isActive: true
+    ) {
+      nodes {
+        # All of it, so the page of each one opens with its header.
+        ...SellerHeader
+      }
+      pageInfo {
+        currentPage
+        totalPages
+        totalCount
+      }
+    }
+  }
+`;

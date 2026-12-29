@@ -1,16 +1,13 @@
-import { Text } from "@/components/Primitives/Text/Text";
-import { LARGE_TEXT } from "@/design/text";
 import { colors, gradients } from "@/design/tokens";
 import clsx from "clsx";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, View } from "react-native";
 import type { TabButtonProps } from "./TabButton";
 
-const ICON_SIZE = 26;
+const ICON_SIZE = 24;
 
-/** The raised button in the middle of the bar that invites people to publish. */
+/** The green button in the middle of the bar that invites people to publish. */
 export default function PublishTabButton({
-  label,
   accessibilityLabel,
   isFocused,
   icon,
@@ -24,10 +21,10 @@ export default function PublishTabButton({
       accessibilityRole="button"
       accessibilityState={isFocused ? { selected: true } : {}}
       accessibilityLabel={accessibilityLabel}
-      className="-mt-7.5 flex flex-1 flex-col items-center justify-end px-0.5 pb-0.5 active:scale-95"
+      className="flex flex-1 items-center justify-center active:scale-95"
     >
-      <View className={clsx("rounded-full p-1", isFocused ? "bg-surface-active" : "bg-surface")}>
-        <View className="flex size-12 items-center justify-center rounded-full bg-primary shadow-lg">
+      <View className={clsx("rounded-full p-1", isFocused ? "bg-surface/80" : "bg-transparent")}>
+        <View className="flex size-11.5 items-center justify-center rounded-full bg-primary shadow-md">
           <LinearGradient
             colors={gradients.primaryButton}
             start={{ x: 0, y: 1 }}
@@ -37,15 +34,6 @@ export default function PublishTabButton({
           {icon?.({ focused: isFocused, color: colors.onPrimary, size: ICON_SIZE })}
         </View>
       </View>
-      <Text
-        size="xs"
-        weight="bold"
-        numberOfLines={1}
-        maxFontSizeMultiplier={LARGE_TEXT}
-        className={clsx("mt-0.5", isFocused ? "text-primary-dark" : "text-primary-active")}
-      >
-        {label}
-      </Text>
     </Pressable>
   );
 }

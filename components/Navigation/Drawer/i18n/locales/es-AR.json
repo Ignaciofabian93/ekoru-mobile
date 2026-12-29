@@ -11,6 +11,10 @@
   "services": "Servicios",
   "community": "Comunidad",
   "blog": "Blog",
+  "partners": {
+    "stores": "Tiendas aliadas",
+    "services": "Proveedores aliados"
+  },
   "upload": "Publicar",
   "contact": "Contacto",
   "profile": "Perfil",

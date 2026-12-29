@@ -84,8 +84,8 @@ export default function Drawer() {
         accessibilityViewIsModal={isOpen}
         accessibilityElementsHidden={!isOpen}
         importantForAccessibility={isOpen ? "yes" : "no-hide-descendants"}
-        className="absolute inset-y-0 right-0 z-[101] bg-surface shadow-lg"
-        style={[{ width, paddingTop: top, paddingBottom: bottom }, panelStyle]}
+        className="absolute inset-y-0 right-0 z-[101] flex flex-col bg-surface shadow-lg"
+        style={[{ width, paddingTop: top }, panelStyle]}
       >
         <View className="flex flex-row items-center justify-between border-b border-border-strong py-2 pr-3 pl-5">
           <Text size="xl" weight="bold" color="primary" className="tracking-widest">
@@ -96,7 +96,7 @@ export default function Drawer() {
 
         <ScrollView
           className="flex-1"
-          contentContainerClassName="gap-4 pb-8"
+          contentContainerClassName="gap-4 pb-4"
           showsVerticalScrollIndicator={false}
         >
           {seller ? (
@@ -125,21 +125,16 @@ export default function Drawer() {
           <MenuSection title={t("sections.support")}>
             <MenuRow icon={Mail} label={t("contact")} onPress={() => go("/(contact)")} />
           </MenuSection>
-
-          <View className="px-4 pt-2">
-            {seller ? (
-              <MainButton
-                variant="error"
-                text={t("logOut")}
-                onPress={leave}
-                loading={isSigningOut}
-                fullWidth
-              />
-            ) : (
-              <MainButton text={t("logIn")} onPress={() => go("/(auth)")} fullWidth />
-            )}
-          </View>
         </ScrollView>
+
+        {/* Out of the scroll: always in sight at the bottom, however long the list is. */}
+        <View className="border-t border-border-strong px-4 pt-3" style={{ paddingBottom: bottom + 12 }}>
+          {seller ? (
+            <MainButton variant="error" text={t("logOut")} onPress={leave} loading={isSigningOut} fullWidth />
+          ) : (
+            <MainButton text={t("logIn")} onPress={() => go("/(auth)")} fullWidth />
+          )}
+        </View>
       </Animated.View>
     </>
   );

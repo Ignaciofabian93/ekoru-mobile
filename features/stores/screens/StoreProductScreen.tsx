@@ -3,8 +3,8 @@ import { MainLayout, PageBody } from "@/components/Layout";
 import {
   DetailRows,
   ItemFallback,
+  ItemGallery,
   ItemHeading,
-  ItemImage,
   OwnerNotice,
   SellerCard,
   type DetailRow,
@@ -100,7 +100,7 @@ function StoreProduct({ product }: { product: StoreProductDetail }) {
         ) : null
       }
     >
-      <ItemImage path={images?.[0]} />
+      <ItemGallery paths={images} />
       <PageBody>
         <ItemHeading
           eyebrow={brand}

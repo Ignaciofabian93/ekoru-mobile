@@ -2,8 +2,8 @@ import { MainLayout, PageBody } from "@/components/Layout";
 import {
   DetailRows,
   ItemFallback,
+  ItemGallery,
   ItemHeading,
-  ItemImage,
   OwnerNotice,
   SellerCard,
 } from "@/components/Patterns/ItemDetail";
@@ -46,9 +46,9 @@ function Product({ product }: { product: ProductDetail }) {
 
   return (
     <MainLayout footer={isOwn ? null : <DealBar product={product} />}>
-      <ItemImage path={images?.[0]}>
+      <ItemGallery paths={images}>
         <ProductConditionBadge condition={condition} label={conditionLabel(condition)} />
-      </ItemImage>
+      </ItemGallery>
       <PageBody>
         <ItemHeading eyebrow={brand} title={name} price={formatPrice(price)} />
         <OwnerNotice type="PRODUCT" listing={product} />

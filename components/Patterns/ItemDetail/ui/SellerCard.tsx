@@ -1,12 +1,16 @@
 import SectionCard from "@/components/Patterns/SectionCard/SectionCard";
 import Avatar from "@/components/Primitives/Avatar/Avatar";
 import Badge from "@/components/Primitives/Badge/Badge";
+import MainButton from "@/components/Primitives/Button/MainButton";
 import { Text } from "@/components/Primitives/Text/Text";
 import { colors } from "@/design/tokens";
+import useAppRouter from "@/hooks/useAppRouter";
 import useProfileData from "@/hooks/useProfileData";
 import type { PublicSeller } from "@/types/user";
-import { MapPin, Phone, ShieldCheck } from "lucide-react-native";
+import { routes } from "@/utils/routes";
+import { MapPin, Phone, ShieldCheck, UserRound } from "lucide-react-native";
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 interface SellerCardProps {
@@ -16,8 +20,10 @@ interface SellerCardProps {
   children?: ReactNode;
 }
 
-/** Who sells a product or gives a service. */
+/** Who sells a product or gives a service, and the way to their page. */
 export default function SellerCard({ title, seller, children }: SellerCardProps) {
+  const { t } = useTranslation();
+  const { navigate } = useAppRouter();
   const { name, initials, image, typeLabel, location, isVerified } = useProfileData(seller);
   const facts = [
     { icon: MapPin, text: location },
@@ -46,7 +52,16 @@ export default function SellerCard({ title, seller, children }: SellerCardProps)
           </Text>
         </View>
       ))}
-      {children}
+      <View className="flex flex-col gap-3">
+        <MainButton
+          text={t("seller.viewProfile")}
+          leftIcon={UserRound}
+          variant="outline"
+          fullWidth
+          onPress={() => navigate(routes.seller(seller.id))}
+        />
+        {children}
+      </View>
     </SectionCard>
   );
 }

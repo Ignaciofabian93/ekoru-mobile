@@ -51,7 +51,8 @@
       "STARTUP": "Startup",
       "COMPANY": "Empresa"
     },
-    "viewPhoto": "Ver la foto de {{name}}"
+    "viewPhoto": "Ver la foto de {{name}}",
+    "viewProfile": "Ver perfil"
   },
   "common": {
     "select": "Selecciona…",
@@ -98,6 +99,7 @@
     "deniedBody": "Por favor permite el acceso a la cámara en Configuración."
   },
   "listing": {
+    "photo": "Foto {{current}} de {{total}}",
     "own": "Esta publicación es tuya.",
     "ownPaused": "Esta publicación es tuya y está en borradores: nadie más la encuentra en EKORU.",
     "edit": "Editar",

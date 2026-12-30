@@ -31,6 +31,7 @@ export interface ServiceDetail {
   priceRange?: string | null;
   /** In minutes. */
   duration: number | null;
+  images?: string[] | null;
   /** Its own first photo, or the provider's logo when it has none. */
   displayImage?: string | null;
   isActive?: boolean;

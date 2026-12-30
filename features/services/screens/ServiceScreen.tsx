@@ -2,8 +2,8 @@ import { MainLayout, PageBody } from "@/components/Layout";
 import {
   DetailRows,
   ItemFallback,
+  ItemGallery,
   ItemHeading,
-  ItemImage,
   OwnerNotice,
   SellerCard,
   type DetailRow,
@@ -76,20 +76,20 @@ function Service({ service }: { service: ServiceDetail }) {
   const { t } = useTranslation(NAMESPACE);
   const { t: tCommon } = useTranslation();
   const isOwn = useIsOwner(service.sellerId);
-  const { averageRating, description, name, reviewCount, seller, serviceCategory } = service;
+  const { averageRating, description, images, name, reviewCount, seller, serviceCategory } = service;
   const isAvailable = isPaused(service) ? false : service.isCurrentlyAvailable;
   const rows = detailRows(service, t, tCommon);
 
   return (
     <MainLayout>
-      <ItemImage path={service.displayImage} fallbackIcon={Wrench}>
+      <ItemGallery paths={images?.length ? images : [service.displayImage]} fallbackIcon={Wrench}>
         {isAvailable !== null ? (
           <Badge
             tone={isAvailable ? "emerald" : "gray"}
             label={isAvailable ? t("detail.summary.available") : tCommon("listing.unavailable")}
           />
         ) : null}
-      </ItemImage>
+      </ItemGallery>
       <PageBody>
         <ItemHeading eyebrow={serviceCategory?.subCategory} title={name} {...priceTexts(service, t)}>
           <RatingSummary average={averageRating} count={reviewCount} />

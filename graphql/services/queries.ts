@@ -30,6 +30,7 @@ export const GET_SERVICE_BY_ID = gql`
       basePrice
       priceRange
       duration
+      images
       displayImage
       isActive
       isCurrentlyAvailable
